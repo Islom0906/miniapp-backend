@@ -34,6 +34,9 @@ export class Tenant {
   @Prop({ required: true })
   name: string;
 
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'File', required: false, default: null })
+  logo?: Types.ObjectId;
+
   @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true })
   ownerId: Types.ObjectId;
 

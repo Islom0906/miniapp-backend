@@ -48,7 +48,11 @@ let AuthService = class AuthService {
         return { user: this.getUserField(newUser), ...token };
     }
     async login(dto) {
-        const existUser = await this.findUserByEmailOrUsername(dto.email);
+        const identifier = dto.email || dto.username;
+        if (!identifier) {
+            throw new common_1.BadRequestException('Email yoki Username kiritilishi shart');
+        }
+        const existUser = await this.findUserByEmailOrUsername(identifier);
         if (!existUser) {
             throw new common_1.BadRequestException('Foydalanuvchi topilmadi');
         }

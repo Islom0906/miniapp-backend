@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdateTenantDto = exports.CreateTenantWithAdminDto = exports.CreateTenantDto = exports.AdvantageDto = void 0;
+exports.UpdateTenantWithAdminDto = exports.UpdateTenantDto = exports.CreateTenantWithAdminDto = exports.CreateTenantDto = exports.AdvantageDto = void 0;
 const class_validator_1 = require("class-validator");
 const class_transformer_1 = require("class-transformer");
 const swagger_1 = require("@nestjs/swagger");
@@ -72,6 +72,12 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Number)
 ], CreateTenantDto.prototype, "ownerChatId", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'ID of the uploaded logo file', example: '60d0fe4f5311236168a109cc', required: false }),
+    (0, class_validator_1.IsMongoId)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateTenantDto.prototype, "logo", void 0);
 class CreateTenantWithAdminDto {
 }
 exports.CreateTenantWithAdminDto = CreateTenantWithAdminDto;
@@ -134,6 +140,12 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], UpdateTenantDto.prototype, "name", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'ID of the uploaded logo file', example: '60d0fe4f5311236168a109cc', required: false }),
+    (0, class_validator_1.IsMongoId)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantDto.prototype, "logo", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ description: 'The name of the store owner', example: 'John Doe', required: false }),
     (0, class_validator_1.IsString)(),
@@ -213,4 +225,57 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], UpdateTenantDto.prototype, "youtube", void 0);
+class UpdateTenantWithAdminDto {
+}
+exports.UpdateTenantWithAdminDto = UpdateTenantWithAdminDto;
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantWithAdminDto.prototype, "storeName", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantWithAdminDto.prototype, "ownerName", void 0);
+__decorate([
+    (0, class_validator_1.IsEmail)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantWithAdminDto.prototype, "email", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantWithAdminDto.prototype, "username", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantWithAdminDto.prototype, "password", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantWithAdminDto.prototype, "botToken", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantWithAdminDto.prototype, "botUsername", void 0);
+__decorate([
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], UpdateTenantWithAdminDto.prototype, "ownerChatId", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantWithAdminDto.prototype, "phone", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantWithAdminDto.prototype, "address", void 0);
 //# sourceMappingURL=create-tenant.dto.js.map

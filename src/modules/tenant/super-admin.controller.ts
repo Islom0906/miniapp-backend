@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Patch, Body, Param, Query, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { TenantService } from './tenant.service';
-import { CreateTenantWithAdminDto } from './dto/create-tenant.dto';
+import { CreateTenantWithAdminDto, UpdateTenantWithAdminDto } from './dto/create-tenant.dto';
 import { Roles } from '../../auth/decorators/roles.decorator';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { JwtAuthGuard } from '../../auth/guards/jwt.guard';
@@ -48,5 +48,14 @@ export class SuperAdminController {
     @Body('status') status: 'ACTIVE' | 'PAUSED' | 'EXPIRED',
   ) {
     return this.tenantService.updateStatus(id, status);
+  }
+
+  @Patch('tenants/:id')
+  @ApiOperation({ summary: 'Update tenant and its admin user details' })
+  async updateTenant(
+    @Param('id') id: string,
+    @Body() dto: UpdateTenantWithAdminDto,
+  ) {
+    return this.tenantService.updateWithAdmin(id, dto);
   }
 }

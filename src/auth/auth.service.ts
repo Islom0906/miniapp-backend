@@ -52,7 +52,12 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const existUser = await this.findUserByEmailOrUsername(dto.email);
+    const identifier = dto.email || dto.username;
+    if (!identifier) {
+      throw new BadRequestException('Email yoki Username kiritilishi shart');
+    }
+
+    const existUser = await this.findUserByEmailOrUsername(identifier);
     if (!existUser) {
       throw new BadRequestException('Foydalanuvchi topilmadi');
     }

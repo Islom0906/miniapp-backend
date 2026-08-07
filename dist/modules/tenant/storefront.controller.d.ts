@@ -13,6 +13,7 @@ export declare class StorefrontController {
         tenant: {
             id: import("mongoose").Types.ObjectId;
             name: string;
+            logo: import("mongoose").Types.ObjectId;
             botUsername: string;
             subscriptionStatus: "ACTIVE";
             about: string;

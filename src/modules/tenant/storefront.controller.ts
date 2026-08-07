@@ -34,6 +34,7 @@ export class StorefrontController {
       tenant: {
         id: tenant._id,
         name: tenant.name,
+        logo: tenant.logo || null,
         botUsername: tenant.botUsername,
         subscriptionStatus: tenant.subscriptionStatus,
         about: tenant.about || null,

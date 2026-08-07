@@ -1,5 +1,5 @@
 import { TenantService } from './tenant.service';
-import { CreateTenantWithAdminDto } from './dto/create-tenant.dto';
+import { CreateTenantWithAdminDto, UpdateTenantWithAdminDto } from './dto/create-tenant.dto';
 export declare class SuperAdminController {
     private readonly tenantService;
     constructor(tenantService: TenantService);
@@ -69,6 +69,13 @@ export declare class SuperAdminController {
         };
     }>;
     updateStatus(id: string, status: 'ACTIVE' | 'PAUSED' | 'EXPIRED'): Promise<import("mongoose").Document<unknown, {}, import("./schemas/tenant.schema").Tenant, {}, import("mongoose").DefaultSchemaOptions> & import("./schemas/tenant.schema").Tenant & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    } & {
+        id: string;
+    }>;
+    updateTenant(id: string, dto: UpdateTenantWithAdminDto): Promise<import("mongoose").Document<unknown, {}, import("./schemas/tenant.schema").Tenant, {}, import("mongoose").DefaultSchemaOptions> & import("./schemas/tenant.schema").Tenant & {
         _id: import("mongoose").Types.ObjectId;
     } & {
         __v: number;

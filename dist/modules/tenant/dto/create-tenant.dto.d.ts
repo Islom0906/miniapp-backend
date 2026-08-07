@@ -10,6 +10,7 @@ export declare class CreateTenantDto {
     botToken: string;
     botUsername?: string;
     ownerChatId?: number;
+    logo?: string;
 }
 export declare class CreateTenantWithAdminDto {
     storeName: string;
@@ -25,6 +26,7 @@ export declare class CreateTenantWithAdminDto {
 }
 export declare class UpdateTenantDto {
     name?: string;
+    logo?: string;
     ownerName?: string;
     botToken?: string;
     botUsername?: string;
@@ -38,4 +40,16 @@ export declare class UpdateTenantDto {
     facebook?: string;
     tiktok?: string;
     youtube?: string;
+}
+export declare class UpdateTenantWithAdminDto {
+    storeName?: string;
+    ownerName?: string;
+    email?: string;
+    username?: string;
+    password?: string;
+    botToken?: string;
+    botUsername?: string;
+    ownerChatId?: number;
+    phone?: string;
+    address?: string;
 }

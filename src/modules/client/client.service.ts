@@ -179,7 +179,12 @@ export class ClientService {
       }
     }
 
-    Object.assign(client, dto);
+    // Assign only properties that are not undefined
+    Object.keys(dto).forEach((key) => {
+      if (dto[key] !== undefined) {
+        client[key] = dto[key];
+      }
+    });
     return client.save();
   }
 

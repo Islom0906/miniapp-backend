@@ -39,6 +39,9 @@ let SuperAdminController = class SuperAdminController {
     async updateStatus(id, status) {
         return this.tenantService.updateStatus(id, status);
     }
+    async updateTenant(id, dto) {
+        return this.tenantService.updateWithAdmin(id, dto);
+    }
 };
 exports.SuperAdminController = SuperAdminController;
 __decorate([
@@ -82,6 +85,15 @@ __decorate([
     __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", Promise)
 ], SuperAdminController.prototype, "updateStatus", null);
+__decorate([
+    (0, common_1.Patch)('tenants/:id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Update tenant and its admin user details' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, create_tenant_dto_1.UpdateTenantWithAdminDto]),
+    __metadata("design:returntype", Promise)
+], SuperAdminController.prototype, "updateTenant", null);
 exports.SuperAdminController = SuperAdminController = __decorate([
     (0, swagger_1.ApiTags)('Super Admin'),
     (0, common_1.Controller)('super-admin'),

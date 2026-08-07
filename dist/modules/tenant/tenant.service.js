@@ -86,17 +86,90 @@ let TenantService = class TenantService {
         }
         return savedTenant;
     }
+    async updateWithAdmin(id, dto) {
+        const tenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } });
+        if (!tenant) {
+            throw new common_1.NotFoundException(`Tenant with ID "${id}" not found`);
+        }
+        const user = await this.userModel.findOne({ _id: tenant.ownerId, isDeleted: { $ne: true } });
+        if (!user) {
+            throw new common_1.NotFoundException(`Owner user not found`);
+        }
+        if (dto.email !== undefined) {
+            const existingUser = await this.userModel.findOne({ email: dto.email, _id: { $ne: user._id } });
+            if (existingUser) {
+                throw new common_1.BadRequestException("Bu email bilan foydalanuvchi allaqachon ro'yxatdan o'tgan");
+            }
+            user.email = dto.email;
+        }
+        if (dto.username !== undefined) {
+            if (dto.username) {
+                const existingUsername = await this.userModel.findOne({ username: dto.username.toLowerCase(), _id: { $ne: user._id } });
+                if (existingUsername) {
+                    throw new common_1.BadRequestException("Bu username bilan foydalanuvchi allaqachon ro'yxatdan o'tgan");
+                }
+                user.username = dto.username.toLowerCase();
+            }
+            else {
+                user.username = undefined;
+            }
+        }
+        if (dto.ownerName !== undefined) {
+            user.fullName = dto.ownerName;
+        }
+        if (dto.phone !== undefined) {
+            user.phone = dto.phone || null;
+        }
+        if (dto.address !== undefined) {
+            user.address = dto.address || null;
+        }
+        if (dto.password) {
+            if (dto.password.length < 6) {
+                throw new common_1.BadRequestException("Parol kamida 6 ta belgidan iborat bo'lishi kerak");
+            }
+            const salt = await (0, bcryptjs_1.genSalt)(10);
+            const passwordHash = await (0, bcryptjs_1.hash)(dto.password, salt);
+            user.password = passwordHash;
+        }
+        await user.save();
+        const originalToken = tenant.botToken;
+        if (dto.storeName !== undefined) {
+            tenant.name = dto.storeName;
+        }
+        if (dto.ownerName !== undefined) {
+            tenant.ownerName = dto.ownerName;
+        }
+        if (dto.botToken !== undefined) {
+            tenant.botToken = dto.botToken;
+        }
+        if (dto.botUsername !== undefined) {
+            tenant.botUsername = dto.botUsername || null;
+        }
+        if (dto.ownerChatId !== undefined) {
+            tenant.ownerChatId = dto.ownerChatId || null;
+        }
+        if (dto.phone !== undefined) {
+            tenant.phone = dto.phone || null;
+        }
+        const savedTenant = await tenant.save();
+        if (dto.botToken && dto.botToken !== originalToken) {
+            await this.telegramService.setBotMenuButton(savedTenant._id.toString(), savedTenant.botToken);
+        }
+        return savedTenant;
+    }
     async update(id, updateTenantDto) {
         const existingTenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } });
         if (!existingTenant) {
             throw new common_1.NotFoundException(`Tenant with ID "${id}" not found`);
         }
         const originalToken = existingTenant.botToken;
-        Object.assign(existingTenant, updateTenantDto);
+        Object.keys(updateTenantDto).forEach((key) => {
+            if (updateTenantDto[key] !== undefined) {
+                existingTenant[key] = updateTenantDto[key];
+            }
+        });
         const updatedTenant = await existingTenant.save();
-        if (updatedTenant.advantages && updatedTenant.advantages.length > 0) {
-            await updatedTenant.populate('advantages.icon');
-        }
+        await updatedTenant.populate(['advantages.icon', 'logo']);
         if (updateTenantDto.botToken && updateTenantDto.botToken !== originalToken) {
             await this.telegramService.setBotMenuButton(updatedTenant._id.toString(), updatedTenant.botToken);
         }
@@ -115,10 +188,10 @@ let TenantService = class TenantService {
         return updatedTenant;
     }
     async findAll() {
-        return this.tenantModel.find({ isDeleted: { $ne: true } }).populate('advantages.icon').exec();
+        return this.tenantModel.find({ isDeleted: { $ne: true } }).populate('advantages.icon').populate('logo').populate('ownerId').exec();
     }
     async findOne(id) {
-        const tenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } }).populate('advantages.icon').exec();
+        const tenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } }).populate('advantages.icon').populate('logo').populate('ownerId').exec();
         if (!tenant) {
             throw new common_1.NotFoundException(`Tenant with ID "${id}" not found`);
         }

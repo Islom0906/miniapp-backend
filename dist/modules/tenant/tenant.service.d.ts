@@ -1,7 +1,7 @@
 import { Model } from 'mongoose';
 import { TenantDocument } from './schemas/tenant.schema';
 import { UserDocument } from '../../user/user.model';
-import { CreateTenantDto, CreateTenantWithAdminDto, UpdateTenantDto } from './dto/create-tenant.dto';
+import { CreateTenantDto, CreateTenantWithAdminDto, UpdateTenantDto, UpdateTenantWithAdminDto } from './dto/create-tenant.dto';
 import { TelegramService } from '../telegram/telegram.service';
 import { OrderDocument } from '../order/schemas/order.schema';
 import { ClientDocument } from '../client/schemas/client.schema';
@@ -16,6 +16,7 @@ export declare class TenantService {
     constructor(tenantModel: Model<TenantDocument>, userModel: Model<UserDocument>, orderModel: Model<OrderDocument>, clientModel: Model<ClientDocument>, telegramService: TelegramService, dashboardService: DashboardService);
     create(createTenantDto: CreateTenantDto): Promise<TenantDocument>;
     createWithAdmin(dto: CreateTenantWithAdminDto): Promise<TenantDocument>;
+    updateWithAdmin(id: string, dto: UpdateTenantWithAdminDto): Promise<TenantDocument>;
     update(id: string, updateTenantDto: UpdateTenantDto): Promise<TenantDocument>;
     updateStatus(id: string, status: 'ACTIVE' | 'PAUSED' | 'EXPIRED'): Promise<TenantDocument>;
     findAll(): Promise<TenantDocument[]>;

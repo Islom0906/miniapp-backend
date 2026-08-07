@@ -163,7 +163,11 @@ let ClientService = class ClientService {
                 throw new common_1.BadRequestException('Bu telefon raqami allaqachon boshqa mijoz tomonidan ishlatilmoqda');
             }
         }
-        Object.assign(client, dto);
+        Object.keys(dto).forEach((key) => {
+            if (dto[key] !== undefined) {
+                client[key] = dto[key];
+            }
+        });
         return client.save();
     }
     async toggleFavorite(clientId, productId) {

@@ -48,6 +48,11 @@ export class CreateTenantDto {
   @IsNumber()
   @IsOptional()
   ownerChatId?: number;
+
+  @ApiProperty({ description: 'ID of the uploaded logo file', example: '60d0fe4f5311236168a109cc', required: false })
+  @IsMongoId()
+  @IsOptional()
+  logo?: string;
 }
 
 export class CreateTenantWithAdminDto {
@@ -97,6 +102,11 @@ export class UpdateTenantDto {
   @IsString()
   @IsOptional()
   name?: string;
+
+  @ApiProperty({ description: 'ID of the uploaded logo file', example: '60d0fe4f5311236168a109cc', required: false })
+  @IsMongoId()
+  @IsOptional()
+  logo?: string;
 
   @ApiProperty({ description: 'The name of the store owner', example: 'John Doe', required: false })
   @IsString()
@@ -164,3 +174,46 @@ export class UpdateTenantDto {
   @IsOptional()
   youtube?: string;
 }
+
+export class UpdateTenantWithAdminDto {
+  @IsString()
+  @IsOptional()
+  storeName?: string;
+
+  @IsString()
+  @IsOptional()
+  ownerName?: string;
+
+  @IsEmail()
+  @IsOptional()
+  email?: string;
+
+  @IsString()
+  @IsOptional()
+  username?: string;
+
+  @IsString()
+  @IsOptional()
+  password?: string;
+
+  @IsString()
+  @IsOptional()
+  botToken?: string;
+
+  @IsString()
+  @IsOptional()
+  botUsername?: string;
+
+  @IsNumber()
+  @IsOptional()
+  ownerChatId?: number;
+
+  @IsString()
+  @IsOptional()
+  phone?: string;
+
+  @IsString()
+  @IsOptional()
+  address?: string;
+}
+

@@ -44,6 +44,7 @@ export declare const AdvantageSchema: mongoose.Schema<Advantage, mongoose.Model<
 export type TenantDocument = HydratedDocument<Tenant>;
 export declare class Tenant {
     name: string;
+    logo?: Types.ObjectId;
     ownerId: Types.ObjectId;
     botToken: string;
     botUsername: string;
@@ -72,6 +73,15 @@ export declare const TenantSchema: mongoose.Schema<Tenant, mongoose.Model<Tenant
     id: string;
 }>, {
     name?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    logo?: mongoose.SchemaDefinitionProperty<Types.ObjectId, Tenant, mongoose.Document<unknown, {}, Tenant, {
         id: string;
     }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
         _id: Types.ObjectId;

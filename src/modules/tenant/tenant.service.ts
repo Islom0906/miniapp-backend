@@ -3,7 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Tenant, TenantDocument } from './schemas/tenant.schema';
 import { User, UserDocument } from '../../user/user.model';
-import { CreateTenantDto, CreateTenantWithAdminDto, UpdateTenantDto } from './dto/create-tenant.dto';
+import { CreateTenantDto, CreateTenantWithAdminDto, UpdateTenantDto, UpdateTenantWithAdminDto } from './dto/create-tenant.dto';
 import { TelegramService } from '../telegram/telegram.service';
 import { genSalt, hash } from 'bcryptjs';
 import { Order, OrderDocument, OrderStatus } from '../order/schemas/order.schema';
@@ -97,6 +97,94 @@ export class TenantService {
     return savedTenant;
   }
 
+  async updateWithAdmin(id: string, dto: UpdateTenantWithAdminDto): Promise<TenantDocument> {
+    const tenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } });
+    if (!tenant) {
+      throw new NotFoundException(`Tenant with ID "${id}" not found`);
+    }
+
+    const user = await this.userModel.findOne({ _id: tenant.ownerId, isDeleted: { $ne: true } });
+    if (!user) {
+      throw new NotFoundException(`Owner user not found`);
+    }
+
+    // 1. Update User info
+    if (dto.email !== undefined) {
+      const existingUser = await this.userModel.findOne({ email: dto.email, _id: { $ne: user._id } });
+      if (existingUser) {
+        throw new BadRequestException("Bu email bilan foydalanuvchi allaqachon ro'yxatdan o'tgan");
+      }
+      user.email = dto.email;
+    }
+
+    if (dto.username !== undefined) {
+      if (dto.username) {
+        const existingUsername = await this.userModel.findOne({ username: dto.username.toLowerCase(), _id: { $ne: user._id } });
+        if (existingUsername) {
+          throw new BadRequestException("Bu username bilan foydalanuvchi allaqachon ro'yxatdan o'tgan");
+        }
+        user.username = dto.username.toLowerCase();
+      } else {
+        user.username = undefined;
+      }
+    }
+
+    if (dto.ownerName !== undefined) {
+      user.fullName = dto.ownerName;
+    }
+
+    if (dto.phone !== undefined) {
+      user.phone = dto.phone || null;
+    }
+
+    if (dto.address !== undefined) {
+      user.address = dto.address || null;
+    }
+
+    // 2. Hash owner password if provided
+    if (dto.password) {
+      if (dto.password.length < 6) {
+        throw new BadRequestException("Parol kamida 6 ta belgidan iborat bo'lishi kerak");
+      }
+      const salt = await genSalt(10);
+      const passwordHash = await hash(dto.password, salt);
+      user.password = passwordHash;
+    }
+
+    await user.save();
+
+    // 3. Update Tenant info
+    const originalToken = tenant.botToken;
+    
+    if (dto.storeName !== undefined) {
+      tenant.name = dto.storeName;
+    }
+    if (dto.ownerName !== undefined) {
+      tenant.ownerName = dto.ownerName;
+    }
+    if (dto.botToken !== undefined) {
+      tenant.botToken = dto.botToken;
+    }
+    if (dto.botUsername !== undefined) {
+      tenant.botUsername = dto.botUsername || null;
+    }
+    if (dto.ownerChatId !== undefined) {
+      tenant.ownerChatId = dto.ownerChatId || null;
+    }
+    if (dto.phone !== undefined) {
+      tenant.phone = dto.phone || null;
+    }
+
+    const savedTenant = await tenant.save();
+
+    // 4. Trigger Telegram Menu Button configuration if token changed
+    if (dto.botToken && dto.botToken !== originalToken) {
+      await this.telegramService.setBotMenuButton(savedTenant._id.toString(), savedTenant.botToken);
+    }
+
+    return savedTenant;
+  }
+
   async update(id: string, updateTenantDto: UpdateTenantDto): Promise<TenantDocument> {
     const existingTenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } });
     if (!existingTenant) {
@@ -104,12 +192,17 @@ export class TenantService {
     }
 
     const originalToken = existingTenant.botToken;
-    Object.assign(existingTenant, updateTenantDto);
+    
+    // Assign only properties that are not undefined
+    Object.keys(updateTenantDto).forEach((key) => {
+      if (updateTenantDto[key] !== undefined) {
+        existingTenant[key] = updateTenantDto[key];
+      }
+    });
+
     const updatedTenant = await existingTenant.save();
     
-    if (updatedTenant.advantages && updatedTenant.advantages.length > 0) {
-      await updatedTenant.populate('advantages.icon');
-    }
+    await updatedTenant.populate(['advantages.icon', 'logo']);
 
     // Re-trigger setChatMenuButton if the token was updated
     if (updateTenantDto.botToken && updateTenantDto.botToken !== originalToken) {
@@ -137,11 +230,11 @@ export class TenantService {
   }
 
   async findAll(): Promise<TenantDocument[]> {
-    return this.tenantModel.find({ isDeleted: { $ne: true } }).populate('advantages.icon').exec();
+    return this.tenantModel.find({ isDeleted: { $ne: true } }).populate('advantages.icon').populate('logo').populate('ownerId').exec();
   }
 
   async findOne(id: string): Promise<TenantDocument> {
-    const tenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } }).populate('advantages.icon').exec();
+    const tenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } }).populate('advantages.icon').populate('logo').populate('ownerId').exec();
     if (!tenant) {
       throw new NotFoundException(`Tenant with ID "${id}" not found`);
     }
