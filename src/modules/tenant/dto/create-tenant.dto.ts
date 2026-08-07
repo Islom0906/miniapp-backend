@@ -1,0 +1,166 @@
+import { IsString, IsNotEmpty, IsOptional, IsNumber, IsEmail, IsMongoId, IsArray, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
+import { ApiProperty } from '@nestjs/swagger';
+
+export class AdvantageDto {
+  @ApiProperty({ description: 'ID of the uploaded icon file', example: '60d0fe4f5311236168a109cc', required: false })
+  @IsMongoId()
+  @IsOptional()
+  icon?: string;
+
+  @ApiProperty({ description: 'Advantage title', example: 'Fast Delivery' })
+  @IsString()
+  @IsNotEmpty()
+  title: string;
+
+  @ApiProperty({ description: 'Advantage text description', example: 'We deliver within 2 hours' })
+  @IsString()
+  @IsNotEmpty()
+  text: string;
+}
+
+export class CreateTenantDto {
+  @ApiProperty({ description: 'The business/store name', example: 'Malika Flowers' })
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @ApiProperty({ description: 'The ID of the owner user', example: '60d5ecb86217a123456789ab' })
+  @IsMongoId()
+  @IsNotEmpty()
+  ownerId: string;
+
+  @ApiProperty({ description: 'The name of the store owner', example: 'John Doe' })
+  @IsString()
+  @IsNotEmpty()
+  ownerName: string;
+
+  @ApiProperty({ description: 'Telegram Bot Token provided by BotFather', example: '123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ' })
+  @IsString()
+  @IsNotEmpty()
+  botToken: string;
+
+  @IsString()
+  @IsOptional()
+  botUsername?: string;
+
+  @ApiProperty({ description: 'Telegram Chat ID of the store owner for order notifications', example: 987654321, required: false })
+  @IsNumber()
+  @IsOptional()
+  ownerChatId?: number;
+}
+
+export class CreateTenantWithAdminDto {
+  @IsString()
+  @IsNotEmpty()
+  storeName: string;
+
+  @IsString()
+  @IsNotEmpty()
+  ownerName: string;
+
+  @IsEmail()
+  @IsNotEmpty()
+  email: string;
+
+  @IsString()
+  @IsOptional()
+  username?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  password?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  botToken: string;
+
+  @IsString()
+  @IsOptional()
+  botUsername?: string;
+
+  @IsNumber()
+  @IsOptional()
+  ownerChatId?: number;
+
+  @IsString()
+  @IsOptional()
+  phone?: string;
+
+  @IsString()
+  @IsOptional()
+  address?: string;
+}
+
+export class UpdateTenantDto {
+  @ApiProperty({ description: 'The business/store name', example: 'Malika Flowers', required: false })
+  @IsString()
+  @IsOptional()
+  name?: string;
+
+  @ApiProperty({ description: 'The name of the store owner', example: 'John Doe', required: false })
+  @IsString()
+  @IsOptional()
+  ownerName?: string;
+
+  @ApiProperty({ description: 'Telegram Bot Token', example: '123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ', required: false })
+  @IsString()
+  @IsOptional()
+  botToken?: string;
+
+  @IsString()
+  @IsOptional()
+  botUsername?: string;
+
+  @ApiProperty({ description: 'Telegram Chat ID of the store owner', example: 987654321, required: false })
+  @IsNumber()
+  @IsOptional()
+  ownerChatId?: number;
+
+  @ApiProperty({ description: 'Subscription status', example: 'ACTIVE', required: false })
+  @IsString()
+  @IsOptional()
+  subscriptionStatus?: 'ACTIVE' | 'PAUSED' | 'EXPIRED';
+
+  @ApiProperty({ description: 'About the store', example: 'We sell the best flowers in Tashkent', required: false })
+  @IsString()
+  @IsOptional()
+  about?: string;
+
+  @ApiProperty({ type: [AdvantageDto], description: 'Advantages of the store', required: false })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => AdvantageDto)
+  @IsOptional()
+  advantages?: AdvantageDto[];
+
+  @ApiProperty({ description: 'Store contact phone number', example: '+998901234567', required: false })
+  @IsString()
+  @IsOptional()
+  phone?: string;
+
+  @ApiProperty({ description: 'Store Instagram profile link or username', example: 'https://instagram.com/malikaflowers', required: false })
+  @IsString()
+  @IsOptional()
+  instagram?: string;
+
+  @ApiProperty({ description: 'Store Telegram profile link or username', example: 'https://t.me/malikaflowers', required: false })
+  @IsString()
+  @IsOptional()
+  telegram?: string;
+
+  @ApiProperty({ description: 'Store Facebook profile link', example: 'https://facebook.com/malikaflowers', required: false })
+  @IsString()
+  @IsOptional()
+  facebook?: string;
+
+  @ApiProperty({ description: 'Store TikTok profile link', example: 'https://tiktok.com/@malikaflowers', required: false })
+  @IsString()
+  @IsOptional()
+  tiktok?: string;
+
+  @ApiProperty({ description: 'Store YouTube channel link', example: 'https://youtube.com/c/malikaflowers', required: false })
+  @IsString()
+  @IsOptional()
+  youtube?: string;
+}

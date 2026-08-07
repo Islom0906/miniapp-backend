@@ -1,0 +1,62 @@
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Document, HydratedDocument, Types } from 'mongoose';
+
+export type ProductDocument = HydratedDocument<Product>;
+
+@Schema({
+  timestamps: true,
+  toJSON: {
+    virtuals: true,
+    transform: (doc, ret: any) => {
+      ret.id = ret._id ? ret._id.toString() : '';
+      delete ret.__v;
+      delete ret.isDeleted;
+      return ret;
+    },
+  },
+  toObject: { virtuals: true },
+})
+export class Product {
+  @Prop({ type: Types.ObjectId, ref: 'Tenant', required: true, index: true })
+  tenantId: Types.ObjectId;
+
+  @Prop({ type: Types.ObjectId, ref: 'Category', required: true, index: true })
+  categoryId: Types.ObjectId;
+
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'File' }], default: [] })
+  imageIds?: Types.ObjectId[];
+
+  @Prop({ required: true })
+  title: string;
+
+  @Prop({ required: true })
+  price: number;
+
+  @Prop({ type: Map, of: String, default: {} })
+  attributes: Map<string, string>;
+
+  @Prop({ required: false })
+  text?: string;
+
+  @Prop({
+    type: [
+      {
+        key: { type: String, required: true },
+        value: { type: String, required: true },
+      },
+    ],
+    default: [],
+  })
+  characteristics?: { key: string; value: string }[];
+
+  @Prop({ type: Boolean, default: false, index: true })
+  isDeleted?: boolean;
+}
+
+export const ProductSchema = SchemaFactory.createForClass(Product);
+
+// Ensure compound index on tenantId and categoryId
+ProductSchema.index({ tenantId: 1, categoryId: 1 });
+
+// Ensure wildcard index on dynamic attributes for high-performance key-value matching
+ProductSchema.index({ 'attributes.$**': 1 });

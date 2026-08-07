@@ -1,0 +1,246 @@
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+import { Order, OrderDocument, OrderStatus } from '../order/schemas/order.schema';
+import { Client, ClientDocument } from '../client/schemas/client.schema';
+import { Product, ProductDocument } from '../product/schemas/product.schema';
+
+@Injectable()
+export class DashboardService {
+  constructor(
+    @InjectModel(Order.name) private readonly orderModel: Model<OrderDocument>,
+    @InjectModel(Client.name) private readonly clientModel: Model<ClientDocument>,
+    @InjectModel(Product.name) private readonly productModel: Model<ProductDocument>,
+  ) {}
+
+  async getStats(tenantId: string, from?: string, to?: string) {
+    const tenantObjectId = new Types.ObjectId(tenantId);
+
+    // Parse 'from' and 'to' dates
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    thirtyDaysAgo.setHours(0, 0, 0, 0);
+
+    let fromDate = thirtyDaysAgo;
+    if (from) {
+      const parsedFrom = new Date(from);
+      if (!isNaN(parsedFrom.getTime())) {
+        fromDate = parsedFrom;
+        fromDate.setHours(0, 0, 0, 0);
+      }
+    }
+
+    let toDate = new Date();
+    if (to) {
+      const parsedTo = new Date(to);
+      if (!isNaN(parsedTo.getTime())) {
+        toDate = parsedTo;
+        toDate.setHours(23, 59, 59, 999);
+      }
+    } else {
+      toDate.setHours(23, 59, 59, 999);
+    }
+
+    // Date range filter
+    const dateRangeFilter = {
+      createdAt: { $gte: fromDate, $lte: toDate },
+    };
+
+    // 1. KPI Cards data
+    // Total Revenue (Only count non-cancelled and non-new orders as revenue in the selected date range)
+    const revenueResult = await this.orderModel.aggregate([
+      {
+        $match: {
+          tenantId: tenantObjectId,
+          isDeleted: { $ne: true },
+          status: { $in: ['CONFIRMED', 'SHIPPING', 'DELIVERED'] },
+          ...dateRangeFilter,
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          totalRevenue: { $sum: '$totalPrice' },
+        },
+      },
+    ]);
+    const totalRevenue = revenueResult[0]?.totalRevenue || 0;
+
+    // Total Orders Count in selected range
+    const totalOrders = await this.orderModel.countDocuments({
+      tenantId: tenantObjectId,
+      isDeleted: { $ne: true },
+      ...dateRangeFilter,
+    });
+
+    // Average Order Value in selected range
+    const averageOrderValue = totalOrders > 0 ? parseFloat((totalRevenue / totalOrders).toFixed(2)) : 0;
+
+    // Total Active Clients (Global lifetime stat)
+    const totalClients = await this.clientModel.countDocuments({
+      tenantId: tenantObjectId,
+      isActive: true,
+    });
+
+    // Pending/New Orders Count created in the range
+    const pendingOrdersCount = await this.orderModel.countDocuments({
+      tenantId: tenantObjectId,
+      status: OrderStatus.NEW,
+      isDeleted: { $ne: true },
+      ...dateRangeFilter,
+    });
+
+    // 2. Revenue Trend (Selected Range)
+    const revenueTrend = await this.orderModel.aggregate([
+      {
+        $match: {
+          tenantId: tenantObjectId,
+          isDeleted: { $ne: true },
+          status: { $in: ['CONFIRMED', 'SHIPPING', 'DELIVERED'] },
+          ...dateRangeFilter,
+        },
+      },
+      {
+        $group: {
+          _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+          revenue: { $sum: '$totalPrice' },
+          ordersCount: { $sum: 1 },
+        },
+      },
+      { $sort: { _id: 1 } },
+    ]);
+
+    // Fill missing dates in trend
+    const diffTime = Math.abs(toDate.getTime() - fromDate.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    // Limit diffDays to max 365 to avoid excessive loops
+    const safeDiffDays = Math.min(diffDays, 365);
+
+    const trendMap = new Map(revenueTrend.map(item => [item._id, item]));
+    const formattedTrend = [];
+    for (let i = safeDiffDays - 1; i >= 0; i--) {
+      const date = new Date(toDate);
+      date.setDate(date.getDate() - i);
+      const dateStr = date.toISOString().split('T')[0];
+      const existing = trendMap.get(dateStr);
+      formattedTrend.push({
+        date: dateStr,
+        revenue: existing ? existing.revenue : 0,
+        ordersCount: existing ? existing.ordersCount : 0,
+      });
+    }
+
+    // 3. Order Status Distribution in selected range
+    const statusDistributionResult = await this.orderModel.aggregate([
+      {
+        $match: {
+          tenantId: tenantObjectId,
+          isDeleted: { $ne: true },
+          ...dateRangeFilter,
+        },
+      },
+      {
+        $group: {
+          _id: '$status',
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+    const statusDistribution = statusDistributionResult.map(item => ({
+      status: item._id,
+      count: item.count,
+    }));
+
+    // 4. Top 5 Best Selling Products in selected range
+    const topProducts = await this.orderModel.aggregate([
+      {
+        $match: {
+          tenantId: tenantObjectId,
+          isDeleted: { $ne: true },
+          status: { $in: ['CONFIRMED', 'SHIPPING', 'DELIVERED'] },
+          ...dateRangeFilter,
+        },
+      },
+      { $unwind: '$items' },
+      {
+        $group: {
+          _id: '$items.productId',
+          totalSold: { $sum: '$items.quantity' },
+          revenue: { $sum: { $multiply: ['$items.quantity', '$items.price'] } },
+        },
+      },
+      { $sort: { totalSold: -1 } },
+      { $limit: 5 },
+      {
+        $lookup: {
+          from: 'products',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'productInfo',
+        },
+      },
+      { $unwind: '$productInfo' },
+      {
+        $project: {
+          _id: 1,
+          title: '$productInfo.title',
+          totalSold: 1,
+          revenue: 1,
+        },
+      },
+    ]);
+
+    // 5. Top 5 Spending Clients in selected range (aggregated from orders in this range)
+    const topClientsResult = await this.orderModel.aggregate([
+      {
+        $match: {
+          tenantId: tenantObjectId,
+          isDeleted: { $ne: true },
+          status: { $in: ['CONFIRMED', 'SHIPPING', 'DELIVERED'] },
+          ...dateRangeFilter,
+        },
+      },
+      {
+        $group: {
+          _id: '$clientId',
+          ordersCount: { $sum: 1 },
+          totalSpent: { $sum: '$totalPrice' },
+        },
+      },
+      { $sort: { totalSpent: -1 } },
+      { $limit: 5 },
+      {
+        $lookup: {
+          from: 'clients',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'clientInfo',
+        },
+      },
+      { $unwind: '$clientInfo' },
+      {
+        $project: {
+          _id: 1,
+          fullName: '$clientInfo.fullName',
+          phone: '$clientInfo.phone',
+          ordersCount: 1,
+          totalSpent: 1,
+        },
+      },
+    ]);
+
+    return {
+      kpis: {
+        totalRevenue,
+        totalOrders,
+        averageOrderValue,
+        totalClients,
+        pendingOrdersCount,
+      },
+      revenueTrend: formattedTrend,
+      statusDistribution,
+      topProducts,
+      topClients: topClientsResult,
+    };
+  }
+}

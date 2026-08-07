@@ -1,0 +1,136 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.TenantSchema = exports.Tenant = exports.AdvantageSchema = exports.Advantage = void 0;
+const mongoose_1 = require("@nestjs/mongoose");
+const mongoose_2 = require("mongoose");
+let Advantage = class Advantage {
+};
+exports.Advantage = Advantage;
+__decorate([
+    (0, mongoose_1.Prop)({ type: mongoose_2.default.Schema.Types.ObjectId, ref: 'File', required: false, default: null }),
+    __metadata("design:type", mongoose_2.Types.ObjectId)
+], Advantage.prototype, "icon", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ required: true }),
+    __metadata("design:type", String)
+], Advantage.prototype, "title", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ required: true }),
+    __metadata("design:type", String)
+], Advantage.prototype, "text", void 0);
+exports.Advantage = Advantage = __decorate([
+    (0, mongoose_1.Schema)({ _id: false })
+], Advantage);
+exports.AdvantageSchema = mongoose_1.SchemaFactory.createForClass(Advantage);
+let Tenant = class Tenant {
+};
+exports.Tenant = Tenant;
+__decorate([
+    (0, mongoose_1.Prop)({ required: true }),
+    __metadata("design:type", String)
+], Tenant.prototype, "name", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: mongoose_2.default.Schema.Types.ObjectId, ref: 'User', required: true }),
+    __metadata("design:type", mongoose_2.Types.ObjectId)
+], Tenant.prototype, "ownerId", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ required: true }),
+    __metadata("design:type", String)
+], Tenant.prototype, "botToken", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ required: false, default: null }),
+    __metadata("design:type", String)
+], Tenant.prototype, "botUsername", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, enum: ['ACTIVE', 'PAUSED', 'EXPIRED'], default: 'ACTIVE' }),
+    __metadata("design:type", String)
+], Tenant.prototype, "subscriptionStatus", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ required: false }),
+    __metadata("design:type", String)
+], Tenant.prototype, "ownerName", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Number }),
+    __metadata("design:type", Number)
+], Tenant.prototype, "ownerChatId", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ required: false, default: "Bizning do'konimizga xush kelibsiz! Biz mijozlarimizga eng yaxshi xizmatlarni taqdim etamiz." }),
+    __metadata("design:type", String)
+], Tenant.prototype, "about", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({
+        type: [exports.AdvantageSchema],
+        default: [
+            {
+                icon: null,
+                title: "Tezkor yetkazib berish",
+                text: "Buyurtmangizni tez fursatlarda manzilingizga yetkazib beramiz."
+            },
+            {
+                icon: null,
+                title: "Hamyonbop narxlar",
+                text: "Bizda sifatli mahsulotlar hamisha hamyonbop narxda."
+            },
+            {
+                icon: null,
+                title: "Sifat kafolati",
+                text: "Har bir sotilgan mahsulotimiz sifatiga to'liq kafolat beramiz."
+            }
+        ]
+    }),
+    __metadata("design:type", Array)
+], Tenant.prototype, "advantages", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ required: false, default: "+998901234567" }),
+    __metadata("design:type", String)
+], Tenant.prototype, "phone", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ required: false, default: "https://instagram.com/miniapp_shop" }),
+    __metadata("design:type", String)
+], Tenant.prototype, "instagram", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ required: false, default: "https://t.me/miniapp_shop" }),
+    __metadata("design:type", String)
+], Tenant.prototype, "telegram", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ required: false, default: "https://facebook.com/miniapp_shop" }),
+    __metadata("design:type", String)
+], Tenant.prototype, "facebook", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ required: false, default: "https://tiktok.com/@miniapp_shop" }),
+    __metadata("design:type", String)
+], Tenant.prototype, "tiktok", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ required: false, default: "https://youtube.com/@miniapp_shop" }),
+    __metadata("design:type", String)
+], Tenant.prototype, "youtube", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Boolean, default: false, index: true }),
+    __metadata("design:type", Boolean)
+], Tenant.prototype, "isDeleted", void 0);
+exports.Tenant = Tenant = __decorate([
+    (0, mongoose_1.Schema)({
+        timestamps: true,
+        toJSON: {
+            virtuals: true,
+            transform: (doc, ret) => {
+                ret.id = ret._id ? ret._id.toString() : '';
+                delete ret.__v;
+                delete ret.isDeleted;
+                return ret;
+            },
+        },
+        toObject: { virtuals: true },
+    })
+], Tenant);
+exports.TenantSchema = mongoose_1.SchemaFactory.createForClass(Tenant);
+//# sourceMappingURL=tenant.schema.js.map

@@ -1,0 +1,113 @@
+import mongoose from 'mongoose';
+import * as dotenv from 'dotenv';
+
+dotenv.config();
+
+const AdvantageSchema = new mongoose.Schema({
+  icon: { type: mongoose.Schema.Types.ObjectId, ref: 'File', default: null },
+  title: { type: String, required: true },
+  text: { type: String, required: true }
+}, { _id: false });
+
+const TenantSchema = new mongoose.Schema({
+  name: String,
+  about: { type: String, default: "Bizning do'konimizga xush kelibsiz! Biz mijozlarimizga eng yaxshi xizmatlarni taqdim etamiz." },
+  advantages: {
+    type: [AdvantageSchema],
+    default: [
+      {
+        icon: null,
+        title: "Tezkor yetkazib berish",
+        text: "Buyurtmangizni tez fursatlarda manzilingizga yetkazib beramiz."
+      },
+      {
+        icon: null,
+        title: "Hamyonbop narxlar",
+        text: "Bizda sifatli mahsulotlar hamisha hamyonbop narxda."
+      },
+      {
+        icon: null,
+        title: "Sifat kafolati",
+        text: "Har bir sotilgan mahsulotimiz sifatiga to'liq kafolat beramiz."
+      }
+    ]
+  },
+  phone: { type: String, default: "+998901234567" },
+  instagram: { type: String, default: "https://instagram.com/miniapp_shop" },
+  telegram: { type: String, default: "https://t.me/miniapp_shop" },
+  facebook: { type: String, default: "https://facebook.com/miniapp_shop" },
+  tiktok: { type: String, default: "https://tiktok.com/@miniapp_shop" },
+  youtube: { type: String, default: "https://youtube.com/@miniapp_shop" },
+  isDeleted: { type: Boolean, default: false }
+}, { timestamps: true });
+
+async function run() {
+  const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/mini-app';
+  console.log(`Connecting to MongoDB at: ${uri}`);
+  await mongoose.connect(uri);
+  console.log('MongoDB connected.');
+
+  const Tenant = mongoose.model('Tenant', TenantSchema, 'tenants');
+
+  const defaultAdvantages = [
+    {
+      icon: null,
+      title: "Tezkor yetkazib berish",
+      text: "Buyurtmangizni tez fursatlarda manzilingizga yetkazib beramiz."
+    },
+    {
+      icon: null,
+      title: "Hamyonbop narxlar",
+      text: "Bizda sifatli mahsulotlar hamisha hamyonbop narxda."
+    },
+    {
+      icon: null,
+      title: "Sifat kafolati",
+      text: "Har bir sotilgan mahsulotimiz sifatiga to'liq kafolat beramiz."
+    }
+  ];
+
+  // Update existing tenants where fields are missing or empty
+  const result = await Tenant.updateMany(
+    {
+      $or: [
+        { about: { $exists: false } },
+        { about: null },
+        { advantages: { $exists: false } },
+        { advantages: { $size: 0 } },
+        { phone: { $exists: false } },
+        { phone: null },
+        { instagram: { $exists: false } },
+        { instagram: null },
+        { telegram: { $exists: false } },
+        { telegram: null },
+        { facebook: { $exists: false } },
+        { facebook: null },
+        { tiktok: { $exists: false } },
+        { tiktok: null },
+        { youtube: { $exists: false } },
+        { youtube: null }
+      ]
+    },
+    {
+      $set: {
+        about: "Bizning do'konimizga xush kelibsiz! Biz mijozlarimizga eng yaxshi xizmatlarni taqdim etamiz.",
+        advantages: defaultAdvantages,
+        phone: "+998901234567",
+        instagram: "https://instagram.com/miniapp_shop",
+        telegram: "https://t.me/miniapp_shop",
+        facebook: "https://facebook.com/miniapp_shop",
+        tiktok: "https://tiktok.com/@miniapp_shop",
+        youtube: "https://youtube.com/@miniapp_shop"
+      }
+    }
+  );
+
+  console.log(`Updated ${result.modifiedCount} existing tenants with default profile settings.`);
+  await mongoose.disconnect();
+}
+
+run().catch(err => {
+  console.error(err);
+  process.exit(1);
+});

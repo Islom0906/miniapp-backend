@@ -1,0 +1,75 @@
+import { Model } from 'mongoose';
+import { TenantDocument } from './schemas/tenant.schema';
+import { UserDocument } from '../../user/user.model';
+import { CreateTenantDto, CreateTenantWithAdminDto, UpdateTenantDto } from './dto/create-tenant.dto';
+import { TelegramService } from '../telegram/telegram.service';
+import { OrderDocument } from '../order/schemas/order.schema';
+import { ClientDocument } from '../client/schemas/client.schema';
+import { DashboardService } from '../dashboard/dashboard.service';
+export declare class TenantService {
+    private readonly tenantModel;
+    private readonly userModel;
+    private readonly orderModel;
+    private readonly clientModel;
+    private readonly telegramService;
+    private readonly dashboardService;
+    constructor(tenantModel: Model<TenantDocument>, userModel: Model<UserDocument>, orderModel: Model<OrderDocument>, clientModel: Model<ClientDocument>, telegramService: TelegramService, dashboardService: DashboardService);
+    create(createTenantDto: CreateTenantDto): Promise<TenantDocument>;
+    createWithAdmin(dto: CreateTenantWithAdminDto): Promise<TenantDocument>;
+    update(id: string, updateTenantDto: UpdateTenantDto): Promise<TenantDocument>;
+    updateStatus(id: string, status: 'ACTIVE' | 'PAUSED' | 'EXPIRED'): Promise<TenantDocument>;
+    findAll(): Promise<TenantDocument[]>;
+    findOne(id: string): Promise<TenantDocument>;
+    remove(id: string): Promise<void>;
+    getTenantsWithStats(): Promise<{
+        platformStats: {
+            totalTenants: number;
+            activeTenants: number;
+            pausedTenants: number;
+            expiredTenants: number;
+            totalRevenue: any;
+            totalOrders: number;
+            totalClients: number;
+        };
+        tenants: {
+            id: string;
+            name: string;
+            ownerName: string;
+            botUsername: string;
+            subscriptionStatus: "ACTIVE" | "PAUSED" | "EXPIRED";
+            createdAt: Date;
+            stats: {
+                totalRevenue: any;
+                totalOrders: number;
+                totalClients: number;
+                pendingOrders: number;
+            };
+        }[];
+    }>;
+    getTenantDashboard(tenantId: string, from?: string, to?: string): Promise<{
+        tenant: {
+            id: string;
+            name: string;
+            ownerName: string;
+            botUsername: string;
+            subscriptionStatus: "ACTIVE" | "PAUSED" | "EXPIRED";
+            createdAt: Date;
+        };
+        dashboard: {
+            kpis: {
+                totalRevenue: any;
+                totalOrders: number;
+                averageOrderValue: number;
+                totalClients: number;
+                pendingOrdersCount: number;
+            };
+            revenueTrend: any[];
+            statusDistribution: {
+                status: any;
+                count: any;
+            }[];
+            topProducts: any[];
+            topClients: any[];
+        };
+    }>;
+}

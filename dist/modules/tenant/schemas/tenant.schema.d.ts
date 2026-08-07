@@ -1,0 +1,236 @@
+import mongoose, { HydratedDocument, Types } from 'mongoose';
+export declare class Advantage {
+    icon?: Types.ObjectId;
+    title: string;
+    text: string;
+}
+export declare const AdvantageSchema: mongoose.Schema<Advantage, mongoose.Model<Advantage, any, any, any, any, any, Advantage>, {}, {}, {}, {}, mongoose.DefaultSchemaOptions, Advantage, mongoose.Document<unknown, {}, Advantage, {
+    id: string;
+}, mongoose.DefaultSchemaOptions> & Omit<Advantage & {
+    _id: Types.ObjectId;
+} & {
+    __v: number;
+}, "id"> & mongoose.HydratedDocumentOverrides<{
+    id: string;
+}>, {
+    icon?: mongoose.SchemaDefinitionProperty<Types.ObjectId, Advantage, mongoose.Document<unknown, {}, Advantage, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Advantage & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    title?: mongoose.SchemaDefinitionProperty<string, Advantage, mongoose.Document<unknown, {}, Advantage, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Advantage & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    text?: mongoose.SchemaDefinitionProperty<string, Advantage, mongoose.Document<unknown, {}, Advantage, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Advantage & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+}, Advantage>;
+export type TenantDocument = HydratedDocument<Tenant>;
+export declare class Tenant {
+    name: string;
+    ownerId: Types.ObjectId;
+    botToken: string;
+    botUsername: string;
+    subscriptionStatus: 'ACTIVE' | 'PAUSED' | 'EXPIRED';
+    ownerName: string;
+    ownerChatId?: number;
+    about?: string;
+    advantages?: Advantage[];
+    phone?: string;
+    instagram?: string;
+    telegram?: string;
+    facebook?: string;
+    tiktok?: string;
+    youtube?: string;
+    isDeleted?: boolean;
+    createdAt?: Date;
+    updatedAt?: Date;
+}
+export declare const TenantSchema: mongoose.Schema<Tenant, mongoose.Model<Tenant, any, any, any, any, any, Tenant>, {}, {}, {}, {}, mongoose.DefaultSchemaOptions, Tenant, mongoose.Document<unknown, {}, Tenant, {
+    id: string;
+}, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+    _id: Types.ObjectId;
+} & {
+    __v: number;
+}, "id"> & mongoose.HydratedDocumentOverrides<{
+    id: string;
+}>, {
+    name?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    ownerId?: mongoose.SchemaDefinitionProperty<Types.ObjectId, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    botToken?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    botUsername?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    subscriptionStatus?: mongoose.SchemaDefinitionProperty<"ACTIVE" | "PAUSED" | "EXPIRED", Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    ownerName?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    ownerChatId?: mongoose.SchemaDefinitionProperty<number, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    about?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    advantages?: mongoose.SchemaDefinitionProperty<Advantage[], Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    phone?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    instagram?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    telegram?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    facebook?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    tiktok?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    youtube?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    isDeleted?: mongoose.SchemaDefinitionProperty<boolean, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    createdAt?: mongoose.SchemaDefinitionProperty<Date, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    updatedAt?: mongoose.SchemaDefinitionProperty<Date, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+}, Tenant>;

@@ -1,0 +1,42 @@
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Document, HydratedDocument, Types } from 'mongoose';
+
+export type CategoryDocument = HydratedDocument<Category>;
+
+@Schema({ _id: false })
+export class CategoryFilter {
+  @Prop({ required: true })
+  key: string;
+
+  @Prop({ type: [String], default: [] })
+  values: string[];
+}
+
+@Schema({
+  timestamps: true,
+  toJSON: {
+    virtuals: true,
+    transform: (doc, ret: any) => {
+      ret.id = ret._id ? ret._id.toString() : '';
+      delete ret.__v;
+      delete ret.isDeleted;
+      return ret;
+    },
+  },
+  toObject: { virtuals: true },
+})
+export class Category {
+  @Prop({ type: Types.ObjectId, ref: 'Tenant', required: true, index: true })
+  tenantId: Types.ObjectId;
+
+  @Prop({ required: true })
+  name: string;
+
+  @Prop({ type: [CategoryFilter], default: [] })
+  filters: CategoryFilter[];
+
+  @Prop({ type: Boolean, default: false, index: true })
+  isDeleted?: boolean;
+}
+
+export const CategorySchema = SchemaFactory.createForClass(Category);

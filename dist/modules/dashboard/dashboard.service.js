@@ -1,0 +1,240 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.DashboardService = void 0;
+const common_1 = require("@nestjs/common");
+const mongoose_1 = require("@nestjs/mongoose");
+const mongoose_2 = require("mongoose");
+const order_schema_1 = require("../order/schemas/order.schema");
+const client_schema_1 = require("../client/schemas/client.schema");
+const product_schema_1 = require("../product/schemas/product.schema");
+let DashboardService = class DashboardService {
+    constructor(orderModel, clientModel, productModel) {
+        this.orderModel = orderModel;
+        this.clientModel = clientModel;
+        this.productModel = productModel;
+    }
+    async getStats(tenantId, from, to) {
+        const tenantObjectId = new mongoose_2.Types.ObjectId(tenantId);
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        thirtyDaysAgo.setHours(0, 0, 0, 0);
+        let fromDate = thirtyDaysAgo;
+        if (from) {
+            const parsedFrom = new Date(from);
+            if (!isNaN(parsedFrom.getTime())) {
+                fromDate = parsedFrom;
+                fromDate.setHours(0, 0, 0, 0);
+            }
+        }
+        let toDate = new Date();
+        if (to) {
+            const parsedTo = new Date(to);
+            if (!isNaN(parsedTo.getTime())) {
+                toDate = parsedTo;
+                toDate.setHours(23, 59, 59, 999);
+            }
+        }
+        else {
+            toDate.setHours(23, 59, 59, 999);
+        }
+        const dateRangeFilter = {
+            createdAt: { $gte: fromDate, $lte: toDate },
+        };
+        const revenueResult = await this.orderModel.aggregate([
+            {
+                $match: {
+                    tenantId: tenantObjectId,
+                    isDeleted: { $ne: true },
+                    status: { $in: ['CONFIRMED', 'SHIPPING', 'DELIVERED'] },
+                    ...dateRangeFilter,
+                },
+            },
+            {
+                $group: {
+                    _id: null,
+                    totalRevenue: { $sum: '$totalPrice' },
+                },
+            },
+        ]);
+        const totalRevenue = revenueResult[0]?.totalRevenue || 0;
+        const totalOrders = await this.orderModel.countDocuments({
+            tenantId: tenantObjectId,
+            isDeleted: { $ne: true },
+            ...dateRangeFilter,
+        });
+        const averageOrderValue = totalOrders > 0 ? parseFloat((totalRevenue / totalOrders).toFixed(2)) : 0;
+        const totalClients = await this.clientModel.countDocuments({
+            tenantId: tenantObjectId,
+            isActive: true,
+        });
+        const pendingOrdersCount = await this.orderModel.countDocuments({
+            tenantId: tenantObjectId,
+            status: order_schema_1.OrderStatus.NEW,
+            isDeleted: { $ne: true },
+            ...dateRangeFilter,
+        });
+        const revenueTrend = await this.orderModel.aggregate([
+            {
+                $match: {
+                    tenantId: tenantObjectId,
+                    isDeleted: { $ne: true },
+                    status: { $in: ['CONFIRMED', 'SHIPPING', 'DELIVERED'] },
+                    ...dateRangeFilter,
+                },
+            },
+            {
+                $group: {
+                    _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+                    revenue: { $sum: '$totalPrice' },
+                    ordersCount: { $sum: 1 },
+                },
+            },
+            { $sort: { _id: 1 } },
+        ]);
+        const diffTime = Math.abs(toDate.getTime() - fromDate.getTime());
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        const safeDiffDays = Math.min(diffDays, 365);
+        const trendMap = new Map(revenueTrend.map(item => [item._id, item]));
+        const formattedTrend = [];
+        for (let i = safeDiffDays - 1; i >= 0; i--) {
+            const date = new Date(toDate);
+            date.setDate(date.getDate() - i);
+            const dateStr = date.toISOString().split('T')[0];
+            const existing = trendMap.get(dateStr);
+            formattedTrend.push({
+                date: dateStr,
+                revenue: existing ? existing.revenue : 0,
+                ordersCount: existing ? existing.ordersCount : 0,
+            });
+        }
+        const statusDistributionResult = await this.orderModel.aggregate([
+            {
+                $match: {
+                    tenantId: tenantObjectId,
+                    isDeleted: { $ne: true },
+                    ...dateRangeFilter,
+                },
+            },
+            {
+                $group: {
+                    _id: '$status',
+                    count: { $sum: 1 },
+                },
+            },
+        ]);
+        const statusDistribution = statusDistributionResult.map(item => ({
+            status: item._id,
+            count: item.count,
+        }));
+        const topProducts = await this.orderModel.aggregate([
+            {
+                $match: {
+                    tenantId: tenantObjectId,
+                    isDeleted: { $ne: true },
+                    status: { $in: ['CONFIRMED', 'SHIPPING', 'DELIVERED'] },
+                    ...dateRangeFilter,
+                },
+            },
+            { $unwind: '$items' },
+            {
+                $group: {
+                    _id: '$items.productId',
+                    totalSold: { $sum: '$items.quantity' },
+                    revenue: { $sum: { $multiply: ['$items.quantity', '$items.price'] } },
+                },
+            },
+            { $sort: { totalSold: -1 } },
+            { $limit: 5 },
+            {
+                $lookup: {
+                    from: 'products',
+                    localField: '_id',
+                    foreignField: '_id',
+                    as: 'productInfo',
+                },
+            },
+            { $unwind: '$productInfo' },
+            {
+                $project: {
+                    _id: 1,
+                    title: '$productInfo.title',
+                    totalSold: 1,
+                    revenue: 1,
+                },
+            },
+        ]);
+        const topClientsResult = await this.orderModel.aggregate([
+            {
+                $match: {
+                    tenantId: tenantObjectId,
+                    isDeleted: { $ne: true },
+                    status: { $in: ['CONFIRMED', 'SHIPPING', 'DELIVERED'] },
+                    ...dateRangeFilter,
+                },
+            },
+            {
+                $group: {
+                    _id: '$clientId',
+                    ordersCount: { $sum: 1 },
+                    totalSpent: { $sum: '$totalPrice' },
+                },
+            },
+            { $sort: { totalSpent: -1 } },
+            { $limit: 5 },
+            {
+                $lookup: {
+                    from: 'clients',
+                    localField: '_id',
+                    foreignField: '_id',
+                    as: 'clientInfo',
+                },
+            },
+            { $unwind: '$clientInfo' },
+            {
+                $project: {
+                    _id: 1,
+                    fullName: '$clientInfo.fullName',
+                    phone: '$clientInfo.phone',
+                    ordersCount: 1,
+                    totalSpent: 1,
+                },
+            },
+        ]);
+        return {
+            kpis: {
+                totalRevenue,
+                totalOrders,
+                averageOrderValue,
+                totalClients,
+                pendingOrdersCount,
+            },
+            revenueTrend: formattedTrend,
+            statusDistribution,
+            topProducts,
+            topClients: topClientsResult,
+        };
+    }
+};
+exports.DashboardService = DashboardService;
+exports.DashboardService = DashboardService = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, mongoose_1.InjectModel)(order_schema_1.Order.name)),
+    __param(1, (0, mongoose_1.InjectModel)(client_schema_1.Client.name)),
+    __param(2, (0, mongoose_1.InjectModel)(product_schema_1.Product.name)),
+    __metadata("design:paramtypes", [mongoose_2.Model,
+        mongoose_2.Model,
+        mongoose_2.Model])
+], DashboardService);
+//# sourceMappingURL=dashboard.service.js.map

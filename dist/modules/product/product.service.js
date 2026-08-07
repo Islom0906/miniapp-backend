@@ -1,0 +1,102 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.ProductService = void 0;
+const common_1 = require("@nestjs/common");
+const mongoose_1 = require("@nestjs/mongoose");
+const mongoose_2 = require("mongoose");
+const product_schema_1 = require("./schemas/product.schema");
+let ProductService = class ProductService {
+    constructor(productModel) {
+        this.productModel = productModel;
+    }
+    async create(createProductDto) {
+        const { tenantId, categoryId, imageIds, ...rest } = createProductDto;
+        const product = new this.productModel({
+            ...rest,
+            tenantId: new mongoose_2.Types.ObjectId(tenantId),
+            categoryId: new mongoose_2.Types.ObjectId(categoryId),
+            imageIds: imageIds ? imageIds.map(id => new mongoose_2.Types.ObjectId(id)) : [],
+        });
+        const saved = await product.save();
+        return saved.populate('imageIds', 'url name storedName');
+    }
+    async update(id, updateProductDto) {
+        const { categoryId, imageIds, ...rest } = updateProductDto;
+        const updateData = { ...rest };
+        if (categoryId) {
+            updateData.categoryId = new mongoose_2.Types.ObjectId(categoryId);
+        }
+        if (imageIds !== undefined) {
+            updateData.imageIds = imageIds ? imageIds.map(id => new mongoose_2.Types.ObjectId(id)) : [];
+        }
+        const product = await this.productModel.findByIdAndUpdate(id, { $set: updateData }, { new: true }).populate('imageIds', 'url name storedName').exec();
+        if (!product) {
+            throw new common_1.NotFoundException(`Product with ID "${id}" not found`);
+        }
+        return product;
+    }
+    async findOne(id) {
+        const product = await this.productModel.findOne({ _id: id, isDeleted: { $ne: true } }).populate('imageIds', 'url name storedName').exec();
+        if (!product) {
+            throw new common_1.NotFoundException(`Product with ID "${id}" not found`);
+        }
+        return product;
+    }
+    async remove(id) {
+        const result = await this.productModel.updateOne({ _id: id, isDeleted: { $ne: true } }, { $set: { isDeleted: true } }).exec();
+        if (result.matchedCount === 0) {
+            throw new common_1.NotFoundException(`Product with ID "${id}" not found`);
+        }
+    }
+    async search(tenantId, categoryId, filters, minPrice, maxPrice) {
+        const query = {
+            tenantId: new mongoose_2.Types.ObjectId(tenantId),
+            isDeleted: { $ne: true }
+        };
+        if (categoryId) {
+            query.categoryId = new mongoose_2.Types.ObjectId(categoryId);
+        }
+        if (minPrice !== undefined || maxPrice !== undefined) {
+            query.price = {};
+            if (minPrice !== undefined) {
+                query.price.$gte = minPrice;
+            }
+            if (maxPrice !== undefined) {
+                query.price.$lte = maxPrice;
+            }
+        }
+        if (filters) {
+            for (const [key, value] of Object.entries(filters)) {
+                if (key !== 'tenantId' &&
+                    key !== 'categoryId' &&
+                    key !== 'minPrice' &&
+                    key !== 'maxPrice') {
+                    query[`attributes.${key}`] = value;
+                }
+            }
+        }
+        return this.productModel.find(query).populate('imageIds', 'url name storedName').exec();
+    }
+    async findAllByTenant(tenantId) {
+        return this.productModel.find({ tenantId: new mongoose_2.Types.ObjectId(tenantId), isDeleted: { $ne: true } }).populate('imageIds', 'url name storedName').exec();
+    }
+};
+exports.ProductService = ProductService;
+exports.ProductService = ProductService = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, mongoose_1.InjectModel)(product_schema_1.Product.name)),
+    __metadata("design:paramtypes", [mongoose_2.Model])
+], ProductService);
+//# sourceMappingURL=product.service.js.map

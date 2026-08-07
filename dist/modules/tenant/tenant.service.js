@@ -1,0 +1,238 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.TenantService = void 0;
+const common_1 = require("@nestjs/common");
+const mongoose_1 = require("@nestjs/mongoose");
+const mongoose_2 = require("mongoose");
+const tenant_schema_1 = require("./schemas/tenant.schema");
+const user_model_1 = require("../../user/user.model");
+const telegram_service_1 = require("../telegram/telegram.service");
+const bcryptjs_1 = require("bcryptjs");
+const order_schema_1 = require("../order/schemas/order.schema");
+const client_schema_1 = require("../client/schemas/client.schema");
+const dashboard_service_1 = require("../dashboard/dashboard.service");
+let TenantService = class TenantService {
+    constructor(tenantModel, userModel, orderModel, clientModel, telegramService, dashboardService) {
+        this.tenantModel = tenantModel;
+        this.userModel = userModel;
+        this.orderModel = orderModel;
+        this.clientModel = clientModel;
+        this.telegramService = telegramService;
+        this.dashboardService = dashboardService;
+    }
+    async create(createTenantDto) {
+        const user = await this.userModel.findOne({ _id: createTenantDto.ownerId, isDeleted: { $ne: true } });
+        if (!user) {
+            throw new common_1.NotFoundException(`User with ID "${createTenantDto.ownerId}" not found`);
+        }
+        const tenant = new this.tenantModel(createTenantDto);
+        const savedTenant = await tenant.save();
+        user.tenantId = savedTenant._id;
+        await user.save();
+        if (savedTenant.botToken) {
+            await this.telegramService.setBotMenuButton(savedTenant._id.toString(), savedTenant.botToken);
+        }
+        return savedTenant;
+    }
+    async createWithAdmin(dto) {
+        const existingUser = await this.userModel.findOne({ email: dto.email });
+        if (existingUser) {
+            throw new common_1.BadRequestException("Bu email bilan foydalanuvchi allaqachon ro'yxatdan o'tgan");
+        }
+        if (dto.username) {
+            const existingUsername = await this.userModel.findOne({ username: dto.username.toLowerCase() });
+            if (existingUsername) {
+                throw new common_1.BadRequestException("Bu username bilan foydalanuvchi allaqachon ro'yxatdan o'tgan");
+            }
+        }
+        const salt = await (0, bcryptjs_1.genSalt)(10);
+        const passwordHash = await (0, bcryptjs_1.hash)(dto.password || '123456', salt);
+        const newUser = await this.userModel.create({
+            fullName: dto.ownerName,
+            email: dto.email,
+            username: dto.username ? dto.username.toLowerCase() : undefined,
+            password: passwordHash,
+            role: 'TENANT_ADMIN',
+            phone: dto.phone || null,
+            address: dto.address || null,
+            isActive: true,
+        });
+        const tenant = new this.tenantModel({
+            name: dto.storeName,
+            ownerId: newUser._id,
+            ownerName: dto.ownerName,
+            botToken: dto.botToken,
+            botUsername: dto.botUsername || null,
+            ownerChatId: dto.ownerChatId || null,
+            subscriptionStatus: 'ACTIVE',
+        });
+        const savedTenant = await tenant.save();
+        newUser.tenantId = savedTenant._id;
+        await newUser.save();
+        if (savedTenant.botToken) {
+            await this.telegramService.setBotMenuButton(savedTenant._id.toString(), savedTenant.botToken);
+        }
+        return savedTenant;
+    }
+    async update(id, updateTenantDto) {
+        const existingTenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } });
+        if (!existingTenant) {
+            throw new common_1.NotFoundException(`Tenant with ID "${id}" not found`);
+        }
+        const originalToken = existingTenant.botToken;
+        Object.assign(existingTenant, updateTenantDto);
+        const updatedTenant = await existingTenant.save();
+        if (updatedTenant.advantages && updatedTenant.advantages.length > 0) {
+            await updatedTenant.populate('advantages.icon');
+        }
+        if (updateTenantDto.botToken && updateTenantDto.botToken !== originalToken) {
+            await this.telegramService.setBotMenuButton(updatedTenant._id.toString(), updatedTenant.botToken);
+        }
+        return updatedTenant;
+    }
+    async updateStatus(id, status) {
+        const tenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } });
+        if (!tenant) {
+            throw new common_1.NotFoundException(`Tenant with ID "${id}" not found`);
+        }
+        tenant.subscriptionStatus = status;
+        const updatedTenant = await tenant.save();
+        if (status === 'ACTIVE' && updatedTenant.botToken) {
+            await this.telegramService.setBotMenuButton(updatedTenant._id.toString(), updatedTenant.botToken);
+        }
+        return updatedTenant;
+    }
+    async findAll() {
+        return this.tenantModel.find({ isDeleted: { $ne: true } }).populate('advantages.icon').exec();
+    }
+    async findOne(id) {
+        const tenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } }).populate('advantages.icon').exec();
+        if (!tenant) {
+            throw new common_1.NotFoundException(`Tenant with ID "${id}" not found`);
+        }
+        return tenant;
+    }
+    async remove(id) {
+        const result = await this.tenantModel.updateOne({ _id: id, isDeleted: { $ne: true } }, { $set: { isDeleted: true } }).exec();
+        if (result.matchedCount === 0) {
+            throw new common_1.NotFoundException(`Tenant with ID "${id}" not found`);
+        }
+    }
+    async getTenantsWithStats() {
+        const tenants = await this.tenantModel
+            .find({ isDeleted: { $ne: true } })
+            .select('name subscriptionStatus createdAt ownerName botUsername')
+            .lean()
+            .exec();
+        const tenantsWithStats = await Promise.all(tenants.map(async (tenant) => {
+            const tenantId = tenant._id.toString();
+            const tenantObjectId = new mongoose_2.Types.ObjectId(tenantId);
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+            thirtyDaysAgo.setHours(0, 0, 0, 0);
+            const now = new Date();
+            now.setHours(23, 59, 59, 999);
+            const revenueResult = await this.orderModel.aggregate([
+                {
+                    $match: {
+                        tenantId: tenantObjectId,
+                        isDeleted: { $ne: true },
+                        status: { $in: ['CONFIRMED', 'SHIPPING', 'DELIVERED'] },
+                        createdAt: { $gte: thirtyDaysAgo, $lte: now },
+                    },
+                },
+                {
+                    $group: {
+                        _id: null,
+                        totalRevenue: { $sum: '$totalPrice' },
+                    },
+                },
+            ]);
+            const totalRevenue = revenueResult[0]?.totalRevenue || 0;
+            const totalOrders = await this.orderModel.countDocuments({
+                tenantId: tenantObjectId,
+                isDeleted: { $ne: true },
+                createdAt: { $gte: thirtyDaysAgo, $lte: now },
+            });
+            const totalClients = await this.clientModel.countDocuments({
+                tenantId: tenantObjectId,
+                isActive: true,
+            });
+            const pendingOrders = await this.orderModel.countDocuments({
+                tenantId: tenantObjectId,
+                status: order_schema_1.OrderStatus.NEW,
+                isDeleted: { $ne: true },
+            });
+            return {
+                id: tenantId,
+                name: tenant.name,
+                ownerName: tenant.ownerName,
+                botUsername: tenant.botUsername,
+                subscriptionStatus: tenant.subscriptionStatus,
+                createdAt: tenant.createdAt,
+                stats: {
+                    totalRevenue,
+                    totalOrders,
+                    totalClients,
+                    pendingOrders,
+                },
+            };
+        }));
+        tenantsWithStats.sort((a, b) => b.stats.totalRevenue - a.stats.totalRevenue);
+        const platformStats = {
+            totalTenants: tenantsWithStats.length,
+            activeTenants: tenantsWithStats.filter(t => t.subscriptionStatus === 'ACTIVE').length,
+            pausedTenants: tenantsWithStats.filter(t => t.subscriptionStatus === 'PAUSED').length,
+            expiredTenants: tenantsWithStats.filter(t => t.subscriptionStatus === 'EXPIRED').length,
+            totalRevenue: tenantsWithStats.reduce((sum, t) => sum + t.stats.totalRevenue, 0),
+            totalOrders: tenantsWithStats.reduce((sum, t) => sum + t.stats.totalOrders, 0),
+            totalClients: tenantsWithStats.reduce((sum, t) => sum + t.stats.totalClients, 0),
+        };
+        return {
+            platformStats,
+            tenants: tenantsWithStats,
+        };
+    }
+    async getTenantDashboard(tenantId, from, to) {
+        const tenant = await this.findOne(tenantId);
+        const dashboardStats = await this.dashboardService.getStats(tenantId, from, to);
+        return {
+            tenant: {
+                id: tenant._id.toString(),
+                name: tenant.name,
+                ownerName: tenant.ownerName,
+                botUsername: tenant.botUsername,
+                subscriptionStatus: tenant.subscriptionStatus,
+                createdAt: tenant.createdAt,
+            },
+            dashboard: dashboardStats,
+        };
+    }
+};
+exports.TenantService = TenantService;
+exports.TenantService = TenantService = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, mongoose_1.InjectModel)(tenant_schema_1.Tenant.name)),
+    __param(1, (0, mongoose_1.InjectModel)(user_model_1.User.name)),
+    __param(2, (0, mongoose_1.InjectModel)(order_schema_1.Order.name)),
+    __param(3, (0, mongoose_1.InjectModel)(client_schema_1.Client.name)),
+    __metadata("design:paramtypes", [mongoose_2.Model,
+        mongoose_2.Model,
+        mongoose_2.Model,
+        mongoose_2.Model,
+        telegram_service_1.TelegramService,
+        dashboard_service_1.DashboardService])
+], TenantService);
+//# sourceMappingURL=tenant.service.js.map

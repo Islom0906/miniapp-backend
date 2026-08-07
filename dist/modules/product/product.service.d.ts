@@ -1,0 +1,13 @@
+import { Model } from 'mongoose';
+import { ProductDocument } from './schemas/product.schema';
+import { CreateProductDto, UpdateProductDto } from './dto/create-product.dto';
+export declare class ProductService {
+    private readonly productModel;
+    constructor(productModel: Model<ProductDocument>);
+    create(createProductDto: CreateProductDto): Promise<ProductDocument>;
+    update(id: string, updateProductDto: UpdateProductDto): Promise<ProductDocument>;
+    findOne(id: string): Promise<ProductDocument>;
+    remove(id: string): Promise<void>;
+    search(tenantId: string, categoryId?: string, filters?: Record<string, string>, minPrice?: number, maxPrice?: number): Promise<ProductDocument[]>;
+    findAllByTenant(tenantId: string): Promise<ProductDocument[]>;
+}

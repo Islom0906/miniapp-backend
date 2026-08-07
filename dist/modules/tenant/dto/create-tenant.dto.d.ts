@@ -1,0 +1,41 @@
+export declare class AdvantageDto {
+    icon?: string;
+    title: string;
+    text: string;
+}
+export declare class CreateTenantDto {
+    name: string;
+    ownerId: string;
+    ownerName: string;
+    botToken: string;
+    botUsername?: string;
+    ownerChatId?: number;
+}
+export declare class CreateTenantWithAdminDto {
+    storeName: string;
+    ownerName: string;
+    email: string;
+    username?: string;
+    password?: string;
+    botToken: string;
+    botUsername?: string;
+    ownerChatId?: number;
+    phone?: string;
+    address?: string;
+}
+export declare class UpdateTenantDto {
+    name?: string;
+    ownerName?: string;
+    botToken?: string;
+    botUsername?: string;
+    ownerChatId?: number;
+    subscriptionStatus?: 'ACTIVE' | 'PAUSED' | 'EXPIRED';
+    about?: string;
+    advantages?: AdvantageDto[];
+    phone?: string;
+    instagram?: string;
+    telegram?: string;
+    facebook?: string;
+    tiktok?: string;
+    youtube?: string;
+}

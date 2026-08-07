@@ -1,0 +1,151 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.UpdateProductDto = exports.CreateProductDto = exports.CharacteristicDto = void 0;
+const class_validator_1 = require("class-validator");
+const class_transformer_1 = require("class-transformer");
+const swagger_1 = require("@nestjs/swagger");
+class CharacteristicDto {
+}
+exports.CharacteristicDto = CharacteristicDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Characteristic key', example: 'Color' }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], CharacteristicDto.prototype, "key", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Characteristic value', example: 'Gold' }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], CharacteristicDto.prototype, "value", void 0);
+class CreateProductDto {
+}
+exports.CreateProductDto = CreateProductDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Tenant ID', example: '60d0fe4f5311236168a109ca' }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "tenantId", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Category ID', example: '60d0fe4f5311236168a109cb' }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "categoryId", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Product title', example: 'iPhone 15 Pro Max' }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "title", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Price of the product', example: 1200 }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", Number)
+], CreateProductDto.prototype, "price", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'List of Image IDs', example: ['60d0fe4f5311236168a109cc'], required: false, type: [String] }),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsString)({ each: true }),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Array)
+], CreateProductDto.prototype, "imageIds", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Dynamic key-value attributes matching the category schema',
+        example: { RAM: '8GB', Storage: '256GB', Color: 'Natural Titanium' },
+        required: false,
+    }),
+    (0, class_validator_1.IsObject)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Object)
+], CreateProductDto.prototype, "attributes", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Detailed product text/description', example: 'The iPhone 15 Pro Max has a titanium design.', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "text", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Product characteristics as key-value array',
+        type: [CharacteristicDto],
+        required: false,
+        default: [],
+    }),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateNested)({ each: true }),
+    (0, class_transformer_1.Type)(() => CharacteristicDto),
+    __metadata("design:type", Array)
+], CreateProductDto.prototype, "characteristics", void 0);
+class UpdateProductDto {
+}
+exports.UpdateProductDto = UpdateProductDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Category ID', example: '60d0fe4f5311236168a109cb', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateProductDto.prototype, "categoryId", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Product title', example: 'iPhone 15 Pro Max', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateProductDto.prototype, "title", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Price of the product', example: 1200, required: false }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], UpdateProductDto.prototype, "price", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'List of Image IDs', example: ['60d0fe4f5311236168a109cc'], required: false, type: [String] }),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsString)({ each: true }),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Array)
+], UpdateProductDto.prototype, "imageIds", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Dynamic key-value attributes matching the category schema',
+        example: { RAM: '16GB', Storage: '512GB' },
+        required: false,
+    }),
+    (0, class_validator_1.IsObject)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Object)
+], UpdateProductDto.prototype, "attributes", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Detailed product text/description', example: 'The iPhone 15 Pro Max has a titanium design.', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateProductDto.prototype, "text", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Product characteristics as key-value array',
+        type: [CharacteristicDto],
+        required: false,
+        default: [],
+    }),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateNested)({ each: true }),
+    (0, class_transformer_1.Type)(() => CharacteristicDto),
+    __metadata("design:type", Array)
+], UpdateProductDto.prototype, "characteristics", void 0);
+//# sourceMappingURL=create-product.dto.js.map
