@@ -141,7 +141,7 @@ PATCH  /api/tenant-admin/banners/:id/reorder        - Reorder
 ### Public Endpoint (Auth yo'q)
 
 ```
-GET /api/api/v1/store/banners?tenantId=xxx  - Aktiv bannerlar
+GET /api/v1/store/banners?tenantId=xxx  - Aktiv bannerlar
 ```
 
 ### Helper Endpoints
@@ -200,7 +200,7 @@ POST /api/tenant-admin/banners
 
 ```javascript
 // Bannerlarni olish
-const banners = await fetch('/api/api/v1/store/banners?tenantId=xxx');
+const banners = await fetch('/api/v1/store/banners?tenantId=xxx');
 
 // Banner bosilganda
 banner.forEach(b => {
@@ -219,7 +219,7 @@ function BannerSlider({ tenantId }) {
   const [banners, setBanners] = useState([]);
 
   useEffect(() => {
-    fetch(`/api/api/v1/store/banners?tenantId=${tenantId}`)
+    fetch(`/api/v1/store/banners?tenantId=${tenantId}`)
       .then(res => res.json())
       .then(setBanners);
   }, [tenantId]);
@@ -287,7 +287,7 @@ curl -X POST http://localhost:4100/api/tenant-admin/banners \
   }'
 
 # 3. Public endpoint
-curl "http://localhost:4100/api/api/v1/store/banners?tenantId=TENANT_ID"
+curl "http://localhost:4100/api/v1/store/banners?tenantId=TENANT_ID"
 ```
 
 ---

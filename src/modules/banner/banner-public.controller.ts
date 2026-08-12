@@ -4,7 +4,7 @@ import { BannerService } from './banner.service';
 import { Types } from 'mongoose';
 
 @ApiTags('Banners - Public')
-@Controller('api/v1/store/banners')
+@Controller('v1/store/banners')
 export class BannerPublicController {
   constructor(private readonly bannerService: BannerService) {}
 

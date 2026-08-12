@@ -54,7 +54,7 @@ __decorate([
 ], BannerPublicController.prototype, "getActiveBanners", null);
 exports.BannerPublicController = BannerPublicController = __decorate([
     (0, swagger_1.ApiTags)('Banners - Public'),
-    (0, common_1.Controller)('api/v1/store/banners'),
+    (0, common_1.Controller)('v1/store/banners'),
     __metadata("design:paramtypes", [banner_service_1.BannerService])
 ], BannerPublicController);
 //# sourceMappingURL=banner-public.controller.js.map

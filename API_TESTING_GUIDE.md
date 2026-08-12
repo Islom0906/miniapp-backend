@@ -259,7 +259,7 @@ curl -X DELETE http://localhost:4100/api/tenant-admin/banners/65a1b2c3d4e5f6g7h8
 ### L. Get Active Banners (Public)
 
 ```bash
-curl -X GET "http://localhost:4100/api/api/v1/store/banners?tenantId=65a1b2c3d4e5f6g7h8i9j0k0"
+curl -X GET "http://localhost:4100/api/v1/store/banners?tenantId=65a1b2c3d4e5f6g7h8i9j0k0"
 ```
 
 **No authentication required!**
@@ -335,7 +335,7 @@ curl -X POST http://localhost:4100/api/tenant-admin/banners \
 
 ### Step 5: Verify Public Endpoint
 ```bash
-curl -X GET "http://localhost:4100/api/api/v1/store/banners?tenantId=YOUR_TENANT_ID"
+curl -X GET "http://localhost:4100/api/v1/store/banners?tenantId=YOUR_TENANT_ID"
 ```
 
 **Should return** the banner you just created.
@@ -519,9 +519,9 @@ curl -X GET "http://localhost:4100/api/api/v1/store/banners?tenantId=YOUR_TENANT
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{base_url}}/api/v1/store/banners?tenantId={{tenant_id}}",
+          "raw": "{{base_url}}/v1/store/banners?tenantId={{tenant_id}}",
           "host": ["{{base_url}}"],
-          "path": ["api", "v1", "store", "banners"],
+          "path": ["v1", "store", "banners"],
           "query": [
             {
               "key": "tenantId",

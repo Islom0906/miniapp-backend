@@ -140,11 +140,11 @@ Content-Type: application/json
 
 ### 2. Public Endpoints (Authentication yo'q)
 
-**Base URL:** `/api/api/v1/store/banners`
+**Base URL:** `/api/v1/store/banners`
 
 #### 2.1 Do'konning aktiv bannerlarini olish
 ```http
-GET /api/api/v1/store/banners?tenantId=507f1f77bcf86cd799439010
+GET /api/v1/store/banners?tenantId=507f1f77bcf86cd799439010
 ```
 
 **Response:**
@@ -210,7 +210,7 @@ POST /api/tenant-admin/banners
 
 ```javascript
 // 1. Bannerlarni olish
-const response = await fetch('/api/api/v1/store/banners?tenantId=TENANT_ID');
+const response = await fetch('/api/v1/store/banners?tenantId=TENANT_ID');
 const banners = await response.json();
 
 // 2. Banner bosilganda
@@ -311,7 +311,7 @@ function BannerCarousel({ tenantId }: { tenantId: string }) {
   const [banners, setBanners] = useState<Banner[]>([]);
 
   useEffect(() => {
-    fetch(`/api/api/v1/store/banners?tenantId=${tenantId}`)
+    fetch(`/api/v1/store/banners?tenantId=${tenantId}`)
       .then(res => res.json())
       .then(data => setBanners(data));
   }, [tenantId]);
