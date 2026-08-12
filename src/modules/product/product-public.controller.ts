@@ -1,0 +1,58 @@
+import { Controller, Get, Query, Param, BadRequestException } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
+import { ProductService } from './product.service';
+
+@ApiTags('Products - Storefront')
+@Controller('v1/store/products')
+export class ProductPublicController {
+  constructor(private readonly productService: ProductService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Retrieve and dynamically filter products by tenant, category, price range, and dynamic attributes (Storefront)' })
+  @ApiQuery({ name: 'tenantId', required: true, description: 'Tenant ID' })
+  @ApiQuery({ name: 'categoryId', required: false, description: 'Optional Category ID to restrict search' })
+  @ApiQuery({ name: 'minPrice', required: false, description: 'Optional minimum price' })
+  @ApiQuery({ name: 'maxPrice', required: false, description: 'Optional maximum price' })
+  async findAll(
+    @Query('tenantId') tenantId: string,
+    @Query('categoryId') categoryId?: string,
+    @Query('minPrice') minPrice?: string,
+    @Query('maxPrice') maxPrice?: string,
+    @Query() allQueries?: Record<string, string>,
+  ) {
+    if (!tenantId) {
+      throw new BadRequestException('tenantId query parameter is required');
+    }
+
+    // Extract dynamic attributes (exclude system parameters and price range)
+    const { tenantId: _, categoryId: __, minPrice: ___, maxPrice: ____, ...filters } = allQueries || {};
+
+    return this.productService.search(
+      tenantId,
+      categoryId,
+      filters,
+      minPrice ? Number(minPrice) : undefined,
+      maxPrice ? Number(maxPrice) : undefined,
+    );
+  }
+
+  @Get('price-range')
+  @ApiOperation({ summary: 'Get min and max product prices for a tenant (Storefront)' })
+  @ApiQuery({ name: 'tenantId', required: true, description: 'Tenant ID' })
+  @ApiQuery({ name: 'categoryId', required: false, description: 'Optional Category ID' })
+  async getPriceRange(
+    @Query('tenantId') tenantId: string,
+    @Query('categoryId') categoryId?: string,
+  ) {
+    if (!tenantId) {
+      throw new BadRequestException('tenantId query parameter is required');
+    }
+    return this.productService.getPriceRange(tenantId, categoryId);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Retrieve a single product by ID (Storefront)' })
+  findOne(@Param('id') id: string) {
+    return this.productService.findOne(id);
+  }
+}

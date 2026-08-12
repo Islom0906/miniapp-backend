@@ -112,7 +112,7 @@ __decorate([
 ], ClientStorefrontController.prototype, "toggleFavorite", null);
 exports.ClientStorefrontController = ClientStorefrontController = __decorate([
     (0, swagger_1.ApiTags)('Client Storefront'),
-    (0, common_1.Controller)('api/v1/store'),
+    (0, common_1.Controller)('v1/store'),
     __metadata("design:paramtypes", [client_service_1.ClientService])
 ], ClientStorefrontController);
 //# sourceMappingURL=client-storefront.controller.js.map

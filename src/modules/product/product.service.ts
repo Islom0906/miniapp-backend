@@ -114,4 +114,36 @@ export class ProductService {
   async findAllByTenant(tenantId: string): Promise<ProductDocument[]> {
     return this.productModel.find({ tenantId: new Types.ObjectId(tenantId), isDeleted: { $ne: true } }).populate('imageIds', 'url name storedName').exec();
   }
+
+  async getPriceRange(tenantId: string, categoryId?: string): Promise<{ minPrice: number; maxPrice: number }> {
+    const match: any = {
+      tenantId: new Types.ObjectId(tenantId),
+      isDeleted: { $ne: true },
+      price: { $exists: true, $ne: null }
+    };
+
+    if (categoryId) {
+      match.categoryId = new Types.ObjectId(categoryId);
+    }
+
+    const result = await this.productModel.aggregate([
+      { $match: match },
+      {
+        $group: {
+          _id: null,
+          minPrice: { $min: '$price' },
+          maxPrice: { $max: '$price' },
+        },
+      },
+    ]).exec();
+
+    if (!result || result.length === 0) {
+      return { minPrice: 0, maxPrice: 0 };
+    }
+
+    return {
+      minPrice: result[0].minPrice ?? 0,
+      maxPrice: result[0].maxPrice ?? 0,
+    };
+  }
 }

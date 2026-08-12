@@ -97,7 +97,7 @@ __decorate([
 ], StorefrontController.prototype, "placeOrder", null);
 exports.StorefrontController = StorefrontController = __decorate([
     (0, swagger_1.ApiTags)('Storefront'),
-    (0, common_1.Controller)('api/v1/store'),
+    (0, common_1.Controller)('v1/store'),
     __metadata("design:paramtypes", [tenant_service_1.TenantService,
         category_service_1.CategoryService,
         product_service_1.ProductService,

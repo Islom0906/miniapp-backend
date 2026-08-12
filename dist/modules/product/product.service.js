@@ -92,6 +92,33 @@ let ProductService = class ProductService {
     async findAllByTenant(tenantId) {
         return this.productModel.find({ tenantId: new mongoose_2.Types.ObjectId(tenantId), isDeleted: { $ne: true } }).populate('imageIds', 'url name storedName').exec();
     }
+    async getPriceRange(tenantId, categoryId) {
+        const match = {
+            tenantId: new mongoose_2.Types.ObjectId(tenantId),
+            isDeleted: { $ne: true },
+            price: { $exists: true, $ne: null }
+        };
+        if (categoryId) {
+            match.categoryId = new mongoose_2.Types.ObjectId(categoryId);
+        }
+        const result = await this.productModel.aggregate([
+            { $match: match },
+            {
+                $group: {
+                    _id: null,
+                    minPrice: { $min: '$price' },
+                    maxPrice: { $max: '$price' },
+                },
+            },
+        ]).exec();
+        if (!result || result.length === 0) {
+            return { minPrice: 0, maxPrice: 0 };
+        }
+        return {
+            minPrice: result[0].minPrice ?? 0,
+            maxPrice: result[0].maxPrice ?? 0,
+        };
+    }
 };
 exports.ProductService = ProductService;
 exports.ProductService = ProductService = __decorate([

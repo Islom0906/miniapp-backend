@@ -8,13 +8,13 @@ import { CreateProductDto, UpdateProductDto } from './dto/create-product.dto';
 export class ProductController {
   constructor(private readonly productService: ProductService) {}
 
-  @Get('search')
-  @ApiOperation({ summary: 'Search and dynamically filter products by tenant, category, price range, and dynamic attributes' })
-  @ApiQuery({ name: 'tenantId', required: true, description: 'Tenant ID to search under' })
+  @Get()
+  @ApiOperation({ summary: 'Retrieve and dynamically filter products by tenant, category, price range, and dynamic attributes' })
+  @ApiQuery({ name: 'tenantId', required: true, description: 'Tenant ID' })
   @ApiQuery({ name: 'categoryId', required: false, description: 'Optional Category ID to restrict search' })
   @ApiQuery({ name: 'minPrice', required: false, description: 'Optional minimum price' })
   @ApiQuery({ name: 'maxPrice', required: false, description: 'Optional maximum price' })
-  async search(
+  async findAll(
     @Query('tenantId') tenantId: string,
     @Query('categoryId') categoryId?: string,
     @Query('minPrice') minPrice?: string,
@@ -44,14 +44,18 @@ export class ProductController {
     return this.productService.create(createProductDto);
   }
 
-  @Get()
-  @ApiOperation({ summary: 'Retrieve products by Tenant ID' })
+  @Get('price-range')
+  @ApiOperation({ summary: 'Get min and max product prices for a tenant' })
   @ApiQuery({ name: 'tenantId', required: true, description: 'Tenant ID' })
-  findAll(@Query('tenantId') tenantId: string) {
+  @ApiQuery({ name: 'categoryId', required: false, description: 'Optional Category ID' })
+  async getPriceRange(
+    @Query('tenantId') tenantId: string,
+    @Query('categoryId') categoryId?: string,
+  ) {
     if (!tenantId) {
       throw new BadRequestException('tenantId query parameter is required');
     }
-    return this.productService.findAllByTenant(tenantId);
+    return this.productService.getPriceRange(tenantId, categoryId);
   }
 
   @Get(':id')

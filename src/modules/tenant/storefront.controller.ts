@@ -7,7 +7,7 @@ import { OrderService } from '../order/order.service';
 import { CreateOrderDto } from '../order/dto/create-order.dto';
 
 @ApiTags('Storefront')
-@Controller('api/v1/store')
+@Controller('v1/store')
 export class StorefrontController {
   constructor(
     private readonly tenantService: TenantService,

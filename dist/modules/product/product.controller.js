@@ -21,7 +21,7 @@ let ProductController = class ProductController {
     constructor(productService) {
         this.productService = productService;
     }
-    async search(tenantId, categoryId, minPrice, maxPrice, allQueries) {
+    async findAll(tenantId, categoryId, minPrice, maxPrice, allQueries) {
         if (!tenantId) {
             throw new common_1.BadRequestException('tenantId query parameter is required');
         }
@@ -31,11 +31,11 @@ let ProductController = class ProductController {
     create(createProductDto) {
         return this.productService.create(createProductDto);
     }
-    findAll(tenantId) {
+    async getPriceRange(tenantId, categoryId) {
         if (!tenantId) {
             throw new common_1.BadRequestException('tenantId query parameter is required');
         }
-        return this.productService.findAllByTenant(tenantId);
+        return this.productService.getPriceRange(tenantId, categoryId);
     }
     findOne(id) {
         return this.productService.findOne(id);
@@ -49,9 +49,9 @@ let ProductController = class ProductController {
 };
 exports.ProductController = ProductController;
 __decorate([
-    (0, common_1.Get)('search'),
-    (0, swagger_1.ApiOperation)({ summary: 'Search and dynamically filter products by tenant, category, price range, and dynamic attributes' }),
-    (0, swagger_1.ApiQuery)({ name: 'tenantId', required: true, description: 'Tenant ID to search under' }),
+    (0, common_1.Get)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Retrieve and dynamically filter products by tenant, category, price range, and dynamic attributes' }),
+    (0, swagger_1.ApiQuery)({ name: 'tenantId', required: true, description: 'Tenant ID' }),
     (0, swagger_1.ApiQuery)({ name: 'categoryId', required: false, description: 'Optional Category ID to restrict search' }),
     (0, swagger_1.ApiQuery)({ name: 'minPrice', required: false, description: 'Optional minimum price' }),
     (0, swagger_1.ApiQuery)({ name: 'maxPrice', required: false, description: 'Optional maximum price' }),
@@ -63,7 +63,7 @@ __decorate([
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, String, String, String, Object]),
     __metadata("design:returntype", Promise)
-], ProductController.prototype, "search", null);
+], ProductController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Post)(),
     (0, swagger_1.ApiOperation)({ summary: 'Create a new product with custom attributes' }),
@@ -74,14 +74,16 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], ProductController.prototype, "create", null);
 __decorate([
-    (0, common_1.Get)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Retrieve products by Tenant ID' }),
+    (0, common_1.Get)('price-range'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get min and max product prices for a tenant' }),
     (0, swagger_1.ApiQuery)({ name: 'tenantId', required: true, description: 'Tenant ID' }),
+    (0, swagger_1.ApiQuery)({ name: 'categoryId', required: false, description: 'Optional Category ID' }),
     __param(0, (0, common_1.Query)('tenantId')),
+    __param(1, (0, common_1.Query)('categoryId')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
-    __metadata("design:returntype", void 0)
-], ProductController.prototype, "findAll", null);
+    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:returntype", Promise)
+], ProductController.prototype, "getPriceRange", null);
 __decorate([
     (0, common_1.Get)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Retrieve a single product by ID' }),

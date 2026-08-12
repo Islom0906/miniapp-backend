@@ -16,7 +16,7 @@ export const CurrentClient = createParamDecorator(
 );
 
 @ApiTags('Client Storefront')
-@Controller('api/v1/store')
+@Controller('v1/store')
 export class ClientStorefrontController {
   constructor(private readonly clientService: ClientService) {}
 

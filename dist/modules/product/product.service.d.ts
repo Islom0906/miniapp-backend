@@ -10,4 +10,8 @@ export declare class ProductService {
     remove(id: string): Promise<void>;
     search(tenantId: string, categoryId?: string, filters?: Record<string, string>, minPrice?: number, maxPrice?: number): Promise<ProductDocument[]>;
     findAllByTenant(tenantId: string): Promise<ProductDocument[]>;
+    getPriceRange(tenantId: string, categoryId?: string): Promise<{
+        minPrice: number;
+        maxPrice: number;
+    }>;
 }
