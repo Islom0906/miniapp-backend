@@ -60,11 +60,14 @@ let ProductService = class ProductService {
             throw new common_1.NotFoundException(`Product with ID "${id}" not found`);
         }
     }
-    async search(tenantId, categoryId, filters, minPrice, maxPrice) {
+    async search(tenantId, categoryId, filters, minPrice, maxPrice, search) {
         const query = {
             tenantId: new mongoose_2.Types.ObjectId(tenantId),
             isDeleted: { $ne: true }
         };
+        if (search) {
+            query.title = { $regex: search, $options: 'i' };
+        }
         if (categoryId) {
             query.categoryId = new mongoose_2.Types.ObjectId(categoryId);
         }
@@ -82,7 +85,8 @@ let ProductService = class ProductService {
                 if (key !== 'tenantId' &&
                     key !== 'categoryId' &&
                     key !== 'minPrice' &&
-                    key !== 'maxPrice') {
+                    key !== 'maxPrice' &&
+                    key !== 'search') {
                     query[`attributes.${key}`] = value;
                 }
             }

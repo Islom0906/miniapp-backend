@@ -51,12 +51,13 @@ export class StorefrontController {
   }
 
   @Get('products/search')
-  @ApiOperation({ summary: 'Search and dynamically filter products by attributes and price range' })
+  @ApiOperation({ summary: 'Search and dynamically filter products by attributes, title, and price range' })
   async searchProducts(
     @Query('tenantId') tenantId: string,
     @Query('categoryId') categoryId?: string,
     @Query('minPrice') minPrice?: string,
     @Query('maxPrice') maxPrice?: string,
+    @Query('search') search?: string,
     @Query() allQueries?: Record<string, string>,
   ) {
     if (!tenantId) {
@@ -64,7 +65,7 @@ export class StorefrontController {
     }
 
     // Extract dynamic filters (exclude system fields and price range)
-    const { tenantId: _, categoryId: __, minPrice: ___, maxPrice: ____, ...filters } = allQueries || {};
+    const { tenantId: _, categoryId: __, minPrice: ___, maxPrice: ____, search: _____, ...filters } = allQueries || {};
 
     return this.productService.search(
       tenantId,
@@ -72,6 +73,7 @@ export class StorefrontController {
       filters,
       minPrice ? Number(minPrice) : undefined,
       maxPrice ? Number(maxPrice) : undefined,
+      search,
     );
   }
 

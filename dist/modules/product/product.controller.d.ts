@@ -3,7 +3,7 @@ import { CreateProductDto, UpdateProductDto } from './dto/create-product.dto';
 export declare class ProductController {
     private readonly productService;
     constructor(productService: ProductService);
-    findAll(tenantId: string, categoryId?: string, minPrice?: string, maxPrice?: string, allQueries?: Record<string, string>): Promise<(import("mongoose").Document<unknown, {}, import("./schemas/product.schema").Product, {}, import("mongoose").DefaultSchemaOptions> & import("./schemas/product.schema").Product & {
+    findAll(tenantId: string, categoryId?: string, minPrice?: string, maxPrice?: string, search?: string, allQueries?: Record<string, string>): Promise<(import("mongoose").Document<unknown, {}, import("./schemas/product.schema").Product, {}, import("mongoose").DefaultSchemaOptions> & import("./schemas/product.schema").Product & {
         _id: import("mongoose").Types.ObjectId;
     } & {
         __v: number;

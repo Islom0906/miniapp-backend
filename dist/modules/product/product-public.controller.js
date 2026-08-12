@@ -20,12 +20,12 @@ let ProductPublicController = class ProductPublicController {
     constructor(productService) {
         this.productService = productService;
     }
-    async findAll(tenantId, categoryId, minPrice, maxPrice, allQueries) {
+    async findAll(tenantId, categoryId, minPrice, maxPrice, search, allQueries) {
         if (!tenantId) {
             throw new common_1.BadRequestException('tenantId query parameter is required');
         }
-        const { tenantId: _, categoryId: __, minPrice: ___, maxPrice: ____, ...filters } = allQueries || {};
-        return this.productService.search(tenantId, categoryId, filters, minPrice ? Number(minPrice) : undefined, maxPrice ? Number(maxPrice) : undefined);
+        const { tenantId: _, categoryId: __, minPrice: ___, maxPrice: ____, search: _____, ...filters } = allQueries || {};
+        return this.productService.search(tenantId, categoryId, filters, minPrice ? Number(minPrice) : undefined, maxPrice ? Number(maxPrice) : undefined, search);
     }
     async getPriceRange(tenantId, categoryId) {
         if (!tenantId) {
@@ -40,18 +40,20 @@ let ProductPublicController = class ProductPublicController {
 exports.ProductPublicController = ProductPublicController;
 __decorate([
     (0, common_1.Get)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Retrieve and dynamically filter products by tenant, category, price range, and dynamic attributes (Storefront)' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Retrieve and dynamically filter products by tenant, category, price range, search query, and dynamic attributes (Storefront)' }),
     (0, swagger_1.ApiQuery)({ name: 'tenantId', required: true, description: 'Tenant ID' }),
     (0, swagger_1.ApiQuery)({ name: 'categoryId', required: false, description: 'Optional Category ID to restrict search' }),
     (0, swagger_1.ApiQuery)({ name: 'minPrice', required: false, description: 'Optional minimum price' }),
     (0, swagger_1.ApiQuery)({ name: 'maxPrice', required: false, description: 'Optional maximum price' }),
+    (0, swagger_1.ApiQuery)({ name: 'search', required: false, description: 'Optional search text to filter by product title' }),
     __param(0, (0, common_1.Query)('tenantId')),
     __param(1, (0, common_1.Query)('categoryId')),
     __param(2, (0, common_1.Query)('minPrice')),
     __param(3, (0, common_1.Query)('maxPrice')),
-    __param(4, (0, common_1.Query)()),
+    __param(4, (0, common_1.Query)('search')),
+    __param(5, (0, common_1.Query)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, String, String, Object]),
+    __metadata("design:paramtypes", [String, String, String, String, String, Object]),
     __metadata("design:returntype", Promise)
 ], ProductPublicController.prototype, "findAll", null);
 __decorate([

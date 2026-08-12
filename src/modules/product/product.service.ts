@@ -74,11 +74,16 @@ export class ProductService {
     filters?: Record<string, string>,
     minPrice?: number,
     maxPrice?: number,
+    search?: string,
   ): Promise<ProductDocument[]> {
     const query: any = {
       tenantId: new Types.ObjectId(tenantId),
       isDeleted: { $ne: true }
     };
+
+    if (search) {
+      query.title = { $regex: search, $options: 'i' };
+    }
 
     if (categoryId) {
       query.categoryId = new Types.ObjectId(categoryId);
@@ -101,7 +106,8 @@ export class ProductService {
           key !== 'tenantId' &&
           key !== 'categoryId' &&
           key !== 'minPrice' &&
-          key !== 'maxPrice'
+          key !== 'maxPrice' &&
+          key !== 'search'
         ) {
           query[`attributes.${key}`] = value;
         }

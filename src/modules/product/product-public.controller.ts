@@ -8,16 +8,18 @@ export class ProductPublicController {
   constructor(private readonly productService: ProductService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Retrieve and dynamically filter products by tenant, category, price range, and dynamic attributes (Storefront)' })
+  @ApiOperation({ summary: 'Retrieve and dynamically filter products by tenant, category, price range, search query, and dynamic attributes (Storefront)' })
   @ApiQuery({ name: 'tenantId', required: true, description: 'Tenant ID' })
   @ApiQuery({ name: 'categoryId', required: false, description: 'Optional Category ID to restrict search' })
   @ApiQuery({ name: 'minPrice', required: false, description: 'Optional minimum price' })
   @ApiQuery({ name: 'maxPrice', required: false, description: 'Optional maximum price' })
+  @ApiQuery({ name: 'search', required: false, description: 'Optional search text to filter by product title' })
   async findAll(
     @Query('tenantId') tenantId: string,
     @Query('categoryId') categoryId?: string,
     @Query('minPrice') minPrice?: string,
     @Query('maxPrice') maxPrice?: string,
+    @Query('search') search?: string,
     @Query() allQueries?: Record<string, string>,
   ) {
     if (!tenantId) {
@@ -25,7 +27,7 @@ export class ProductPublicController {
     }
 
     // Extract dynamic attributes (exclude system parameters and price range)
-    const { tenantId: _, categoryId: __, minPrice: ___, maxPrice: ____, ...filters } = allQueries || {};
+    const { tenantId: _, categoryId: __, minPrice: ___, maxPrice: ____, search: _____, ...filters } = allQueries || {};
 
     return this.productService.search(
       tenantId,
@@ -33,6 +35,7 @@ export class ProductPublicController {
       filters,
       minPrice ? Number(minPrice) : undefined,
       maxPrice ? Number(maxPrice) : undefined,
+      search,
     );
   }
 
