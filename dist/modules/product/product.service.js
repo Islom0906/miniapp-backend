@@ -123,6 +123,36 @@ let ProductService = class ProductService {
             maxPrice: result[0].maxPrice ?? 0,
         };
     }
+    async getAvailableFilters(tenantId, categoryId) {
+        const match = {
+            tenantId: new mongoose_2.Types.ObjectId(tenantId),
+            isDeleted: { $ne: true },
+            attributes: { $exists: true, $ne: null }
+        };
+        if (categoryId) {
+            match.categoryId = new mongoose_2.Types.ObjectId(categoryId);
+        }
+        const result = await this.productModel.aggregate([
+            { $match: match },
+            { $project: { attributesArray: { $objectToArray: '$attributes' } } },
+            { $unwind: '$attributesArray' },
+            {
+                $group: {
+                    _id: '$attributesArray.k',
+                    values: { $addToSet: '$attributesArray.v' }
+                }
+            }
+        ]).exec();
+        const filters = {};
+        if (result && result.length > 0) {
+            for (const item of result) {
+                if (item._id && item.values) {
+                    filters[item._id] = item.values;
+                }
+            }
+        }
+        return filters;
+    }
 };
 exports.ProductService = ProductService;
 exports.ProductService = ProductService = __decorate([

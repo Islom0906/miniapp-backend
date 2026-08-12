@@ -61,6 +61,20 @@ export class ProductController {
     return this.productService.getPriceRange(tenantId, categoryId);
   }
 
+  @Get('filters')
+  @ApiOperation({ summary: 'Get all available dynamic filters (attributes) for a tenant' })
+  @ApiQuery({ name: 'tenantId', required: true, description: 'Tenant ID' })
+  @ApiQuery({ name: 'categoryId', required: false, description: 'Optional Category ID' })
+  async getFilters(
+    @Query('tenantId') tenantId: string,
+    @Query('categoryId') categoryId?: string,
+  ) {
+    if (!tenantId) {
+      throw new BadRequestException('tenantId query parameter is required');
+    }
+    return this.productService.getAvailableFilters(tenantId, categoryId);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Retrieve a single product by ID' })
   findOne(@Param('id') id: string) {

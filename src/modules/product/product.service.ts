@@ -152,4 +152,39 @@ export class ProductService {
       maxPrice: result[0].maxPrice ?? 0,
     };
   }
+
+  async getAvailableFilters(tenantId: string, categoryId?: string): Promise<Record<string, string[]>> {
+    const match: any = {
+      tenantId: new Types.ObjectId(tenantId),
+      isDeleted: { $ne: true },
+      attributes: { $exists: true, $ne: null }
+    };
+
+    if (categoryId) {
+      match.categoryId = new Types.ObjectId(categoryId);
+    }
+
+    const result = await this.productModel.aggregate([
+      { $match: match },
+      { $project: { attributesArray: { $objectToArray: '$attributes' } } },
+      { $unwind: '$attributesArray' },
+      {
+        $group: {
+          _id: '$attributesArray.k',
+          values: { $addToSet: '$attributesArray.v' }
+        }
+      }
+    ]).exec();
+
+    const filters: Record<string, string[]> = {};
+    if (result && result.length > 0) {
+      for (const item of result) {
+        if (item._id && item.values) {
+          filters[item._id] = item.values;
+        }
+      }
+    }
+
+    return filters;
+  }
 }

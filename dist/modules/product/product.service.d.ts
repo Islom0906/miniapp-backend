@@ -14,4 +14,5 @@ export declare class ProductService {
         minPrice: number;
         maxPrice: number;
     }>;
+    getAvailableFilters(tenantId: string, categoryId?: string): Promise<Record<string, string[]>>;
 }

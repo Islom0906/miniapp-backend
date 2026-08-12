@@ -33,6 +33,12 @@ let ProductPublicController = class ProductPublicController {
         }
         return this.productService.getPriceRange(tenantId, categoryId);
     }
+    async getFilters(tenantId, categoryId) {
+        if (!tenantId) {
+            throw new common_1.BadRequestException('tenantId query parameter is required');
+        }
+        return this.productService.getAvailableFilters(tenantId, categoryId);
+    }
     findOne(id) {
         return this.productService.findOne(id);
     }
@@ -67,6 +73,17 @@ __decorate([
     __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", Promise)
 ], ProductPublicController.prototype, "getPriceRange", null);
+__decorate([
+    (0, common_1.Get)('filters'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get all available dynamic filters (attributes) for a tenant (Storefront)' }),
+    (0, swagger_1.ApiQuery)({ name: 'tenantId', required: true, description: 'Tenant ID' }),
+    (0, swagger_1.ApiQuery)({ name: 'categoryId', required: false, description: 'Optional Category ID' }),
+    __param(0, (0, common_1.Query)('tenantId')),
+    __param(1, (0, common_1.Query)('categoryId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:returntype", Promise)
+], ProductPublicController.prototype, "getFilters", null);
 __decorate([
     (0, common_1.Get)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Retrieve a single product by ID (Storefront)' }),
