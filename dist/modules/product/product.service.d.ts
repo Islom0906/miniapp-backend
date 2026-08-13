@@ -11,7 +11,15 @@ export declare class ProductService {
     update(id: string, updateProductDto: UpdateProductDto): Promise<ProductDocument>;
     findOne(id: string): Promise<ProductDocument>;
     remove(id: string): Promise<void>;
-    search(tenantId: string, categoryId?: string, filters?: Record<string, string>, minPrice?: number, maxPrice?: number, search?: string): Promise<ProductDocument[]>;
+    search(tenantId: string, categoryId?: string, filters?: Record<string, string>, minPrice?: number, maxPrice?: number, search?: string, page?: number, limit?: number): Promise<{
+        data: ProductDocument[];
+        pagination: {
+            total: number;
+            page: number;
+            limit: number;
+            totalPages: number;
+        };
+    }>;
     findAllByTenant(tenantId: string): Promise<ProductDocument[]>;
     getPriceRange(tenantId: string, categoryId?: string): Promise<{
         minPrice: number;

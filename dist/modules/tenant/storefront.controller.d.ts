@@ -33,13 +33,6 @@ export declare class StorefrontController {
             id: string;
         })[];
     }>;
-    searchProducts(tenantId: string, categoryId?: string, minPrice?: string, maxPrice?: string, search?: string, allQueries?: Record<string, string>): Promise<(import("mongoose").Document<unknown, {}, import("../product/schemas/product.schema").Product, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/product.schema").Product & {
-        _id: import("mongoose").Types.ObjectId;
-    } & {
-        __v: number;
-    } & {
-        id: string;
-    })[]>;
     placeOrder(dto: CreateOrderDto): Promise<import("mongoose").Document<unknown, {}, import("../order/schemas/order.schema").Order, {}, import("mongoose").DefaultSchemaOptions> & import("../order/schemas/order.schema").Order & {
         _id: import("mongoose").Types.ObjectId;
     } & {

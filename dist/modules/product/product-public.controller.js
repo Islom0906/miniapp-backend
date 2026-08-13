@@ -20,12 +20,12 @@ let ProductPublicController = class ProductPublicController {
     constructor(productService) {
         this.productService = productService;
     }
-    async findAll(tenantId, categoryId, minPrice, maxPrice, search, allQueries) {
+    async findAll(tenantId, categoryId, minPrice, maxPrice, search, page, limit, allQueries) {
         if (!tenantId) {
             throw new common_1.BadRequestException('tenantId query parameter is required');
         }
-        const { tenantId: _, categoryId: __, minPrice: ___, maxPrice: ____, search: _____, ...filters } = allQueries || {};
-        return this.productService.search(tenantId, categoryId, filters, minPrice ? Number(minPrice) : undefined, maxPrice ? Number(maxPrice) : undefined, search);
+        const { tenantId: _, categoryId: __, minPrice: ___, maxPrice: ____, search: _____, page: ______, limit: _______, ...filters } = allQueries || {};
+        return this.productService.search(tenantId, categoryId, filters, minPrice ? Number(minPrice) : undefined, maxPrice ? Number(maxPrice) : undefined, search, page ? Number(page) : undefined, limit ? Number(limit) : undefined);
     }
     async getPriceRange(tenantId, categoryId) {
         if (!tenantId) {
@@ -52,14 +52,18 @@ __decorate([
     (0, swagger_1.ApiQuery)({ name: 'minPrice', required: false, description: 'Optional minimum price' }),
     (0, swagger_1.ApiQuery)({ name: 'maxPrice', required: false, description: 'Optional maximum price' }),
     (0, swagger_1.ApiQuery)({ name: 'search', required: false, description: 'Optional search text to filter by product title' }),
+    (0, swagger_1.ApiQuery)({ name: 'page', required: false, description: 'Optional page number (default: 1)' }),
+    (0, swagger_1.ApiQuery)({ name: 'limit', required: false, description: 'Optional limit of results per page (default: 10)' }),
     __param(0, (0, common_1.Query)('tenantId')),
     __param(1, (0, common_1.Query)('categoryId')),
     __param(2, (0, common_1.Query)('minPrice')),
     __param(3, (0, common_1.Query)('maxPrice')),
     __param(4, (0, common_1.Query)('search')),
-    __param(5, (0, common_1.Query)()),
+    __param(5, (0, common_1.Query)('page')),
+    __param(6, (0, common_1.Query)('limit')),
+    __param(7, (0, common_1.Query)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, String, String, String, Object]),
+    __metadata("design:paramtypes", [String, String, String, String, String, String, String, Object]),
     __metadata("design:returntype", Promise)
 ], ProductPublicController.prototype, "findAll", null);
 __decorate([

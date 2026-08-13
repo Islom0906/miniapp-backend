@@ -84,7 +84,13 @@ export class ProductService {
     minPrice?: number,
     maxPrice?: number,
     search?: string,
-  ): Promise<ProductDocument[]> {
+    page?: number,
+    limit?: number,
+  ): Promise<{ data: ProductDocument[]; pagination: { total: number; page: number; limit: number; totalPages: number } }> {
+    const pageNum = page ? Number(page) : 1;
+    const limitNum = limit ? Number(limit) : 10;
+    const skip = (pageNum - 1) * limitNum;
+
     const query: any = {
       tenantId: new Types.ObjectId(tenantId),
       isDeleted: { $ne: true }
@@ -129,7 +135,9 @@ export class ProductService {
           key !== 'categoryId' &&
           key !== 'minPrice' &&
           key !== 'maxPrice' &&
-          key !== 'search'
+          key !== 'search' &&
+          key !== 'page' &&
+          key !== 'limit'
         ) {
           if (Array.isArray(value)) {
             query[`attributes.${key}`] = { $in: value };
@@ -140,7 +148,25 @@ export class ProductService {
       }
     }
 
-    return this.productModel.find(query).populate('imageIds', 'url name storedName').exec();
+    const [data, total] = await Promise.all([
+      this.productModel
+        .find(query)
+        .skip(skip)
+        .limit(limitNum)
+        .populate('imageIds', 'url name storedName')
+        .exec(),
+      this.productModel.countDocuments(query).exec(),
+    ]);
+
+    return {
+      data,
+      pagination: {
+        page: pageNum,
+        limit: limitNum,
+        total,
+        totalPages: Math.ceil(total / limitNum),
+      },
+    };
   }
 
   async findAllByTenant(tenantId: string): Promise<ProductDocument[]> {

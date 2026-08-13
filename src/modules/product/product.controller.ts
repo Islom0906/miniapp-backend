@@ -15,20 +15,33 @@ export class ProductController {
   @ApiQuery({ name: 'minPrice', required: false, description: 'Optional minimum price' })
   @ApiQuery({ name: 'maxPrice', required: false, description: 'Optional maximum price' })
   @ApiQuery({ name: 'search', required: false, description: 'Optional search text to filter by product title' })
+  @ApiQuery({ name: 'page', required: false, description: 'Optional page number (default: 1)' })
+  @ApiQuery({ name: 'limit', required: false, description: 'Optional limit of results per page (default: 10)' })
   async findAll(
     @Query('tenantId') tenantId: string,
     @Query('categoryId') categoryId?: string,
     @Query('minPrice') minPrice?: string,
     @Query('maxPrice') maxPrice?: string,
     @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
     @Query() allQueries?: Record<string, string>,
   ) {
     if (!tenantId) {
       throw new BadRequestException('tenantId query parameter is required');
     }
 
-    // Extract dynamic attributes (exclude system parameters and price range)
-    const { tenantId: _, categoryId: __, minPrice: ___, maxPrice: ____, search: _____, ...filters } = allQueries || {};
+    // Extract dynamic attributes (exclude system parameters, price range, and pagination)
+    const { 
+      tenantId: _, 
+      categoryId: __, 
+      minPrice: ___, 
+      maxPrice: ____, 
+      search: _____, 
+      page: ______, 
+      limit: _______, 
+      ...filters 
+    } = allQueries || {};
 
     return this.productService.search(
       tenantId,
@@ -37,6 +50,8 @@ export class ProductController {
       minPrice ? Number(minPrice) : undefined,
       maxPrice ? Number(maxPrice) : undefined,
       search,
+      page ? Number(page) : undefined,
+      limit ? Number(limit) : undefined,
     );
   }
 
