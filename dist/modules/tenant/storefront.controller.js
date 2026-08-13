@@ -65,6 +65,12 @@ let StorefrontController = class StorefrontController {
     async placeOrder(dto) {
         return this.orderService.create(dto);
     }
+    async getPopularSearches(tenantId, limit) {
+        if (!tenantId) {
+            throw new common_1.BadRequestException('tenantId query parameter is required');
+        }
+        return this.productService.getPopularSearches(tenantId, limit ? Number(limit) : 5);
+    }
 };
 exports.StorefrontController = StorefrontController;
 __decorate([
@@ -96,6 +102,15 @@ __decorate([
     __metadata("design:paramtypes", [create_order_dto_1.CreateOrderDto]),
     __metadata("design:returntype", Promise)
 ], StorefrontController.prototype, "placeOrder", null);
+__decorate([
+    (0, common_1.Get)('popular-searches'),
+    (0, swagger_1.ApiOperation)({ summary: 'Retrieve popular search queries for the tenant (Storefront)' }),
+    __param(0, (0, common_1.Query)('tenantId')),
+    __param(1, (0, common_1.Query)('limit')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:returntype", Promise)
+], StorefrontController.prototype, "getPopularSearches", null);
 exports.StorefrontController = StorefrontController = __decorate([
     (0, swagger_1.ApiTags)('Storefront'),
     (0, common_1.Controller)('v1/store'),

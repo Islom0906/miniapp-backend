@@ -1,13 +1,17 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Product, ProductDocument } from './schemas/product.schema';
 import { CreateProductDto, UpdateProductDto } from './dto/create-product.dto';
+import { SearchStatistic, SearchStatisticDocument } from './schemas/search-statistic.schema';
 
 @Injectable()
 export class ProductService {
+  private readonly logger = new Logger(ProductService.name);
+
   constructor(
     @InjectModel(Product.name) private readonly productModel: Model<ProductDocument>,
+    @InjectModel(SearchStatistic.name) private readonly searchStatisticModel: Model<SearchStatisticDocument>,
   ) {}
 
   async create(createProductDto: CreateProductDto): Promise<ProductDocument> {
@@ -50,6 +54,11 @@ export class ProductService {
     if (!product) {
       throw new NotFoundException(`Product with ID "${id}" not found`);
     }
+
+    // Increment view count asynchronously
+    this.productModel.findByIdAndUpdate(id, { $inc: { viewsCount: 1 } }).exec()
+      .catch(err => this.logger.error(`Failed to increment viewsCount for product ${id}`, err));
+
     return product;
   }
 
@@ -83,6 +92,19 @@ export class ProductService {
 
     if (search) {
       query.title = { $regex: search, $options: 'i' };
+
+      const trimmedSearch = search.trim();
+      if (trimmedSearch.length >= 2) {
+        const normalized = trimmedSearch.toLowerCase();
+        this.searchStatisticModel.updateOne(
+          { tenantId: new Types.ObjectId(tenantId), query: normalized },
+          {
+            $inc: { count: 1 },
+            $set: { lastSearchedAt: new Date() }
+          },
+          { upsert: true }
+        ).exec().catch(err => this.logger.error(`Failed to log search query "${normalized}" for tenant ${tenantId}`, err));
+      }
     }
 
     if (categoryId) {
@@ -109,7 +131,11 @@ export class ProductService {
           key !== 'maxPrice' &&
           key !== 'search'
         ) {
-          query[`attributes.${key}`] = value;
+          if (Array.isArray(value)) {
+            query[`attributes.${key}`] = { $in: value };
+          } else {
+            query[`attributes.${key}`] = value;
+          }
         }
       }
     }
@@ -186,5 +212,26 @@ export class ProductService {
     }
 
     return filters;
+  }
+
+  async getPopularSearches(tenantId: string, limit = 10): Promise<SearchStatisticDocument[]> {
+    return this.searchStatisticModel
+      .find({ tenantId: new Types.ObjectId(tenantId) })
+      .sort({ count: -1 })
+      .limit(limit)
+      .exec();
+  }
+
+  async getPopularProducts(tenantId: string, limit = 10): Promise<ProductDocument[]> {
+    return this.productModel
+      .find({
+        tenantId: new Types.ObjectId(tenantId),
+        isDeleted: { $ne: true },
+        viewsCount: { $gt: 0 }
+      })
+      .sort({ viewsCount: -1 })
+      .limit(limit)
+      .populate('imageIds', 'url name storedName')
+      .exec();
   }
 }

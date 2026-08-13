@@ -27,6 +27,12 @@ let DashboardController = class DashboardController {
     async getStats(tenantId, from, to) {
         return this.dashboardService.getStats(tenantId, from, to);
     }
+    async getPopularSearches(tenantId, limit) {
+        return this.dashboardService.getPopularSearches(tenantId, limit ? Number(limit) : 10);
+    }
+    async getPopularProducts(tenantId, limit) {
+        return this.dashboardService.getPopularProducts(tenantId, limit ? Number(limit) : 10);
+    }
 };
 exports.DashboardController = DashboardController;
 __decorate([
@@ -39,6 +45,24 @@ __decorate([
     __metadata("design:paramtypes", [String, String, String]),
     __metadata("design:returntype", Promise)
 ], DashboardController.prototype, "getStats", null);
+__decorate([
+    (0, common_1.Get)('popular-searches'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get popular search queries for the scoped tenant' }),
+    __param(0, (0, common_1.Query)('tenantId')),
+    __param(1, (0, common_1.Query)('limit')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:returntype", Promise)
+], DashboardController.prototype, "getPopularSearches", null);
+__decorate([
+    (0, common_1.Get)('popular-products'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get popular products (by view count) for the scoped tenant' }),
+    __param(0, (0, common_1.Query)('tenantId')),
+    __param(1, (0, common_1.Query)('limit')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:returntype", Promise)
+], DashboardController.prototype, "getPopularProducts", null);
 exports.DashboardController = DashboardController = __decorate([
     (0, swagger_1.ApiTags)('Tenant Admin Dashboard'),
     (0, swagger_1.ApiBearerAuth)(),

@@ -11,15 +11,19 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
+var ProductService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProductService = void 0;
 const common_1 = require("@nestjs/common");
 const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
 const product_schema_1 = require("./schemas/product.schema");
-let ProductService = class ProductService {
-    constructor(productModel) {
+const search_statistic_schema_1 = require("./schemas/search-statistic.schema");
+let ProductService = ProductService_1 = class ProductService {
+    constructor(productModel, searchStatisticModel) {
         this.productModel = productModel;
+        this.searchStatisticModel = searchStatisticModel;
+        this.logger = new common_1.Logger(ProductService_1.name);
     }
     async create(createProductDto) {
         const { tenantId, categoryId, imageIds, ...rest } = createProductDto;
@@ -52,6 +56,8 @@ let ProductService = class ProductService {
         if (!product) {
             throw new common_1.NotFoundException(`Product with ID "${id}" not found`);
         }
+        this.productModel.findByIdAndUpdate(id, { $inc: { viewsCount: 1 } }).exec()
+            .catch(err => this.logger.error(`Failed to increment viewsCount for product ${id}`, err));
         return product;
     }
     async remove(id) {
@@ -67,6 +73,14 @@ let ProductService = class ProductService {
         };
         if (search) {
             query.title = { $regex: search, $options: 'i' };
+            const trimmedSearch = search.trim();
+            if (trimmedSearch.length >= 2) {
+                const normalized = trimmedSearch.toLowerCase();
+                this.searchStatisticModel.updateOne({ tenantId: new mongoose_2.Types.ObjectId(tenantId), query: normalized }, {
+                    $inc: { count: 1 },
+                    $set: { lastSearchedAt: new Date() }
+                }, { upsert: true }).exec().catch(err => this.logger.error(`Failed to log search query "${normalized}" for tenant ${tenantId}`, err));
+            }
         }
         if (categoryId) {
             query.categoryId = new mongoose_2.Types.ObjectId(categoryId);
@@ -87,7 +101,12 @@ let ProductService = class ProductService {
                     key !== 'minPrice' &&
                     key !== 'maxPrice' &&
                     key !== 'search') {
-                    query[`attributes.${key}`] = value;
+                    if (Array.isArray(value)) {
+                        query[`attributes.${key}`] = { $in: value };
+                    }
+                    else {
+                        query[`attributes.${key}`] = value;
+                    }
                 }
             }
         }
@@ -153,11 +172,32 @@ let ProductService = class ProductService {
         }
         return filters;
     }
+    async getPopularSearches(tenantId, limit = 10) {
+        return this.searchStatisticModel
+            .find({ tenantId: new mongoose_2.Types.ObjectId(tenantId) })
+            .sort({ count: -1 })
+            .limit(limit)
+            .exec();
+    }
+    async getPopularProducts(tenantId, limit = 10) {
+        return this.productModel
+            .find({
+            tenantId: new mongoose_2.Types.ObjectId(tenantId),
+            isDeleted: { $ne: true },
+            viewsCount: { $gt: 0 }
+        })
+            .sort({ viewsCount: -1 })
+            .limit(limit)
+            .populate('imageIds', 'url name storedName')
+            .exec();
+    }
 };
 exports.ProductService = ProductService;
-exports.ProductService = ProductService = __decorate([
+exports.ProductService = ProductService = ProductService_1 = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, mongoose_1.InjectModel)(product_schema_1.Product.name)),
-    __metadata("design:paramtypes", [mongoose_2.Model])
+    __param(1, (0, mongoose_1.InjectModel)(search_statistic_schema_1.SearchStatistic.name)),
+    __metadata("design:paramtypes", [mongoose_2.Model,
+        mongoose_2.Model])
 ], ProductService);
 //# sourceMappingURL=product.service.js.map

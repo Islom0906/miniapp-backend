@@ -4,10 +4,14 @@ import { ProductController } from './product.controller';
 import { ProductPublicController } from './product-public.controller';
 import { ProductService } from './product.service';
 import { Product, ProductSchema } from './schemas/product.schema';
+import { SearchStatistic, SearchStatisticSchema } from './schemas/search-statistic.schema';
 
 @Module({
   imports: [
-    MongooseModule.forFeature([{ name: Product.name, schema: ProductSchema }]),
+    MongooseModule.forFeature([
+      { name: Product.name, schema: ProductSchema },
+      { name: SearchStatistic.name, schema: SearchStatisticSchema },
+    ]),
   ],
   controllers: [ProductController, ProductPublicController],
   providers: [ProductService],

@@ -47,4 +47,11 @@ export declare class StorefrontController {
     } & {
         id: string;
     }>;
+    getPopularSearches(tenantId: string, limit?: string): Promise<(import("mongoose").Document<unknown, {}, import("../product/schemas/search-statistic.schema").SearchStatistic, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/search-statistic.schema").SearchStatistic & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    } & {
+        id: string;
+    })[]>;
 }

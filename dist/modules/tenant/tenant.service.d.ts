@@ -1,4 +1,4 @@
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { TenantDocument } from './schemas/tenant.schema';
 import { UserDocument } from '../../user/user.model';
 import { CreateTenantDto, CreateTenantWithAdminDto, UpdateTenantDto, UpdateTenantWithAdminDto } from './dto/create-tenant.dto';
@@ -71,6 +71,36 @@ export declare class TenantService {
             }[];
             topProducts: any[];
             topClients: any[];
+            popularSearches: (import("mongoose").Document<unknown, {}, import("mongoose").Document<unknown, {}, import("../product/schemas/search-statistic.schema").SearchStatistic, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/search-statistic.schema").SearchStatistic & {
+                _id: Types.ObjectId;
+            } & {
+                __v: number;
+            } & {
+                id: string;
+            }, {}, import("mongoose").DefaultSchemaOptions> & import("mongoose").Document<unknown, {}, import("../product/schemas/search-statistic.schema").SearchStatistic, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/search-statistic.schema").SearchStatistic & {
+                _id: Types.ObjectId;
+            } & {
+                __v: number;
+            } & {
+                id: string;
+            } & Required<{
+                _id: Types.ObjectId;
+            }>)[];
+            popularProducts: (import("mongoose").Document<unknown, {}, import("mongoose").Document<unknown, {}, import("../product/schemas/product.schema").Product, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/product.schema").Product & {
+                _id: Types.ObjectId;
+            } & {
+                __v: number;
+            } & {
+                id: string;
+            }, {}, import("mongoose").DefaultSchemaOptions> & import("mongoose").Document<unknown, {}, import("../product/schemas/product.schema").Product, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/product.schema").Product & {
+                _id: Types.ObjectId;
+            } & {
+                __v: number;
+            } & {
+                id: string;
+            } & Required<{
+                _id: Types.ObjectId;
+            }>)[];
         };
     }>;
 }

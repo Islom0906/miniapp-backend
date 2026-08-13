@@ -13,6 +13,7 @@ export declare class Product {
         value: string;
     }[];
     isDeleted?: boolean;
+    viewsCount?: number;
 }
 export declare const ProductSchema: import("mongoose").Schema<Product, import("mongoose").Model<Product, any, any, any, any, any, Product>, {}, {}, {}, {}, import("mongoose").DefaultSchemaOptions, Product, Document<unknown, {}, Product, {
     id: string;
@@ -99,6 +100,15 @@ export declare const ProductSchema: import("mongoose").Schema<Product, import("m
         id: string;
     }>>;
     isDeleted?: import("mongoose").SchemaDefinitionProperty<boolean, Product, Document<unknown, {}, Product, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Product & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    viewsCount?: import("mongoose").SchemaDefinitionProperty<number, Product, Document<unknown, {}, Product, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Product & {
         _id: Types.ObjectId;

@@ -14,6 +14,7 @@ const dashboard_service_1 = require("./dashboard.service");
 const order_schema_1 = require("../order/schemas/order.schema");
 const client_schema_1 = require("../client/schemas/client.schema");
 const product_schema_1 = require("../product/schemas/product.schema");
+const search_statistic_schema_1 = require("../product/schemas/search-statistic.schema");
 const auth_module_1 = require("../../auth/auth.module");
 let DashboardModule = class DashboardModule {
 };
@@ -25,6 +26,7 @@ exports.DashboardModule = DashboardModule = __decorate([
                 { name: order_schema_1.Order.name, schema: order_schema_1.OrderSchema },
                 { name: client_schema_1.Client.name, schema: client_schema_1.ClientSchema },
                 { name: product_schema_1.Product.name, schema: product_schema_1.ProductSchema },
+                { name: search_statistic_schema_1.SearchStatistic.name, schema: search_statistic_schema_1.SearchStatisticSchema },
             ]),
             auth_module_1.AuthModule,
         ],

@@ -59,6 +59,10 @@ __decorate([
     (0, mongoose_1.Prop)({ type: Boolean, default: false, index: true }),
     __metadata("design:type", Boolean)
 ], Product.prototype, "isDeleted", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ default: 0, index: true }),
+    __metadata("design:type", Number)
+], Product.prototype, "viewsCount", void 0);
 exports.Product = Product = __decorate([
     (0, mongoose_1.Schema)({
         timestamps: true,

@@ -51,6 +51,9 @@ export class Product {
 
   @Prop({ type: Boolean, default: false, index: true })
   isDeleted?: boolean;
+
+  @Prop({ default: 0, index: true })
+  viewsCount?: number;
 }
 
 export const ProductSchema = SchemaFactory.createForClass(Product);

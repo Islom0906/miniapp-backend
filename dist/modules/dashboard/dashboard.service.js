@@ -19,11 +19,13 @@ const mongoose_2 = require("mongoose");
 const order_schema_1 = require("../order/schemas/order.schema");
 const client_schema_1 = require("../client/schemas/client.schema");
 const product_schema_1 = require("../product/schemas/product.schema");
+const search_statistic_schema_1 = require("../product/schemas/search-statistic.schema");
 let DashboardService = class DashboardService {
-    constructor(orderModel, clientModel, productModel) {
+    constructor(orderModel, clientModel, productModel, searchStatisticModel) {
         this.orderModel = orderModel;
         this.clientModel = clientModel;
         this.productModel = productModel;
+        this.searchStatisticModel = searchStatisticModel;
     }
     async getStats(tenantId, from, to) {
         const tenantObjectId = new mongoose_2.Types.ObjectId(tenantId);
@@ -212,6 +214,21 @@ let DashboardService = class DashboardService {
                 },
             },
         ]);
+        const popularSearches = await this.searchStatisticModel
+            .find({ tenantId: tenantObjectId })
+            .sort({ count: -1 })
+            .limit(5)
+            .exec();
+        const popularProducts = await this.productModel
+            .find({
+            tenantId: tenantObjectId,
+            isDeleted: { $ne: true },
+            viewsCount: { $gt: 0 },
+        })
+            .sort({ viewsCount: -1 })
+            .limit(5)
+            .populate('imageIds', 'url name storedName')
+            .exec();
         return {
             kpis: {
                 totalRevenue,
@@ -224,7 +241,28 @@ let DashboardService = class DashboardService {
             statusDistribution,
             topProducts,
             topClients: topClientsResult,
+            popularSearches,
+            popularProducts,
         };
+    }
+    async getPopularSearches(tenantId, limit = 10) {
+        return this.searchStatisticModel
+            .find({ tenantId: new mongoose_2.Types.ObjectId(tenantId) })
+            .sort({ count: -1 })
+            .limit(limit)
+            .exec();
+    }
+    async getPopularProducts(tenantId, limit = 10) {
+        return this.productModel
+            .find({
+            tenantId: new mongoose_2.Types.ObjectId(tenantId),
+            isDeleted: { $ne: true },
+            viewsCount: { $gt: 0 },
+        })
+            .sort({ viewsCount: -1 })
+            .limit(limit)
+            .populate('imageIds', 'url name storedName')
+            .exec();
     }
 };
 exports.DashboardService = DashboardService;
@@ -233,7 +271,9 @@ exports.DashboardService = DashboardService = __decorate([
     __param(0, (0, mongoose_1.InjectModel)(order_schema_1.Order.name)),
     __param(1, (0, mongoose_1.InjectModel)(client_schema_1.Client.name)),
     __param(2, (0, mongoose_1.InjectModel)(product_schema_1.Product.name)),
+    __param(3, (0, mongoose_1.InjectModel)(search_statistic_schema_1.SearchStatistic.name)),
     __metadata("design:paramtypes", [mongoose_2.Model,
+        mongoose_2.Model,
         mongoose_2.Model,
         mongoose_2.Model])
 ], DashboardService);

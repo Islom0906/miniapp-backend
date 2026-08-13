@@ -1,9 +1,12 @@
 import { Model } from 'mongoose';
 import { ProductDocument } from './schemas/product.schema';
 import { CreateProductDto, UpdateProductDto } from './dto/create-product.dto';
+import { SearchStatisticDocument } from './schemas/search-statistic.schema';
 export declare class ProductService {
     private readonly productModel;
-    constructor(productModel: Model<ProductDocument>);
+    private readonly searchStatisticModel;
+    private readonly logger;
+    constructor(productModel: Model<ProductDocument>, searchStatisticModel: Model<SearchStatisticDocument>);
     create(createProductDto: CreateProductDto): Promise<ProductDocument>;
     update(id: string, updateProductDto: UpdateProductDto): Promise<ProductDocument>;
     findOne(id: string): Promise<ProductDocument>;
@@ -15,4 +18,6 @@ export declare class ProductService {
         maxPrice: number;
     }>;
     getAvailableFilters(tenantId: string, categoryId?: string): Promise<Record<string, string[]>>;
+    getPopularSearches(tenantId: string, limit?: number): Promise<SearchStatisticDocument[]>;
+    getPopularProducts(tenantId: string, limit?: number): Promise<ProductDocument[]>;
 }

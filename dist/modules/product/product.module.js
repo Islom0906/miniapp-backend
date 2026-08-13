@@ -13,13 +13,17 @@ const product_controller_1 = require("./product.controller");
 const product_public_controller_1 = require("./product-public.controller");
 const product_service_1 = require("./product.service");
 const product_schema_1 = require("./schemas/product.schema");
+const search_statistic_schema_1 = require("./schemas/search-statistic.schema");
 let ProductModule = class ProductModule {
 };
 exports.ProductModule = ProductModule;
 exports.ProductModule = ProductModule = __decorate([
     (0, common_1.Module)({
         imports: [
-            mongoose_1.MongooseModule.forFeature([{ name: product_schema_1.Product.name, schema: product_schema_1.ProductSchema }]),
+            mongoose_1.MongooseModule.forFeature([
+                { name: product_schema_1.Product.name, schema: product_schema_1.ProductSchema },
+                { name: search_statistic_schema_1.SearchStatistic.name, schema: search_statistic_schema_1.SearchStatisticSchema },
+            ]),
         ],
         controllers: [product_controller_1.ProductController, product_public_controller_1.ProductPublicController],
         providers: [product_service_1.ProductService],

@@ -82,4 +82,16 @@ export class StorefrontController {
   async placeOrder(@Body() dto: CreateOrderDto) {
     return this.orderService.create(dto);
   }
+
+  @Get('popular-searches')
+  @ApiOperation({ summary: 'Retrieve popular search queries for the tenant (Storefront)' })
+  async getPopularSearches(
+    @Query('tenantId') tenantId: string,
+    @Query('limit') limit?: string,
+  ) {
+    if (!tenantId) {
+      throw new BadRequestException('tenantId query parameter is required');
+    }
+    return this.productService.getPopularSearches(tenantId, limit ? Number(limit) : 5);
+  }
 }

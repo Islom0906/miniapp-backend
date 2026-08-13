@@ -23,4 +23,22 @@ export class DashboardController {
   ) {
     return this.dashboardService.getStats(tenantId, from, to);
   }
+
+  @Get('popular-searches')
+  @ApiOperation({ summary: 'Get popular search queries for the scoped tenant' })
+  async getPopularSearches(
+    @Query('tenantId') tenantId: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.dashboardService.getPopularSearches(tenantId, limit ? Number(limit) : 10);
+  }
+
+  @Get('popular-products')
+  @ApiOperation({ summary: 'Get popular products (by view count) for the scoped tenant' })
+  async getPopularProducts(
+    @Query('tenantId') tenantId: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.dashboardService.getPopularProducts(tenantId, limit ? Number(limit) : 10);
+  }
 }

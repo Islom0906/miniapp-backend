@@ -4,6 +4,7 @@ import { Model, Types } from 'mongoose';
 import { Order, OrderDocument, OrderStatus } from '../order/schemas/order.schema';
 import { Client, ClientDocument } from '../client/schemas/client.schema';
 import { Product, ProductDocument } from '../product/schemas/product.schema';
+import { SearchStatistic, SearchStatisticDocument } from '../product/schemas/search-statistic.schema';
 
 @Injectable()
 export class DashboardService {
@@ -11,6 +12,7 @@ export class DashboardService {
     @InjectModel(Order.name) private readonly orderModel: Model<OrderDocument>,
     @InjectModel(Client.name) private readonly clientModel: Model<ClientDocument>,
     @InjectModel(Product.name) private readonly productModel: Model<ProductDocument>,
+    @InjectModel(SearchStatistic.name) private readonly searchStatisticModel: Model<SearchStatisticDocument>,
   ) {}
 
   async getStats(tenantId: string, from?: string, to?: string) {
@@ -229,6 +231,25 @@ export class DashboardService {
       },
     ]);
 
+    // 6. Popular Search Queries (Top 5)
+    const popularSearches = await this.searchStatisticModel
+      .find({ tenantId: tenantObjectId })
+      .sort({ count: -1 })
+      .limit(5)
+      .exec();
+
+    // 7. Most Viewed Products (Top 5)
+    const popularProducts = await this.productModel
+      .find({
+        tenantId: tenantObjectId,
+        isDeleted: { $ne: true },
+        viewsCount: { $gt: 0 },
+      })
+      .sort({ viewsCount: -1 })
+      .limit(5)
+      .populate('imageIds', 'url name storedName')
+      .exec();
+
     return {
       kpis: {
         totalRevenue,
@@ -241,6 +262,29 @@ export class DashboardService {
       statusDistribution,
       topProducts,
       topClients: topClientsResult,
+      popularSearches,
+      popularProducts,
     };
+  }
+
+  async getPopularSearches(tenantId: string, limit = 10): Promise<SearchStatistic[]> {
+    return this.searchStatisticModel
+      .find({ tenantId: new Types.ObjectId(tenantId) })
+      .sort({ count: -1 })
+      .limit(limit)
+      .exec();
+  }
+
+  async getPopularProducts(tenantId: string, limit = 10): Promise<Product[]> {
+    return this.productModel
+      .find({
+        tenantId: new Types.ObjectId(tenantId),
+        isDeleted: { $ne: true },
+        viewsCount: { $gt: 0 },
+      })
+      .sort({ viewsCount: -1 })
+      .limit(limit)
+      .populate('imageIds', 'url name storedName')
+      .exec();
   }
 }
