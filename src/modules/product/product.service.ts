@@ -55,9 +55,12 @@ export class ProductService {
       throw new NotFoundException(`Product with ID "${id}" not found`);
     }
 
-    // Increment view count asynchronously
-    this.productModel.findByIdAndUpdate(id, { $inc: { viewsCount: 1 } }).exec()
+    // Increment view count and await it to prevent issues in serverless (e.g. Vercel) environments
+    await this.productModel.findByIdAndUpdate(id, { $inc: { viewsCount: 1 } }).exec()
       .catch(err => this.logger.error(`Failed to increment viewsCount for product ${id}`, err));
+
+    // Update in-memory value for the current response
+    product.viewsCount = (product.viewsCount || 0) + 1;
 
     return product;
   }

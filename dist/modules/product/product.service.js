@@ -56,8 +56,9 @@ let ProductService = ProductService_1 = class ProductService {
         if (!product) {
             throw new common_1.NotFoundException(`Product with ID "${id}" not found`);
         }
-        this.productModel.findByIdAndUpdate(id, { $inc: { viewsCount: 1 } }).exec()
+        await this.productModel.findByIdAndUpdate(id, { $inc: { viewsCount: 1 } }).exec()
             .catch(err => this.logger.error(`Failed to increment viewsCount for product ${id}`, err));
+        product.viewsCount = (product.viewsCount || 0) + 1;
         return product;
     }
     async remove(id) {
