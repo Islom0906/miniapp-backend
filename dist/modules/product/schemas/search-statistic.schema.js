@@ -31,6 +31,10 @@ __decorate([
     (0, mongoose_1.Prop)({ default: Date.now }),
     __metadata("design:type", Date)
 ], SearchStatistic.prototype, "lastSearchedAt", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ default: true }),
+    __metadata("design:type", Boolean)
+], SearchStatistic.prototype, "isActive", void 0);
 exports.SearchStatistic = SearchStatistic = __decorate([
     (0, mongoose_1.Schema)({
         timestamps: true,

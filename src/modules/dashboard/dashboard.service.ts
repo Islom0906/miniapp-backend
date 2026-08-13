@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Order, OrderDocument, OrderStatus } from '../order/schemas/order.schema';
@@ -286,5 +286,48 @@ export class DashboardService {
       .limit(limit)
       .populate('imageIds', 'url name storedName')
       .exec();
+  }
+
+  async togglePopularSearch(id: string, tenantId: string): Promise<SearchStatistic> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid search statistic ID');
+    }
+
+    const statistic = await this.searchStatisticModel
+      .findOne({ _id: id, tenantId: new Types.ObjectId(tenantId) })
+      .exec();
+
+    if (!statistic) {
+      throw new NotFoundException(`Search statistic with ID ${id} not found`);
+    }
+
+    statistic.isActive = statistic.isActive === false ? true : false;
+    await statistic.save();
+
+    return statistic;
+  }
+
+  async updatePopularSearch(id: string, tenantId: string, isActive: boolean): Promise<SearchStatistic> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid search statistic ID');
+    }
+
+    if (typeof isActive !== 'boolean') {
+      throw new BadRequestException('isActive must be a boolean');
+    }
+
+    const statistic = await this.searchStatisticModel
+      .findOneAndUpdate(
+        { _id: id, tenantId: new Types.ObjectId(tenantId) },
+        { $set: { isActive } },
+        { new: true }
+      )
+      .exec();
+
+    if (!statistic) {
+      throw new NotFoundException(`Search statistic with ID ${id} not found`);
+    }
+
+    return statistic;
   }
 }

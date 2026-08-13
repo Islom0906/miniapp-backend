@@ -20,6 +20,7 @@ const roles_decorator_1 = require("../../auth/decorators/roles.decorator");
 const roles_guard_1 = require("../../auth/guards/roles.guard");
 const tenant_scope_guard_1 = require("../../auth/guards/tenant-scope.guard");
 const jwt_guard_1 = require("../../auth/guards/jwt.guard");
+const update_search_statistic_dto_1 = require("./dto/update-search-statistic.dto");
 let DashboardController = class DashboardController {
     constructor(dashboardService) {
         this.dashboardService = dashboardService;
@@ -32,6 +33,12 @@ let DashboardController = class DashboardController {
     }
     async getPopularProducts(tenantId, limit) {
         return this.dashboardService.getPopularProducts(tenantId, limit ? Number(limit) : 10);
+    }
+    async togglePopularSearch(id, tenantId) {
+        return this.dashboardService.togglePopularSearch(id, tenantId);
+    }
+    async updatePopularSearch(id, updateSearchStatisticDto, tenantId) {
+        return this.dashboardService.updatePopularSearch(id, tenantId, updateSearchStatisticDto.isActive);
     }
 };
 exports.DashboardController = DashboardController;
@@ -63,6 +70,25 @@ __decorate([
     __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", Promise)
 ], DashboardController.prototype, "getPopularProducts", null);
+__decorate([
+    (0, common_1.Patch)('popular-searches/:id/toggle'),
+    (0, swagger_1.ApiOperation)({ summary: 'Toggle popular search query active status' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Query)('tenantId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:returntype", Promise)
+], DashboardController.prototype, "togglePopularSearch", null);
+__decorate([
+    (0, common_1.Patch)('popular-searches/:id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Update popular search query active status' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Query)('tenantId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, update_search_statistic_dto_1.UpdateSearchStatisticDto, String]),
+    __metadata("design:returntype", Promise)
+], DashboardController.prototype, "updatePopularSearch", null);
 exports.DashboardController = DashboardController = __decorate([
     (0, swagger_1.ApiTags)('Tenant Admin Dashboard'),
     (0, swagger_1.ApiBearerAuth)(),

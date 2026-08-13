@@ -5,6 +5,7 @@ export declare class SearchStatistic {
     query: string;
     count: number;
     lastSearchedAt: Date;
+    isActive: boolean;
 }
 export declare const SearchStatisticSchema: import("mongoose").Schema<SearchStatistic, import("mongoose").Model<SearchStatistic, any, any, any, any, any, SearchStatistic>, {}, {}, {}, {}, import("mongoose").DefaultSchemaOptions, SearchStatistic, Document<unknown, {}, SearchStatistic, {
     id: string;
@@ -43,6 +44,15 @@ export declare const SearchStatisticSchema: import("mongoose").Schema<SearchStat
         id: string;
     }>>;
     lastSearchedAt?: import("mongoose").SchemaDefinitionProperty<Date, SearchStatistic, Document<unknown, {}, SearchStatistic, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<SearchStatistic & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    isActive?: import("mongoose").SchemaDefinitionProperty<boolean, SearchStatistic, Document<unknown, {}, SearchStatistic, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<SearchStatistic & {
         _id: Types.ObjectId;

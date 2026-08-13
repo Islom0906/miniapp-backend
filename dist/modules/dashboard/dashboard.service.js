@@ -264,6 +264,35 @@ let DashboardService = class DashboardService {
             .populate('imageIds', 'url name storedName')
             .exec();
     }
+    async togglePopularSearch(id, tenantId) {
+        if (!mongoose_2.Types.ObjectId.isValid(id)) {
+            throw new common_1.BadRequestException('Invalid search statistic ID');
+        }
+        const statistic = await this.searchStatisticModel
+            .findOne({ _id: id, tenantId: new mongoose_2.Types.ObjectId(tenantId) })
+            .exec();
+        if (!statistic) {
+            throw new common_1.NotFoundException(`Search statistic with ID ${id} not found`);
+        }
+        statistic.isActive = statistic.isActive === false ? true : false;
+        await statistic.save();
+        return statistic;
+    }
+    async updatePopularSearch(id, tenantId, isActive) {
+        if (!mongoose_2.Types.ObjectId.isValid(id)) {
+            throw new common_1.BadRequestException('Invalid search statistic ID');
+        }
+        if (typeof isActive !== 'boolean') {
+            throw new common_1.BadRequestException('isActive must be a boolean');
+        }
+        const statistic = await this.searchStatisticModel
+            .findOneAndUpdate({ _id: id, tenantId: new mongoose_2.Types.ObjectId(tenantId) }, { $set: { isActive } }, { new: true })
+            .exec();
+        if (!statistic) {
+            throw new common_1.NotFoundException(`Search statistic with ID ${id} not found`);
+        }
+        return statistic;
+    }
 };
 exports.DashboardService = DashboardService;
 exports.DashboardService = DashboardService = __decorate([

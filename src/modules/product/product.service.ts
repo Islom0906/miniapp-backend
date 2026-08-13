@@ -106,7 +106,8 @@ export class ProductService {
           { tenantId: new Types.ObjectId(tenantId), query: normalized },
           {
             $inc: { count: 1 },
-            $set: { lastSearchedAt: new Date() }
+            $set: { lastSearchedAt: new Date() },
+            $setOnInsert: { isActive: true }
           },
           { upsert: true }
         ).exec().catch(err => this.logger.error(`Failed to log search query "${normalized}" for tenant ${tenantId}`, err));
@@ -242,7 +243,10 @@ export class ProductService {
 
   async getPopularSearches(tenantId: string, limit = 10): Promise<SearchStatisticDocument[]> {
     return this.searchStatisticModel
-      .find({ tenantId: new Types.ObjectId(tenantId) })
+      .find({
+        tenantId: new Types.ObjectId(tenantId),
+        isActive: { $ne: false },
+      })
       .sort({ count: -1 })
       .limit(limit)
       .exec();

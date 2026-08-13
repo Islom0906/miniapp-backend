@@ -1,10 +1,11 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Patch, Param, Body, Query, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { DashboardService } from './dashboard.service';
 import { Roles } from '../../auth/decorators/roles.decorator';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { TenantScopeGuard } from '../../auth/guards/tenant-scope.guard';
 import { JwtAuthGuard } from '../../auth/guards/jwt.guard';
+import { UpdateSearchStatisticDto } from './dto/update-search-statistic.dto';
 
 @ApiTags('Tenant Admin Dashboard')
 @ApiBearerAuth()
@@ -40,5 +41,24 @@ export class DashboardController {
     @Query('limit') limit?: string,
   ) {
     return this.dashboardService.getPopularProducts(tenantId, limit ? Number(limit) : 10);
+  }
+
+  @Patch('popular-searches/:id/toggle')
+  @ApiOperation({ summary: 'Toggle popular search query active status' })
+  async togglePopularSearch(
+    @Param('id') id: string,
+    @Query('tenantId') tenantId: string,
+  ) {
+    return this.dashboardService.togglePopularSearch(id, tenantId);
+  }
+
+  @Patch('popular-searches/:id')
+  @ApiOperation({ summary: 'Update popular search query active status' })
+  async updatePopularSearch(
+    @Param('id') id: string,
+    @Body() updateSearchStatisticDto: UpdateSearchStatisticDto,
+    @Query('tenantId') tenantId: string,
+  ) {
+    return this.dashboardService.updatePopularSearch(id, tenantId, updateSearchStatisticDto.isActive);
   }
 }

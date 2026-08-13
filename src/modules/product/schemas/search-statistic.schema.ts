@@ -27,6 +27,9 @@ export class SearchStatistic {
 
   @Prop({ default: Date.now })
   lastSearchedAt: Date;
+
+  @Prop({ default: true })
+  isActive: boolean;
 }
 
 export const SearchStatisticSchema = SchemaFactory.createForClass(SearchStatistic);

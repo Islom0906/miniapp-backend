@@ -1,4 +1,5 @@
 import { DashboardService } from './dashboard.service';
+import { UpdateSearchStatisticDto } from './dto/update-search-statistic.dto';
 export declare class DashboardController {
     private readonly dashboardService;
     constructor(dashboardService: DashboardService);
@@ -50,4 +51,6 @@ export declare class DashboardController {
     }>;
     getPopularSearches(tenantId: string, limit?: string): Promise<import("../product/schemas/search-statistic.schema").SearchStatistic[]>;
     getPopularProducts(tenantId: string, limit?: string): Promise<import("../product/schemas/product.schema").Product[]>;
+    togglePopularSearch(id: string, tenantId: string): Promise<import("../product/schemas/search-statistic.schema").SearchStatistic>;
+    updatePopularSearch(id: string, updateSearchStatisticDto: UpdateSearchStatisticDto, tenantId: string): Promise<import("../product/schemas/search-statistic.schema").SearchStatistic>;
 }

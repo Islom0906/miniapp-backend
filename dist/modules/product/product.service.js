@@ -81,7 +81,8 @@ let ProductService = ProductService_1 = class ProductService {
                 const normalized = trimmedSearch.toLowerCase();
                 this.searchStatisticModel.updateOne({ tenantId: new mongoose_2.Types.ObjectId(tenantId), query: normalized }, {
                     $inc: { count: 1 },
-                    $set: { lastSearchedAt: new Date() }
+                    $set: { lastSearchedAt: new Date() },
+                    $setOnInsert: { isActive: true }
                 }, { upsert: true }).exec().catch(err => this.logger.error(`Failed to log search query "${normalized}" for tenant ${tenantId}`, err));
             }
         }
@@ -196,7 +197,10 @@ let ProductService = ProductService_1 = class ProductService {
     }
     async getPopularSearches(tenantId, limit = 10) {
         return this.searchStatisticModel
-            .find({ tenantId: new mongoose_2.Types.ObjectId(tenantId) })
+            .find({
+            tenantId: new mongoose_2.Types.ObjectId(tenantId),
+            isActive: { $ne: false },
+        })
             .sort({ count: -1 })
             .limit(limit)
             .exec();

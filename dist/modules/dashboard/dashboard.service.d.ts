@@ -57,4 +57,6 @@ export declare class DashboardService {
     }>;
     getPopularSearches(tenantId: string, limit?: number): Promise<SearchStatistic[]>;
     getPopularProducts(tenantId: string, limit?: number): Promise<Product[]>;
+    togglePopularSearch(id: string, tenantId: string): Promise<SearchStatistic>;
+    updatePopularSearch(id: string, tenantId: string, isActive: boolean): Promise<SearchStatistic>;
 }
