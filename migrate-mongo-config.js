@@ -1,10 +1,13 @@
 // In this file you can configure migrate-mongo
 require('dotenv').config();
 
+const mongodbUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/mini-app';
+const dbName = mongodbUri.split('/').pop().split('?')[0] || 'mini-app';
+
 const config = {
   mongodb: {
-    url: 'mongodb://localhost:27017',
-    databaseName: "document-turnover",
+    url: mongodbUri,
+    databaseName: dbName,
   },
 
   // The migrations dir, can be relative or absolute path. Only edit this when really necessary.
