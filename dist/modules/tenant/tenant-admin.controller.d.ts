@@ -4,7 +4,7 @@ import { ProductService } from '../product/product.service';
 import { OrderService } from '../order/order.service';
 import { UpdateTenantDto } from './dto/create-tenant.dto';
 import { CreateCategoryDto, UpdateCategoryDto } from '../category/dto/create-category.dto';
-import { CreateProductDto, UpdateProductDto } from '../product/dto/create-product.dto';
+import { CreateProductDto, UpdateProductDto, BulkDiscountDto } from '../product/dto/create-product.dto';
 export declare class TenantAdminController {
     private readonly tenantService;
     private readonly categoryService;
@@ -46,6 +46,10 @@ export declare class TenantAdminController {
         __v: number;
     } & {
         id: string;
+    }>;
+    applyBulkDiscount(dto: BulkDiscountDto): Promise<{
+        success: boolean;
+        modifiedCount: number;
     }>;
     updateProduct(id: string, dto: UpdateProductDto): Promise<import("mongoose").Document<unknown, {}, import("../product/schemas/product.schema").Product, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/product.schema").Product & {
         _id: import("mongoose").Types.ObjectId;

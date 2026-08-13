@@ -51,6 +51,9 @@ let TenantAdminController = class TenantAdminController {
     async createProduct(dto) {
         return this.productService.create(dto);
     }
+    async applyBulkDiscount(dto) {
+        return this.productService.updateBulkDiscount(dto.productIds, dto.discountPercent);
+    }
     async updateProduct(id, dto) {
         return this.productService.update(id, dto);
     }
@@ -118,6 +121,14 @@ __decorate([
     __metadata("design:paramtypes", [create_product_dto_1.CreateProductDto]),
     __metadata("design:returntype", Promise)
 ], TenantAdminController.prototype, "createProduct", null);
+__decorate([
+    (0, common_1.Patch)('products/bulk-discount'),
+    (0, swagger_1.ApiOperation)({ summary: 'Apply bulk discount to selected products' }),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_product_dto_1.BulkDiscountDto]),
+    __metadata("design:returntype", Promise)
+], TenantAdminController.prototype, "applyBulkDiscount", null);
 __decorate([
     (0, common_1.Patch)('products/:id'),
     (0, swagger_1.ApiOperation)({ summary: 'Update a product' }),

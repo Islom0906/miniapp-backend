@@ -10,7 +10,7 @@ import { TenantScopeGuard } from '../../auth/guards/tenant-scope.guard';
 import { JwtAuthGuard } from '../../auth/guards/jwt.guard';
 import { UpdateTenantDto } from './dto/create-tenant.dto';
 import { CreateCategoryDto, UpdateCategoryDto } from '../category/dto/create-category.dto';
-import { CreateProductDto, UpdateProductDto } from '../product/dto/create-product.dto';
+import { CreateProductDto, UpdateProductDto, BulkDiscountDto } from '../product/dto/create-product.dto';
 
 @ApiTags('Tenant Admin')
 @Controller('tenant-admin')
@@ -60,6 +60,12 @@ export class TenantAdminController {
   @ApiOperation({ summary: 'Create a product' })
   async createProduct(@Body() dto: CreateProductDto) {
     return this.productService.create(dto);
+  }
+
+  @Patch('products/bulk-discount')
+  @ApiOperation({ summary: 'Apply bulk discount to selected products' })
+  async applyBulkDiscount(@Body() dto: BulkDiscountDto) {
+    return this.productService.updateBulkDiscount(dto.productIds, dto.discountPercent);
   }
 
   @Patch('products/:id')
