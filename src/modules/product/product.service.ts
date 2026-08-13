@@ -296,7 +296,8 @@ export class ProductService {
               }
             }
           }
-        ]
+        ],
+        { updatePipeline: true }
       ).exec();
     }
 

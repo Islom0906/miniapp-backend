@@ -241,7 +241,7 @@ let ProductService = ProductService_1 = class ProductService {
                         }
                     }
                 }
-            ]).exec();
+            ], { updatePipeline: true }).exec();
         }
         return {
             success: true,
