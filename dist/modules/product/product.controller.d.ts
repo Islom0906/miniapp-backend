@@ -1,5 +1,5 @@
 import { ProductService } from './product.service';
-import { CreateProductDto, UpdateProductDto } from './dto/create-product.dto';
+import { CreateProductDto, UpdateProductDto, BulkDiscountDto } from './dto/create-product.dto';
 export declare class ProductController {
     private readonly productService;
     constructor(productService: ProductService);
@@ -24,6 +24,10 @@ export declare class ProductController {
         maxPrice: number;
     }>;
     getFilters(tenantId: string, categoryId?: string): Promise<Record<string, string[]>>;
+    applyBulkDiscount(bulkDiscountDto: BulkDiscountDto): Promise<{
+        success: boolean;
+        modifiedCount: number;
+    }>;
     findOne(id: string): Promise<import("mongoose").Document<unknown, {}, import("./schemas/product.schema").Product, {}, import("mongoose").DefaultSchemaOptions> & import("./schemas/product.schema").Product & {
         _id: import("mongoose").Types.ObjectId;
     } & {

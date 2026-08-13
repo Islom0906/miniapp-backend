@@ -54,6 +54,9 @@ export class Product {
 
   @Prop({ default: 0, index: true })
   viewsCount?: number;
+
+  @Prop({ default: 0, index: true })
+  discount_price?: number;
 }
 
 export const ProductSchema = SchemaFactory.createForClass(Product);

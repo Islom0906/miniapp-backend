@@ -11,6 +11,7 @@ export declare class CreateProductDto {
     attributes?: Record<string, string>;
     text?: string;
     characteristics?: CharacteristicDto[];
+    discount_price?: number;
 }
 export declare class UpdateProductDto {
     categoryId?: string;
@@ -20,4 +21,9 @@ export declare class UpdateProductDto {
     attributes?: Record<string, string>;
     text?: string;
     characteristics?: CharacteristicDto[];
+    discount_price?: number;
+}
+export declare class BulkDiscountDto {
+    productIds: string[];
+    discountPercent: number;
 }

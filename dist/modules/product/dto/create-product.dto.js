@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdateProductDto = exports.CreateProductDto = exports.CharacteristicDto = void 0;
+exports.BulkDiscountDto = exports.UpdateProductDto = exports.CreateProductDto = exports.CharacteristicDto = void 0;
 const class_validator_1 = require("class-validator");
 const class_transformer_1 = require("class-transformer");
 const swagger_1 = require("@nestjs/swagger");
@@ -91,6 +91,12 @@ __decorate([
     (0, class_transformer_1.Type)(() => CharacteristicDto),
     __metadata("design:type", Array)
 ], CreateProductDto.prototype, "characteristics", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Discount price of the product', example: 1000, required: false }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], CreateProductDto.prototype, "discount_price", void 0);
 class UpdateProductDto {
 }
 exports.UpdateProductDto = UpdateProductDto;
@@ -148,4 +154,27 @@ __decorate([
     (0, class_transformer_1.Type)(() => CharacteristicDto),
     __metadata("design:type", Array)
 ], UpdateProductDto.prototype, "characteristics", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Discount price of the product', example: 1000, required: false }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], UpdateProductDto.prototype, "discount_price", void 0);
+class BulkDiscountDto {
+}
+exports.BulkDiscountDto = BulkDiscountDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'List of Product IDs to apply discount to', example: ['60d0fe4f5311236168a109ca'] }),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsString)({ each: true }),
+    (0, class_validator_1.IsNotEmpty)({ each: true }),
+    __metadata("design:type", Array)
+], BulkDiscountDto.prototype, "productIds", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Discount percentage to apply (0-100)', example: 5 }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.Min)(0),
+    (0, class_validator_1.Max)(100),
+    __metadata("design:type", Number)
+], BulkDiscountDto.prototype, "discountPercent", void 0);
 //# sourceMappingURL=create-product.dto.js.map

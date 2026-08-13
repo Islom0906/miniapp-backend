@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsNumber, IsObject, IsOptional, IsArray, ValidateNested } from 'class-validator';
+import { IsString, IsNotEmpty, IsNumber, IsObject, IsOptional, IsArray, ValidateNested, Min, Max } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -66,6 +66,11 @@ export class CreateProductDto {
   @ValidateNested({ each: true })
   @Type(() => CharacteristicDto)
   characteristics?: CharacteristicDto[];
+
+  @ApiProperty({ description: 'Discount price of the product', example: 1000, required: false })
+  @IsNumber()
+  @IsOptional()
+  discount_price?: number;
 }
 
 export class UpdateProductDto {
@@ -115,4 +120,23 @@ export class UpdateProductDto {
   @ValidateNested({ each: true })
   @Type(() => CharacteristicDto)
   characteristics?: CharacteristicDto[];
+
+  @ApiProperty({ description: 'Discount price of the product', example: 1000, required: false })
+  @IsNumber()
+  @IsOptional()
+  discount_price?: number;
+}
+
+export class BulkDiscountDto {
+  @ApiProperty({ description: 'List of Product IDs to apply discount to', example: ['60d0fe4f5311236168a109ca'] })
+  @IsArray()
+  @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  productIds: string[];
+
+  @ApiProperty({ description: 'Discount percentage to apply (0-100)', example: 5 })
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  discountPercent: number;
 }

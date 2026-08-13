@@ -43,6 +43,9 @@ let ProductController = class ProductController {
         }
         return this.productService.getAvailableFilters(tenantId, categoryId);
     }
+    applyBulkDiscount(bulkDiscountDto) {
+        return this.productService.updateBulkDiscount(bulkDiscountDto.productIds, bulkDiscountDto.discountPercent);
+    }
     findOne(id) {
         return this.productService.findOne(id);
     }
@@ -107,6 +110,15 @@ __decorate([
     __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", Promise)
 ], ProductController.prototype, "getFilters", null);
+__decorate([
+    (0, common_1.Patch)('bulk-discount'),
+    (0, swagger_1.ApiOperation)({ summary: 'Apply bulk discount to selected products' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Bulk discount applied successfully.' }),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_product_dto_1.BulkDiscountDto]),
+    __metadata("design:returntype", void 0)
+], ProductController.prototype, "applyBulkDiscount", null);
 __decorate([
     (0, common_1.Get)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Retrieve a single product by ID' }),

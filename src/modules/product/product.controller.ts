@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query, HttpCode, HttpStatus, BadRequestException } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { ProductService } from './product.service';
-import { CreateProductDto, UpdateProductDto } from './dto/create-product.dto';
+import { CreateProductDto, UpdateProductDto, BulkDiscountDto } from './dto/create-product.dto';
 
 @ApiTags('Products')
 @Controller('products')
@@ -88,6 +88,16 @@ export class ProductController {
       throw new BadRequestException('tenantId query parameter is required');
     }
     return this.productService.getAvailableFilters(tenantId, categoryId);
+  }
+
+  @Patch('bulk-discount')
+  @ApiOperation({ summary: 'Apply bulk discount to selected products' })
+  @ApiResponse({ status: 200, description: 'Bulk discount applied successfully.' })
+  applyBulkDiscount(@Body() bulkDiscountDto: BulkDiscountDto) {
+    return this.productService.updateBulkDiscount(
+      bulkDiscountDto.productIds,
+      bulkDiscountDto.discountPercent,
+    );
   }
 
   @Get(':id')

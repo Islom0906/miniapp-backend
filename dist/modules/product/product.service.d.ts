@@ -28,4 +28,8 @@ export declare class ProductService {
     getAvailableFilters(tenantId: string, categoryId?: string): Promise<Record<string, string[]>>;
     getPopularSearches(tenantId: string, limit?: number): Promise<SearchStatisticDocument[]>;
     getPopularProducts(tenantId: string, limit?: number): Promise<ProductDocument[]>;
+    updateBulkDiscount(productIds: string[], discountPercent: number): Promise<{
+        success: boolean;
+        modifiedCount: number;
+    }>;
 }

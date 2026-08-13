@@ -267,4 +267,42 @@ export class ProductService {
       .populate('imageIds', 'url name storedName')
       .exec();
   }
+
+  async updateBulkDiscount(productIds: string[], discountPercent: number): Promise<{ success: boolean; modifiedCount: number }> {
+    const objectIds = productIds.map(id => new Types.ObjectId(id));
+
+    let result;
+    if (discountPercent === 0) {
+      result = await this.productModel.updateMany(
+        { _id: { $in: objectIds } },
+        { $set: { discount_price: 0 } }
+      ).exec();
+    } else {
+      result = await this.productModel.updateMany(
+        { _id: { $in: objectIds } },
+        [
+          {
+            $set: {
+              discount_price: {
+                $round: [
+                  {
+                    $subtract: [
+                      '$price',
+                      { $multiply: ['$price', discountPercent / 100] }
+                    ]
+                  },
+                  2
+                ]
+              }
+            }
+          }
+        ]
+      ).exec();
+    }
+
+    return {
+      success: true,
+      modifiedCount: result.modifiedCount,
+    };
+  }
 }
