@@ -35,6 +35,9 @@ export class Category {
   @Prop({ type: [CategoryFilter], default: [] })
   filters: CategoryFilter[];
 
+  @Prop({ type: Types.ObjectId, ref: 'File', required: false, default: null })
+  image?: Types.ObjectId;
+
   @Prop({ type: Boolean, default: false, index: true })
   isDeleted?: boolean;
 }

@@ -8,6 +8,7 @@ export declare class Category {
     tenantId: Types.ObjectId;
     name: string;
     filters: CategoryFilter[];
+    image?: Types.ObjectId;
     isDeleted?: boolean;
 }
 export declare const CategorySchema: import("mongoose").Schema<Category, import("mongoose").Model<Category, any, any, any, any, any, Category>, {}, {}, {}, {}, import("mongoose").DefaultSchemaOptions, Category, Document<unknown, {}, Category, {
@@ -38,6 +39,15 @@ export declare const CategorySchema: import("mongoose").Schema<Category, import(
         id: string;
     }>>;
     filters?: import("mongoose").SchemaDefinitionProperty<CategoryFilter[], Category, Document<unknown, {}, Category, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Category & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    image?: import("mongoose").SchemaDefinitionProperty<Types.ObjectId, Category, Document<unknown, {}, Category, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Category & {
         _id: Types.ObjectId;

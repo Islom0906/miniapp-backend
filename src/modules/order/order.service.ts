@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { Order, OrderDocument, OrderStatus } from './schemas/order.schema';
+import { Order, OrderDocument, OrderStatus, OrderItemStatus } from './schemas/order.schema';
 import { CreateOrderDto, UpdateOrderStatusDto } from './dto/create-order.dto';
 import { Product, ProductDocument } from '../product/schemas/product.schema';
 import { Tenant, TenantDocument } from '../tenant/schemas/tenant.schema';
@@ -62,6 +62,7 @@ export class OrderService {
         productId: new Types.ObjectId(item.productId),
         quantity: item.quantity,
         price: product.price,
+        status: OrderItemStatus.PENDING,
       });
 
       itemsDetailsForNotification.push({
@@ -87,6 +88,9 @@ export class OrderService {
       totalPrice,
       orderId,
       status: OrderStatus.NEW,
+      address: createOrderDto.address,
+      latitude: createOrderDto.latitude,
+      longitude: createOrderDto.longitude,
     });
     const savedOrder = await order.save();
 
@@ -101,12 +105,21 @@ export class OrderService {
         .map((item, index) => `${index + 1}. <b>${item.title}</b> x ${item.quantity} - $${item.price * item.quantity}`)
         .join('\n');
 
+      let locationText = '';
+      if (createOrderDto.address) {
+        locationText += `<b>Manzil:</b> ${createOrderDto.address}\n`;
+      }
+      if (createOrderDto.latitude && createOrderDto.longitude) {
+        locationText += `<b>Geolokatsiya:</b> <a href="https://www.google.com/maps?q=${createOrderDto.latitude},${createOrderDto.longitude}">Xaritada ko'rish 📍</a>\n`;
+      }
+
       const notificationText = `🛍️ <b>Yangi Buyurtma! (New Order!)</b>\n` +
         `----------------------------------------\n` +
         `<b>Buyurtma ID:</b> #${orderId} (<code>${savedOrder._id}</code>)\n` +
         `<b>Do'kon:</b> ${tenant.name}\n` +
         `<b>Mijoz:</b> ${client.fullName || 'Mijoz'} (${client.phone || 'Noma\'lum'})\n` +
-        `<b>Jami summa:</b> $${totalPrice}\n\n` +
+        locationText +
+        `<b>Jami summa:</b> ${totalPrice.toLocaleString('ru-RU')} sum\n\n` +
         `<b>Mahsulotlar:</b>\n${itemsDescription}\n\n` +
         `<b>Holati:</b> ${OrderStatus.NEW}`;
 
@@ -117,9 +130,14 @@ export class OrderService {
   }
 
   async updateStatus(id: string, updateOrderStatusDto: UpdateOrderStatusDto): Promise<OrderDocument> {
+    const updateData: any = { status: updateOrderStatusDto.status };
+    if (updateOrderStatusDto.deliveryLink !== undefined) {
+      updateData.deliveryLink = updateOrderStatusDto.deliveryLink;
+    }
+
     const order = await this.orderModel.findOneAndUpdate(
       { _id: id, isDeleted: { $ne: true } },
-      { $set: { status: updateOrderStatusDto.status } },
+      { $set: updateData },
       { new: true },
     ).exec();
 
@@ -130,10 +148,14 @@ export class OrderService {
     // Notify owner on status change if available
     const tenant = await this.tenantModel.findById(order.tenantId).exec();
     if (tenant && tenant.ownerChatId && tenant.botToken) {
-      const statusText = `🔔 <b>Buyurtma Holati O'zgardi (Order Status Updated)</b>\n` +
+      let statusText = `🔔 <b>Buyurtma Holati O'zgardi (Order Status Updated)</b>\n` +
         `----------------------------------------\n` +
         `<b>Buyurtma ID:</b> <code>${order._id}</code>\n` +
         `<b>Yangi holat:</b> <b>${order.status}</b>`;
+
+      if (order.deliveryLink) {
+        statusText += `\n<b>Kuryer/Kuzatish havolasi:</b> <a href="${order.deliveryLink}">Kuzatish (Track)</a>`;
+      }
       
       await this.telegramService.sendOrderNotification(tenant.botToken, tenant.ownerChatId, statusText);
     }
@@ -156,9 +178,274 @@ export class OrderService {
     return order;
   }
 
-  async findAllByTenant(tenantId: string): Promise<OrderDocument[]> {
-    return this.orderModel.find({ tenantId: new Types.ObjectId(tenantId), isDeleted: { $ne: true } })
+  async findAllByTenant(tenantId: string, status?: string): Promise<OrderDocument[]> {
+    if (!Types.ObjectId.isValid(tenantId)) {
+      throw new BadRequestException('Invalid tenant ID');
+    }
+    const query: any = { tenantId: new Types.ObjectId(tenantId), isDeleted: { $ne: true } };
+    if (status) {
+      query.status = status;
+    }
+
+    return this.orderModel.find(query)
       .populate('clientId')
+      .populate('items.productId')
+      .populate({
+        path: 'items.productId',
+        populate: { path: 'imageIds', model: 'File' }
+      })
+      .sort({ createdAt: -1 })
+      .exec();
+  }
+
+  async findAllByClient(clientId: string, filters: { tenantId?: string; status?: string }): Promise<OrderDocument[]> {
+    if (!Types.ObjectId.isValid(clientId)) {
+      throw new BadRequestException('Invalid client ID');
+    }
+    const query: any = { clientId: new Types.ObjectId(clientId), isDeleted: { $ne: true } };
+    
+    if (filters.tenantId) {
+      if (!Types.ObjectId.isValid(filters.tenantId)) {
+        throw new BadRequestException('Invalid tenant ID');
+      }
+      query.tenantId = new Types.ObjectId(filters.tenantId);
+    }
+    if (filters.status) {
+      query.status = filters.status;
+    }
+
+    return this.orderModel.find(query)
+      .populate('items.productId')
+      .populate({
+        path: 'items.productId',
+        populate: { path: 'imageIds', model: 'File' }
+      })
+      .sort({ createdAt: -1 })
+      .exec();
+  }
+
+  async cancelOrder(orderId: string, clientId: string): Promise<OrderDocument> {
+    if (!Types.ObjectId.isValid(orderId)) {
+      throw new BadRequestException('Invalid order ID');
+    }
+    if (!Types.ObjectId.isValid(clientId)) {
+      throw new BadRequestException('Invalid client ID');
+    }
+
+    const order = await this.orderModel.findOne({
+      _id: orderId,
+      clientId: new Types.ObjectId(clientId),
+      isDeleted: { $ne: true }
+    }).exec();
+
+    if (!order) {
+      throw new NotFoundException('Buyurtma topilmadi');
+    }
+
+    if (order.status !== OrderStatus.NEW && order.status !== OrderStatus.CONFIRMED) {
+      throw new BadRequestException('Ushbu holatdagi buyurtmani bekor qilib bo\'lmaydi');
+    }
+
+    order.status = OrderStatus.CANCELLED;
+    const savedOrder = await order.save();
+
+    // Notify owner via telegram
+    const tenant = await this.tenantModel.findById(order.tenantId).exec();
+    if (tenant && tenant.ownerChatId && tenant.botToken) {
+      const client = await this.clientModel.findById(clientId).exec();
+      const clientName = client ? client.fullName : 'Mijoz';
+      const statusText = `⚠️ <b>Buyurtma bekor qilindi (Mijoz tomonidan)</b>\n` +
+        `----------------------------------------\n` +
+        `<b>Buyurtma ID:</b> <code>#${order.orderId}</code>\n` +
+        `<b>Mijoz:</b> <code>${clientName}</code>\n` +
+        `<b>Holati:</b> <b>Bekor qilindi (CANCELLED)</b>`;
+      try {
+        await this.telegramService.sendOrderNotification(tenant.botToken, Number(tenant.ownerChatId), statusText);
+      } catch (err) {
+        // Log error silently
+      }
+    }
+
+    return this.orderModel.findById(savedOrder._id)
+      .populate('items.productId')
+      .populate({
+        path: 'items.productId',
+        populate: { path: 'imageIds', model: 'File' }
+      })
+      .exec();
+  }
+
+  async updateOrderItemStatus(
+    orderId: string,
+    productId: string,
+    status: OrderItemStatus,
+  ): Promise<OrderDocument> {
+    if (!Types.ObjectId.isValid(orderId)) {
+      throw new BadRequestException('Invalid order ID');
+    }
+    if (!Types.ObjectId.isValid(productId)) {
+      throw new BadRequestException('Invalid product ID');
+    }
+
+    const order = await this.orderModel.findOne({ _id: orderId, isDeleted: { $ne: true } }).exec();
+    if (!order) {
+      throw new NotFoundException('Buyurtma topilmadi');
+    }
+
+    const itemIndex = order.items.findIndex(item => item.productId.toString() === productId);
+    if (itemIndex === -1) {
+      throw new BadRequestException('Ushbu mahsulot buyurtma tarkibida topilmadi');
+    }
+
+    // Set new status for the item
+    const oldStatus = order.items[itemIndex].status;
+    order.items[itemIndex].status = status;
+
+    // Recalculate total price: sum of price * quantity for all items that are NOT CANCELLED
+    let newTotalPrice = 0;
+    for (const item of order.items) {
+      if (item.status !== OrderItemStatus.CANCELLED) {
+        newTotalPrice += (item.price || 0) * (item.quantity || 0);
+      }
+    }
+    order.totalPrice = newTotalPrice;
+
+    // If all items are CANCELLED, set the general order status to CANCELLED
+    const allCancelled = order.items.every(item => item.status === OrderItemStatus.CANCELLED);
+    if (allCancelled) {
+      order.status = OrderStatus.CANCELLED;
+    }
+
+    const savedOrder = await order.save();
+
+    // Populate order
+    const populatedOrder = await this.orderModel.findById(savedOrder._id)
+      .populate('items.productId')
+      .populate({
+        path: 'items.productId',
+        populate: { path: 'imageIds', model: 'File' }
+      })
+      .exec();
+
+    // Notify client via Telegram bot if status changed
+    if (oldStatus !== status) {
+      const product = await this.productModel.findById(productId).exec();
+      const productTitle = product ? product.title : 'Mahsulot';
+      const tenant = await this.tenantModel.findById(order.tenantId).exec();
+      if (tenant && tenant.botToken) {
+        const client = await this.clientModel.findById(order.clientId).exec();
+        if (client && client.telegramId) {
+          let statusTextUz = '';
+          if (status === OrderItemStatus.CONFIRMED) {
+            statusTextUz = `✅ Tasdiqlandi (CONFIRMED)`;
+          } else if (status === OrderItemStatus.CANCELLED) {
+            statusTextUz = `❌ Bekor qilindi (CANCELLED)`;
+          } else {
+            statusTextUz = `⏳ Kutilmoqda (PENDING)`;
+          }
+
+          let messageText = `⚠️ <b>Buyurtmangiz tarkibi yangilandi (Order Update)</b>\n` +
+            `----------------------------------------\n` +
+            `<b>Buyurtma ID:</b> <code>#${order.orderId}</code>\n` +
+            `<b>Mahsulot:</b> <i>${productTitle}</i>\n` +
+            `<b>Yangi holati:</b> ${statusTextUz}\n` +
+            `<b>Yangi umumiy summa:</b> <b>${order.totalPrice.toLocaleString('ru-RU')} sum</b>\n`;
+
+          if (order.status === OrderStatus.CANCELLED) {
+            messageText += `\n❌ Barcha mahsulotlar bekor qilinganligi sababli buyurtma to'liq <b>Bekor qilindi (CANCELLED)</b>.`;
+          }
+
+          try {
+            await this.telegramService.sendOrderNotification(tenant.botToken, client.telegramId, messageText);
+          } catch (err) {
+            // Log error silently
+          }
+        }
+      }
+    }
+
+    return populatedOrder;
+  }
+
+  async cancelOrderItem(
+    orderId: string,
+    productId: string,
+    clientId: string,
+  ): Promise<OrderDocument> {
+    if (!Types.ObjectId.isValid(orderId)) {
+      throw new BadRequestException('Invalid order ID');
+    }
+    if (!Types.ObjectId.isValid(productId)) {
+      throw new BadRequestException('Invalid product ID');
+    }
+    if (!Types.ObjectId.isValid(clientId)) {
+      throw new BadRequestException('Invalid client ID');
+    }
+
+    const order = await this.orderModel.findOne({
+      _id: orderId,
+      clientId: new Types.ObjectId(clientId),
+      isDeleted: { $ne: true }
+    }).exec();
+
+    if (!order) {
+      throw new NotFoundException('Buyurtma topilmadi');
+    }
+
+    if (order.status !== OrderStatus.NEW && order.status !== OrderStatus.CONFIRMED) {
+      throw new BadRequestException('Ushbu holatdagi buyurtma tovarlarini bekor qilib bo\'lmaydi');
+    }
+
+    const itemIndex = order.items.findIndex(item => item.productId.toString() === productId);
+    if (itemIndex === -1) {
+      throw new BadRequestException('Ushbu mahsulot buyurtma tarkibida topilmadi');
+    }
+
+    if (order.items[itemIndex].status === OrderItemStatus.CANCELLED) {
+      throw new BadRequestException('Ushbu mahsulot allaqachon bekor qilingan');
+    }
+
+    order.items[itemIndex].status = OrderItemStatus.CANCELLED;
+
+    // Recalculate total price
+    let newTotalPrice = 0;
+    for (const item of order.items) {
+      if (item.status !== OrderItemStatus.CANCELLED) {
+        newTotalPrice += (item.price || 0) * (item.quantity || 0);
+      }
+    }
+    order.totalPrice = newTotalPrice;
+
+    // If all items are CANCELLED, set the general order status to CANCELLED
+    const allCancelled = order.items.every(item => item.status === OrderItemStatus.CANCELLED);
+    if (allCancelled) {
+      order.status = OrderStatus.CANCELLED;
+    }
+
+    const savedOrder = await order.save();
+
+    // Notify owner via telegram
+    const tenant = await this.tenantModel.findById(order.tenantId).exec();
+    if (tenant && tenant.ownerChatId && tenant.botToken) {
+      const client = await this.clientModel.findById(clientId).exec();
+      const clientName = client ? client.fullName : 'Mijoz';
+      const product = await this.productModel.findById(productId).exec();
+      const productTitle = product ? product.title : 'Mahsulot';
+      
+      const statusText = `⚠️ <b>Buyurtma tarkibi bekor qilindi (Mijoz tomonidan)</b>\n` +
+        `----------------------------------------\n` +
+        `<b>Buyurtma ID:</b> <code>#${order.orderId}</code>\n` +
+        `<b>Mijoz:</b> <code>${clientName}</code>\n` +
+        `<b>O'chirilgan tovar:</b> <code>${productTitle}</code>\n` +
+        `<b>Yangi umumiy summa:</b> <b>${order.totalPrice.toLocaleString('ru-RU')} sum</b>`;
+      try {
+        await this.telegramService.sendOrderNotification(tenant.botToken, Number(tenant.ownerChatId), statusText);
+      } catch (err) {
+        // Log error silently
+      }
+    }
+
+    return this.orderModel.findById(savedOrder._id)
       .populate('items.productId')
       .populate({
         path: 'items.productId',

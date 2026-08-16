@@ -2,7 +2,7 @@ import { Controller, Get, Query, Param, BadRequestException } from '@nestjs/comm
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { CategoryService } from './category.service';
 
-@ApiTags('Categories - Storefront')
+@ApiTags('Storefront - Categories')
 @Controller('v1/store/categories')
 export class CategoryPublicController {
   constructor(private readonly categoryService: CategoryService) {}

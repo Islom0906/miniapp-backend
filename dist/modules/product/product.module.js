@@ -9,7 +9,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProductModule = void 0;
 const common_1 = require("@nestjs/common");
 const mongoose_1 = require("@nestjs/mongoose");
-const product_controller_1 = require("./product.controller");
 const product_public_controller_1 = require("./product-public.controller");
 const product_service_1 = require("./product.service");
 const product_schema_1 = require("./schemas/product.schema");
@@ -25,7 +24,7 @@ exports.ProductModule = ProductModule = __decorate([
                 { name: search_statistic_schema_1.SearchStatistic.name, schema: search_statistic_schema_1.SearchStatisticSchema },
             ]),
         ],
-        controllers: [product_controller_1.ProductController, product_public_controller_1.ProductPublicController],
+        controllers: [product_public_controller_1.ProductPublicController],
         providers: [product_service_1.ProductService],
         exports: [product_service_1.ProductService, mongoose_1.MongooseModule],
     })

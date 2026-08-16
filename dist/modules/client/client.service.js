@@ -149,10 +149,6 @@ let ClientService = class ClientService {
         if (!client) {
             throw new common_1.NotFoundException('Mijoz topilmadi');
         }
-        if (dto.password) {
-            const salt = await (0, bcryptjs_1.genSalt)(10);
-            dto.password = await (0, bcryptjs_1.hash)(dto.password, salt);
-        }
         if (dto.phone && dto.phone !== client.phone) {
             const existingPhone = await this.clientModel.findOne({
                 tenantId: client.tenantId,
@@ -169,6 +165,19 @@ let ClientService = class ClientService {
             }
         });
         return client.save();
+    }
+    async changePassword(clientId, dto) {
+        const client = await this.clientModel.findById(clientId);
+        if (!client) {
+            throw new common_1.NotFoundException('Mijoz topilmadi');
+        }
+        const isMatch = await (0, bcryptjs_1.compare)(dto.oldPassword, client.password);
+        if (!isMatch) {
+            throw new common_1.BadRequestException('Eski parol noto\'g\'ri kiritildi');
+        }
+        const salt = await (0, bcryptjs_1.genSalt)(10);
+        client.password = await (0, bcryptjs_1.hash)(dto.newPassword, salt);
+        await client.save();
     }
     async toggleFavorite(clientId, productId) {
         const client = await this.clientModel.findById(clientId);

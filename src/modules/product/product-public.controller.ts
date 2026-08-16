@@ -2,7 +2,7 @@ import { Controller, Get, Query, Param, BadRequestException } from '@nestjs/comm
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { ProductService } from './product.service';
 
-@ApiTags('Products - Storefront')
+@ApiTags('Storefront - Products')
 @Controller('v1/store/products')
 export class ProductPublicController {
   constructor(private readonly productService: ProductService) {}
@@ -51,6 +51,7 @@ export class ProductPublicController {
       search,
       page ? Number(page) : undefined,
       limit ? Number(limit) : undefined,
+      true, // only return in-stock products
     );
   }
 

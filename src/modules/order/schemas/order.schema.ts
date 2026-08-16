@@ -8,6 +8,13 @@ export enum OrderStatus {
   CONFIRMED = 'CONFIRMED',
   SHIPPING = 'SHIPPING',
   DELIVERED = 'DELIVERED',
+  COMPLETED = 'COMPLETED',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum OrderItemStatus {
+  PENDING = 'PENDING',
+  CONFIRMED = 'CONFIRMED',
   CANCELLED = 'CANCELLED',
 }
 
@@ -21,6 +28,9 @@ export class OrderItem {
 
   @Prop({ required: true })
   price: number;
+
+  @Prop({ type: String, enum: OrderItemStatus, default: OrderItemStatus.PENDING })
+  status: OrderItemStatus;
 }
 
 @Schema({
@@ -51,6 +61,18 @@ export class Order {
 
   @Prop({ type: String, enum: OrderStatus, default: OrderStatus.NEW })
   status: OrderStatus;
+
+  @Prop({ type: String, required: false })
+  deliveryLink?: string;
+
+  @Prop({ type: String, required: false })
+  address?: string;
+
+  @Prop({ type: Number, required: false })
+  latitude?: number;
+
+  @Prop({ type: Number, required: false })
+  longitude?: number;
 
   @Prop({ required: true, type: Number })
   orderId: number;

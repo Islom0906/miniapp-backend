@@ -28,26 +28,29 @@ let BannerController = class BannerController {
     create(createBannerDto) {
         return this.bannerService.create(createBannerDto);
     }
-    findAll(tenantId) {
-        return this.bannerService.findAll(tenantId);
+    findAll(req, tenantId) {
+        const activeTenantId = tenantId || req.user.tenantId?.toString();
+        return this.bannerService.findAll(activeTenantId);
     }
-    findActive(tenantId) {
-        return this.bannerService.findActive(tenantId);
+    findOne(id, req, tenantId) {
+        const activeTenantId = tenantId || req.user.tenantId?.toString();
+        return this.bannerService.findOne(id, activeTenantId);
     }
-    findOne(id, tenantId) {
-        return this.bannerService.findOne(id, tenantId);
+    update(id, updateBannerDto, req, tenantId) {
+        const activeTenantId = tenantId || req.user.tenantId?.toString();
+        return this.bannerService.update(id, updateBannerDto, activeTenantId);
     }
-    update(id, updateBannerDto, tenantId) {
-        return this.bannerService.update(id, updateBannerDto, tenantId);
+    remove(id, req, tenantId) {
+        const activeTenantId = tenantId || req.user.tenantId?.toString();
+        return this.bannerService.remove(id, activeTenantId);
     }
-    remove(id, tenantId) {
-        return this.bannerService.remove(id, tenantId);
+    toggleActive(id, req, tenantId) {
+        const activeTenantId = tenantId || req.user.tenantId?.toString();
+        return this.bannerService.toggleActive(id, activeTenantId);
     }
-    toggleActive(id, tenantId) {
-        return this.bannerService.toggleActive(id, tenantId);
-    }
-    reorder(id, dto, tenantId) {
-        return this.bannerService.reorder(id, dto.displayOrder, tenantId);
+    reorder(id, dto, req, tenantId) {
+        const activeTenantId = tenantId || req.user.tenantId?.toString();
+        return this.bannerService.reorder(id, dto.displayOrder, activeTenantId);
     }
 };
 exports.BannerController = BannerController;
@@ -76,28 +79,12 @@ __decorate([
         required: false,
         description: 'Auto-scoped to current user tenant',
     }),
-    __param(0, (0, common_1.Query)('tenantId')),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)('tenantId')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", void 0)
 ], BannerController.prototype, "findAll", null);
-__decorate([
-    (0, common_1.Get)('active'),
-    (0, swagger_1.ApiOperation)({ summary: 'Get all active banners for the tenant' }),
-    (0, swagger_1.ApiResponse)({
-        status: 200,
-        description: 'Returns active banners only',
-    }),
-    (0, swagger_1.ApiQuery)({
-        name: 'tenantId',
-        required: false,
-        description: 'Auto-scoped to current user tenant',
-    }),
-    __param(0, (0, common_1.Query)('tenantId')),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
-    __metadata("design:returntype", void 0)
-], BannerController.prototype, "findActive", null);
 __decorate([
     (0, common_1.Get)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Get a banner by ID' }),
@@ -113,9 +100,10 @@ __decorate([
         description: 'Auto-scoped to current user tenant',
     }),
     __param(0, (0, common_1.Param)('id')),
-    __param(1, (0, common_1.Query)('tenantId')),
+    __param(1, (0, common_1.Req)()),
+    __param(2, (0, common_1.Query)('tenantId')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:paramtypes", [String, Object, String]),
     __metadata("design:returntype", void 0)
 ], BannerController.prototype, "findOne", null);
 __decorate([
@@ -134,9 +122,10 @@ __decorate([
     }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
-    __param(2, (0, common_1.Query)('tenantId')),
+    __param(2, (0, common_1.Req)()),
+    __param(3, (0, common_1.Query)('tenantId')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, dto_1.UpdateBannerDto, String]),
+    __metadata("design:paramtypes", [String, dto_1.UpdateBannerDto, Object, String]),
     __metadata("design:returntype", void 0)
 ], BannerController.prototype, "update", null);
 __decorate([
@@ -154,9 +143,10 @@ __decorate([
         description: 'Auto-scoped to current user tenant',
     }),
     __param(0, (0, common_1.Param)('id')),
-    __param(1, (0, common_1.Query)('tenantId')),
+    __param(1, (0, common_1.Req)()),
+    __param(2, (0, common_1.Query)('tenantId')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:paramtypes", [String, Object, String]),
     __metadata("design:returntype", void 0)
 ], BannerController.prototype, "remove", null);
 __decorate([
@@ -174,9 +164,10 @@ __decorate([
         description: 'Auto-scoped to current user tenant',
     }),
     __param(0, (0, common_1.Param)('id')),
-    __param(1, (0, common_1.Query)('tenantId')),
+    __param(1, (0, common_1.Req)()),
+    __param(2, (0, common_1.Query)('tenantId')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:paramtypes", [String, Object, String]),
     __metadata("design:returntype", void 0)
 ], BannerController.prototype, "toggleActive", null);
 __decorate([
@@ -195,9 +186,10 @@ __decorate([
     }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
-    __param(2, (0, common_1.Query)('tenantId')),
+    __param(2, (0, common_1.Req)()),
+    __param(3, (0, common_1.Query)('tenantId')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, dto_1.ReorderBannerDto, String]),
+    __metadata("design:paramtypes", [String, dto_1.ReorderBannerDto, Object, String]),
     __metadata("design:returntype", void 0)
 ], BannerController.prototype, "reorder", null);
 exports.BannerController = BannerController = __decorate([

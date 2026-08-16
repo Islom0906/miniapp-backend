@@ -28,13 +28,6 @@ __decorate([
     __metadata("design:type", String)
 ], UpdateClientProfileDto.prototype, "phone", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'Client password (if changing)', example: 'newpassword123', required: false }),
-    (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.Length)(6, 20, { message: 'Password must be between 6 and 20 characters' }),
-    __metadata("design:type", String)
-], UpdateClientProfileDto.prototype, "password", void 0);
-__decorate([
     (0, swagger_1.ApiProperty)({ description: 'Client default delivery address', example: 'Chilanzar, Tashkent', required: false }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsOptional)(),

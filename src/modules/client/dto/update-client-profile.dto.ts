@@ -12,12 +12,6 @@ export class UpdateClientProfileDto {
   @IsOptional()
   phone?: string;
 
-  @ApiProperty({ description: 'Client password (if changing)', example: 'newpassword123', required: false })
-  @IsString()
-  @IsOptional()
-  @Length(6, 20, { message: 'Password must be between 6 and 20 characters' })
-  password?: string;
-
   @ApiProperty({ description: 'Client default delivery address', example: 'Chilanzar, Tashkent', required: false })
   @IsString()
   @IsOptional()

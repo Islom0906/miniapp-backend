@@ -22,25 +22,40 @@ let CategoryService = class CategoryService {
         this.categoryModel = categoryModel;
     }
     async create(createCategoryDto) {
-        const { tenantId, ...rest } = createCategoryDto;
+        const { tenantId, image, ...rest } = createCategoryDto;
         const category = new this.categoryModel({
             ...rest,
             tenantId: new mongoose_2.Types.ObjectId(tenantId),
+            image: image ? new mongoose_2.Types.ObjectId(image) : null,
         });
-        return category.save();
+        const saved = await category.save();
+        return saved.populate('image');
     }
     async findAllByTenant(tenantId) {
-        return this.categoryModel.find({ tenantId: new mongoose_2.Types.ObjectId(tenantId), isDeleted: { $ne: true } }).exec();
+        return this.categoryModel.find({ tenantId: new mongoose_2.Types.ObjectId(tenantId), isDeleted: { $ne: true } })
+            .populate('image')
+            .exec();
     }
     async findOne(id) {
-        const category = await this.categoryModel.findOne({ _id: id, isDeleted: { $ne: true } }).exec();
+        const category = await this.categoryModel.findOne({ _id: id, isDeleted: { $ne: true } })
+            .populate('image')
+            .exec();
         if (!category) {
             throw new common_1.NotFoundException(`Category with ID "${id}" not found`);
         }
         return category;
     }
     async update(id, updateCategoryDto) {
-        const category = await this.categoryModel.findOneAndUpdate({ _id: id, isDeleted: { $ne: true } }, { $set: updateCategoryDto }, { new: true }).exec();
+        const updateData = { ...updateCategoryDto };
+        if (updateCategoryDto.image) {
+            updateData.image = new mongoose_2.Types.ObjectId(updateCategoryDto.image);
+        }
+        else if (updateCategoryDto.image === null) {
+            updateData.image = null;
+        }
+        const category = await this.categoryModel.findOneAndUpdate({ _id: id, isDeleted: { $ne: true } }, { $set: updateData }, { new: true })
+            .populate('image')
+            .exec();
         if (!category) {
             throw new common_1.NotFoundException(`Category with ID "${id}" not found`);
         }

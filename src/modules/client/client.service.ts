@@ -5,6 +5,7 @@ import { Client, ClientDocument } from './schemas/client.schema';
 import { RegisterClientDto } from './dto/register-client.dto';
 import { LoginClientDto } from './dto/login-client.dto';
 import { UpdateClientProfileDto } from './dto/update-client-profile.dto';
+import { ChangeClientPasswordDto } from './dto/change-password.dto';
 import { TelegramService } from '../telegram/telegram.service';
 import { Tenant, TenantDocument } from '../tenant/schemas/tenant.schema';
 import { Product } from '../product/schemas/product.schema';
@@ -162,11 +163,6 @@ export class ClientService {
       throw new NotFoundException('Mijoz topilmadi');
     }
 
-    if (dto.password) {
-      const salt = await genSalt(10);
-      dto.password = await hash(dto.password, salt);
-    }
-
     // If updating phone, check uniqueness
     if (dto.phone && dto.phone !== client.phone) {
       const existingPhone = await this.clientModel.findOne({
@@ -186,6 +182,22 @@ export class ClientService {
       }
     });
     return client.save();
+  }
+
+  async changePassword(clientId: string, dto: ChangeClientPasswordDto): Promise<void> {
+    const client = await this.clientModel.findById(clientId);
+    if (!client) {
+      throw new NotFoundException('Mijoz topilmadi');
+    }
+
+    const isMatch = await compare(dto.oldPassword, client.password);
+    if (!isMatch) {
+      throw new BadRequestException('Eski parol noto\'g\'ri kiritildi');
+    }
+
+    const salt = await genSalt(10);
+    client.password = await hash(dto.newPassword, salt);
+    await client.save();
   }
 
   async toggleFavorite(clientId: string, productId: string): Promise<ClientDocument> {

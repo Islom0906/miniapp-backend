@@ -51,6 +51,12 @@ __decorate([
     (0, class_transformer_1.Type)(() => CategoryFilterDto),
     __metadata("design:type", Array)
 ], CreateCategoryDto.prototype, "filters", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'File ID of the category image', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateCategoryDto.prototype, "image", void 0);
 class UpdateCategoryDto {
 }
 exports.UpdateCategoryDto = UpdateCategoryDto;
@@ -68,4 +74,10 @@ __decorate([
     (0, class_transformer_1.Type)(() => CategoryFilterDto),
     __metadata("design:type", Array)
 ], UpdateCategoryDto.prototype, "filters", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'File ID of the category image', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateCategoryDto.prototype, "image", void 0);
 //# sourceMappingURL=create-category.dto.js.map

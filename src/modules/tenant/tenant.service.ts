@@ -98,6 +98,9 @@ export class TenantService {
   }
 
   async updateWithAdmin(id: string, dto: UpdateTenantWithAdminDto): Promise<TenantDocument> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid Tenant ID format');
+    }
     const tenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } });
     if (!tenant) {
       throw new NotFoundException(`Tenant with ID "${id}" not found`);
@@ -186,6 +189,9 @@ export class TenantService {
   }
 
   async update(id: string, updateTenantDto: UpdateTenantDto): Promise<TenantDocument> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid Tenant ID format');
+    }
     const existingTenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } });
     if (!existingTenant) {
       throw new NotFoundException(`Tenant with ID "${id}" not found`);
@@ -213,6 +219,9 @@ export class TenantService {
   }
 
   async updateStatus(id: string, status: 'ACTIVE' | 'PAUSED' | 'EXPIRED'): Promise<TenantDocument> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid Tenant ID format');
+    }
     const tenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } });
     if (!tenant) {
       throw new NotFoundException(`Tenant with ID "${id}" not found`);
@@ -234,6 +243,9 @@ export class TenantService {
   }
 
   async findOne(id: string): Promise<TenantDocument> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid Tenant ID format');
+    }
     const tenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } }).populate('advantages.icon').populate('logo').populate('ownerId').exec();
     if (!tenant) {
       throw new NotFoundException(`Tenant with ID "${id}" not found`);
@@ -242,6 +254,9 @@ export class TenantService {
   }
 
   async remove(id: string): Promise<void> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid Tenant ID format');
+    }
     const result = await this.tenantModel.updateOne(
       { _id: id, isDeleted: { $ne: true } },
       { $set: { isDeleted: true } }

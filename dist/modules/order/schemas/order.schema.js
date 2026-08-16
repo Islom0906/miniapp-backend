@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.OrderSchema = exports.Order = exports.OrderItem = exports.OrderStatus = void 0;
+exports.OrderSchema = exports.Order = exports.OrderItem = exports.OrderItemStatus = exports.OrderStatus = void 0;
 const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
 var OrderStatus;
@@ -18,8 +18,15 @@ var OrderStatus;
     OrderStatus["CONFIRMED"] = "CONFIRMED";
     OrderStatus["SHIPPING"] = "SHIPPING";
     OrderStatus["DELIVERED"] = "DELIVERED";
+    OrderStatus["COMPLETED"] = "COMPLETED";
     OrderStatus["CANCELLED"] = "CANCELLED";
 })(OrderStatus || (exports.OrderStatus = OrderStatus = {}));
+var OrderItemStatus;
+(function (OrderItemStatus) {
+    OrderItemStatus["PENDING"] = "PENDING";
+    OrderItemStatus["CONFIRMED"] = "CONFIRMED";
+    OrderItemStatus["CANCELLED"] = "CANCELLED";
+})(OrderItemStatus || (exports.OrderItemStatus = OrderItemStatus = {}));
 let OrderItem = class OrderItem {
 };
 exports.OrderItem = OrderItem;
@@ -35,6 +42,10 @@ __decorate([
     (0, mongoose_1.Prop)({ required: true }),
     __metadata("design:type", Number)
 ], OrderItem.prototype, "price", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, enum: OrderItemStatus, default: OrderItemStatus.PENDING }),
+    __metadata("design:type", String)
+], OrderItem.prototype, "status", void 0);
 exports.OrderItem = OrderItem = __decorate([
     (0, mongoose_1.Schema)({ _id: false })
 ], OrderItem);
@@ -61,6 +72,22 @@ __decorate([
     (0, mongoose_1.Prop)({ type: String, enum: OrderStatus, default: OrderStatus.NEW }),
     __metadata("design:type", String)
 ], Order.prototype, "status", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false }),
+    __metadata("design:type", String)
+], Order.prototype, "deliveryLink", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false }),
+    __metadata("design:type", String)
+], Order.prototype, "address", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Number, required: false }),
+    __metadata("design:type", Number)
+], Order.prototype, "latitude", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Number, required: false }),
+    __metadata("design:type", Number)
+], Order.prototype, "longitude", void 0);
 __decorate([
     (0, mongoose_1.Prop)({ required: true, type: Number }),
     __metadata("design:type", Number)

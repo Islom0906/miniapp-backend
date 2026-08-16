@@ -14,6 +14,40 @@ export class CharacteristicDto {
   value: string;
 }
 
+export class ProductOptionDto {
+  @ApiProperty({ description: 'Option name', example: 'Color' })
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @ApiProperty({ description: 'Option values', example: ['Gold', 'Silver'] })
+  @IsArray()
+  @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  values: string[];
+}
+
+export class ProductVariantDto {
+  @ApiProperty({ description: 'Price of variant', example: 1200 })
+  @IsNumber()
+  @IsNotEmpty()
+  price: number;
+
+  @ApiProperty({ description: 'Discount price of variant', example: 1000, required: false })
+  @IsNumber()
+  @IsOptional()
+  discount_price?: number;
+
+  @ApiProperty({ description: 'In stock status of variant', example: true, required: false })
+  @IsOptional()
+  inStock?: boolean;
+
+  @ApiProperty({ description: 'Variant attributes', example: { Color: 'Gold', Storage: '256GB' } })
+  @IsObject()
+  @IsNotEmpty()
+  attributes: Record<string, string>;
+}
+
 export class CreateProductDto {
   @ApiProperty({ description: 'Tenant ID', example: '60d0fe4f5311236168a109ca' })
   @IsString()
@@ -67,10 +101,38 @@ export class CreateProductDto {
   @Type(() => CharacteristicDto)
   characteristics?: CharacteristicDto[];
 
+  @ApiProperty({
+    description: 'Product options',
+    type: [ProductOptionDto],
+    required: false,
+    default: [],
+  })
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ProductOptionDto)
+  options?: ProductOptionDto[];
+
+  @ApiProperty({
+    description: 'Product variants',
+    type: [ProductVariantDto],
+    required: false,
+    default: [],
+  })
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ProductVariantDto)
+  variants?: ProductVariantDto[];
+
   @ApiProperty({ description: 'Discount price of the product', example: 1000, required: false })
   @IsNumber()
   @IsOptional()
   discount_price?: number;
+
+  @ApiProperty({ description: 'In stock status of the product', example: true, required: false })
+  @IsOptional()
+  inStock?: boolean;
 }
 
 export class UpdateProductDto {
@@ -121,10 +183,38 @@ export class UpdateProductDto {
   @Type(() => CharacteristicDto)
   characteristics?: CharacteristicDto[];
 
+  @ApiProperty({
+    description: 'Product options',
+    type: [ProductOptionDto],
+    required: false,
+    default: [],
+  })
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ProductOptionDto)
+  options?: ProductOptionDto[];
+
+  @ApiProperty({
+    description: 'Product variants',
+    type: [ProductVariantDto],
+    required: false,
+    default: [],
+  })
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ProductVariantDto)
+  variants?: ProductVariantDto[];
+
   @ApiProperty({ description: 'Discount price of the product', example: 1000, required: false })
   @IsNumber()
   @IsOptional()
   discount_price?: number;
+
+  @ApiProperty({ description: 'In stock status of the product', example: true, required: false })
+  @IsOptional()
+  inStock?: boolean;
 }
 
 export class BulkDiscountDto {
@@ -139,4 +229,16 @@ export class BulkDiscountDto {
   @Min(0)
   @Max(100)
   discountPercent: number;
+}
+
+export class BulkStockDto {
+  @ApiProperty({ description: 'List of Product IDs to update stock status for', example: ['60d0fe4f5311236168a109ca'] })
+  @IsArray()
+  @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  productIds: string[];
+
+  @ApiProperty({ description: 'In stock status', example: true })
+  @IsNotEmpty()
+  inStock: boolean;
 }

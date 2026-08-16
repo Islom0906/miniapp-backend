@@ -1,5 +1,5 @@
 import { Model } from 'mongoose';
-import { OrderDocument } from './schemas/order.schema';
+import { OrderDocument, OrderItemStatus } from './schemas/order.schema';
 import { CreateOrderDto, UpdateOrderStatusDto } from './dto/create-order.dto';
 import { ProductDocument } from '../product/schemas/product.schema';
 import { TenantDocument } from '../tenant/schemas/tenant.schema';
@@ -17,5 +17,12 @@ export declare class OrderService {
     create(createOrderDto: CreateOrderDto): Promise<OrderDocument>;
     updateStatus(id: string, updateOrderStatusDto: UpdateOrderStatusDto): Promise<OrderDocument>;
     findOne(id: string): Promise<OrderDocument>;
-    findAllByTenant(tenantId: string): Promise<OrderDocument[]>;
+    findAllByTenant(tenantId: string, status?: string): Promise<OrderDocument[]>;
+    findAllByClient(clientId: string, filters: {
+        tenantId?: string;
+        status?: string;
+    }): Promise<OrderDocument[]>;
+    cancelOrder(orderId: string, clientId: string): Promise<OrderDocument>;
+    updateOrderItemStatus(orderId: string, productId: string, status: OrderItemStatus): Promise<OrderDocument>;
+    cancelOrderItem(orderId: string, productId: string, clientId: string): Promise<OrderDocument>;
 }

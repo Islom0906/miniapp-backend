@@ -10,9 +10,10 @@ import { TenantScopeGuard } from '../../auth/guards/tenant-scope.guard';
 import { JwtAuthGuard } from '../../auth/guards/jwt.guard';
 import { UpdateTenantDto } from './dto/create-tenant.dto';
 import { CreateCategoryDto, UpdateCategoryDto } from '../category/dto/create-category.dto';
-import { CreateProductDto, UpdateProductDto, BulkDiscountDto } from '../product/dto/create-product.dto';
+import { CreateProductDto, UpdateProductDto, BulkDiscountDto, BulkStockDto } from '../product/dto/create-product.dto';
+import { UpdateOrderStatusDto } from '../order/dto/create-order.dto';
+import { OrderItemStatus } from '../order/schemas/order.schema';
 
-@ApiTags('Tenant Admin')
 @Controller('tenant-admin')
 @UseGuards(JwtAuthGuard, RolesGuard, TenantScopeGuard)
 @Roles('TENANT_ADMIN')
@@ -26,24 +27,28 @@ export class TenantAdminController {
 
   // 1. Categories CRUD
   @Get('categories')
+  @ApiTags('Tenant Admin - Categories')
   @ApiOperation({ summary: 'Get all categories for the scoped tenant' })
   async getCategories(@Query('tenantId') tenantId: string) {
     return this.categoryService.findAllByTenant(tenantId);
   }
 
   @Post('categories')
+  @ApiTags('Tenant Admin - Categories')
   @ApiOperation({ summary: 'Create a category' })
   async createCategory(@Body() dto: CreateCategoryDto) {
     return this.categoryService.create(dto);
   }
 
   @Patch('categories/:id')
+  @ApiTags('Tenant Admin - Categories')
   @ApiOperation({ summary: 'Update a category' })
   async updateCategory(@Param('id') id: string, @Body() dto: UpdateCategoryDto) {
     return this.categoryService.update(id, dto);
   }
 
   @Delete('categories/:id')
+  @ApiTags('Tenant Admin - Categories')
   @ApiOperation({ summary: 'Delete a category' })
   async deleteCategory(@Param('id') id: string) {
     return this.categoryService.remove(id);
@@ -51,30 +56,49 @@ export class TenantAdminController {
 
   // 2. Products CRUD
   @Get('products')
+  @ApiTags('Tenant Admin - Products')
   @ApiOperation({ summary: 'Get all products for the scoped tenant' })
   async getProducts(@Query('tenantId') tenantId: string) {
     return this.productService.findAllByTenant(tenantId);
   }
 
   @Post('products')
+  @ApiTags('Tenant Admin - Products')
   @ApiOperation({ summary: 'Create a product' })
   async createProduct(@Body() dto: CreateProductDto) {
     return this.productService.create(dto);
   }
 
   @Patch('products/bulk-discount')
+  @ApiTags('Tenant Admin - Products')
   @ApiOperation({ summary: 'Apply bulk discount to selected products' })
   async applyBulkDiscount(@Body() dto: BulkDiscountDto) {
     return this.productService.updateBulkDiscount(dto.productIds, dto.discountPercent);
   }
 
+  @Patch('products/bulk-stock')
+  @ApiTags('Tenant Admin - Products')
+  @ApiOperation({ summary: 'Apply bulk stock status to selected products' })
+  async updateBulkStock(@Body() dto: BulkStockDto) {
+    return this.productService.updateBulkStock(dto.productIds, dto.inStock);
+  }
+
+  @Get('products/:id')
+  @ApiTags('Tenant Admin - Products')
+  @ApiOperation({ summary: 'Get a product by ID' })
+  async getProduct(@Param('id') id: string) {
+    return this.productService.findOne(id);
+  }
+
   @Patch('products/:id')
+  @ApiTags('Tenant Admin - Products')
   @ApiOperation({ summary: 'Update a product' })
   async updateProduct(@Param('id') id: string, @Body() dto: UpdateProductDto) {
     return this.productService.update(id, dto);
   }
 
   @Delete('products/:id')
+  @ApiTags('Tenant Admin - Products')
   @ApiOperation({ summary: 'Delete a product' })
   async deleteProduct(@Param('id') id: string) {
     return this.productService.remove(id);
@@ -82,22 +106,46 @@ export class TenantAdminController {
 
   // 3. Orders Management
   @Get('orders')
+  @ApiTags('Tenant Admin - Orders')
   @ApiOperation({ summary: 'Get all orders for the scoped tenant' })
-  async getOrders(@Query('tenantId') tenantId: string) {
-    return this.orderService.findAllByTenant(tenantId);
+  async getOrders(
+    @Query('tenantId') tenantId: string,
+    @Query('status') status?: string,
+  ) {
+    return this.orderService.findAllByTenant(tenantId, status);
+  }
+
+  @Get('orders/:id')
+  @ApiTags('Tenant Admin - Orders')
+  @ApiOperation({ summary: 'Get order details by ID' })
+  async getOrder(@Param('id') id: string) {
+    return this.orderService.findOne(id);
   }
 
   @Patch('orders/:id/status')
+  @ApiTags('Tenant Admin - Orders')
   @ApiOperation({ summary: 'Update order status' })
   async updateOrderStatus(
     @Param('id') id: string,
-    @Body('status') status: any,
+    @Body() dto: UpdateOrderStatusDto,
   ) {
-    return this.orderService.updateStatus(id, { status });
+    return this.orderService.updateStatus(id, dto);
+  }
+
+  @Patch('orders/:id/items/:productId/status')
+  @ApiTags('Tenant Admin - Orders')
+  @ApiOperation({ summary: 'Update status of a specific product item in an order' })
+  async updateOrderItemStatus(
+    @Param('id') id: string,
+    @Param('productId') productId: string,
+    @Body('status') status: OrderItemStatus,
+  ) {
+    return this.orderService.updateOrderItemStatus(id, productId, status);
   }
 
   // 4. Settings
   @Patch('settings')
+  @ApiTags('Tenant Admin - Settings')
   @ApiOperation({ summary: 'Update Bot Token and re-configure Telegram Menu Button' })
   async updateSettings(@Req() req: any, @Body() dto: UpdateTenantDto) {
     const tenantId = req.user.tenantId;

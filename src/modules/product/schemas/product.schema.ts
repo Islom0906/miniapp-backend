@@ -49,6 +49,38 @@ export class Product {
   })
   characteristics?: { key: string; value: string }[];
 
+  @Prop({
+    type: [
+      {
+        name: { type: String, required: true },
+        values: { type: [String], default: [] },
+      },
+    ],
+    default: [],
+  })
+  options?: { name: string; values: string[] }[];
+
+  @Prop({
+    type: [
+      {
+        price: { type: Number, required: true },
+        discount_price: { type: Number, required: false },
+        inStock: { type: Boolean, default: true },
+        attributes: { type: Map, of: String, default: {} },
+      },
+    ],
+    default: [],
+  })
+  variants?: {
+    price: number;
+    discount_price?: number;
+    inStock?: boolean;
+    attributes: Map<string, string>;
+  }[];
+
+  @Prop({ type: Boolean, default: true, index: true })
+  inStock?: boolean;
+
   @Prop({ type: Boolean, default: false, index: true })
   isDeleted?: boolean;
 
@@ -66,3 +98,4 @@ ProductSchema.index({ tenantId: 1, categoryId: 1 });
 
 // Ensure wildcard index on dynamic attributes for high-performance key-value matching
 ProductSchema.index({ 'attributes.$**': 1 });
+

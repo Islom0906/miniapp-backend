@@ -145,8 +145,12 @@ let BannerService = class BannerService {
         if (!mongoose_2.Types.ObjectId.isValid(bannerId)) {
             throw new common_1.BadRequestException('Invalid banner ID');
         }
+        const query = { _id: bannerId, isDeleted: { $ne: true } };
+        if (tenantId) {
+            query.tenantId = new mongoose_2.Types.ObjectId(tenantId);
+        }
         const banner = await this.bannerModel
-            .findOneAndUpdate({ _id: bannerId, tenantId: new mongoose_2.Types.ObjectId(tenantId), isDeleted: { $ne: true } }, { displayOrder: newOrder }, { new: true })
+            .findOneAndUpdate(query, { displayOrder: newOrder }, { new: true })
             .populate('imageId', 'url name storedName')
             .exec();
         if (!banner) {
@@ -158,8 +162,12 @@ let BannerService = class BannerService {
         if (!mongoose_2.Types.ObjectId.isValid(id)) {
             throw new common_1.BadRequestException('Invalid banner ID');
         }
+        const query = { _id: id, isDeleted: { $ne: true } };
+        if (tenantId) {
+            query.tenantId = new mongoose_2.Types.ObjectId(tenantId);
+        }
         const banner = await this.bannerModel
-            .findOne({ _id: id, tenantId: new mongoose_2.Types.ObjectId(tenantId), isDeleted: { $ne: true } })
+            .findOne(query)
             .exec();
         if (!banner) {
             throw new common_1.NotFoundException(`Banner with ID ${id} not found`);

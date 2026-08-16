@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.BulkDiscountDto = exports.UpdateProductDto = exports.CreateProductDto = exports.CharacteristicDto = void 0;
+exports.BulkStockDto = exports.BulkDiscountDto = exports.UpdateProductDto = exports.CreateProductDto = exports.ProductVariantDto = exports.ProductOptionDto = exports.CharacteristicDto = void 0;
 const class_validator_1 = require("class-validator");
 const class_transformer_1 = require("class-transformer");
 const swagger_1 = require("@nestjs/swagger");
@@ -28,6 +28,48 @@ __decorate([
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CharacteristicDto.prototype, "value", void 0);
+class ProductOptionDto {
+}
+exports.ProductOptionDto = ProductOptionDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Option name', example: 'Color' }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], ProductOptionDto.prototype, "name", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Option values', example: ['Gold', 'Silver'] }),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsString)({ each: true }),
+    (0, class_validator_1.IsNotEmpty)({ each: true }),
+    __metadata("design:type", Array)
+], ProductOptionDto.prototype, "values", void 0);
+class ProductVariantDto {
+}
+exports.ProductVariantDto = ProductVariantDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Price of variant', example: 1200 }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", Number)
+], ProductVariantDto.prototype, "price", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Discount price of variant', example: 1000, required: false }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], ProductVariantDto.prototype, "discount_price", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'In stock status of variant', example: true, required: false }),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Boolean)
+], ProductVariantDto.prototype, "inStock", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Variant attributes', example: { Color: 'Gold', Storage: '256GB' } }),
+    (0, class_validator_1.IsObject)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", Object)
+], ProductVariantDto.prototype, "attributes", void 0);
 class CreateProductDto {
 }
 exports.CreateProductDto = CreateProductDto;
@@ -92,11 +134,42 @@ __decorate([
     __metadata("design:type", Array)
 ], CreateProductDto.prototype, "characteristics", void 0);
 __decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Product options',
+        type: [ProductOptionDto],
+        required: false,
+        default: [],
+    }),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateNested)({ each: true }),
+    (0, class_transformer_1.Type)(() => ProductOptionDto),
+    __metadata("design:type", Array)
+], CreateProductDto.prototype, "options", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Product variants',
+        type: [ProductVariantDto],
+        required: false,
+        default: [],
+    }),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateNested)({ each: true }),
+    (0, class_transformer_1.Type)(() => ProductVariantDto),
+    __metadata("design:type", Array)
+], CreateProductDto.prototype, "variants", void 0);
+__decorate([
     (0, swagger_1.ApiProperty)({ description: 'Discount price of the product', example: 1000, required: false }),
     (0, class_validator_1.IsNumber)(),
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Number)
 ], CreateProductDto.prototype, "discount_price", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'In stock status of the product', example: true, required: false }),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Boolean)
+], CreateProductDto.prototype, "inStock", void 0);
 class UpdateProductDto {
 }
 exports.UpdateProductDto = UpdateProductDto;
@@ -155,11 +228,42 @@ __decorate([
     __metadata("design:type", Array)
 ], UpdateProductDto.prototype, "characteristics", void 0);
 __decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Product options',
+        type: [ProductOptionDto],
+        required: false,
+        default: [],
+    }),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateNested)({ each: true }),
+    (0, class_transformer_1.Type)(() => ProductOptionDto),
+    __metadata("design:type", Array)
+], UpdateProductDto.prototype, "options", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Product variants',
+        type: [ProductVariantDto],
+        required: false,
+        default: [],
+    }),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateNested)({ each: true }),
+    (0, class_transformer_1.Type)(() => ProductVariantDto),
+    __metadata("design:type", Array)
+], UpdateProductDto.prototype, "variants", void 0);
+__decorate([
     (0, swagger_1.ApiProperty)({ description: 'Discount price of the product', example: 1000, required: false }),
     (0, class_validator_1.IsNumber)(),
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Number)
 ], UpdateProductDto.prototype, "discount_price", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'In stock status of the product', example: true, required: false }),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Boolean)
+], UpdateProductDto.prototype, "inStock", void 0);
 class BulkDiscountDto {
 }
 exports.BulkDiscountDto = BulkDiscountDto;
@@ -177,4 +281,19 @@ __decorate([
     (0, class_validator_1.Max)(100),
     __metadata("design:type", Number)
 ], BulkDiscountDto.prototype, "discountPercent", void 0);
+class BulkStockDto {
+}
+exports.BulkStockDto = BulkStockDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'List of Product IDs to update stock status for', example: ['60d0fe4f5311236168a109ca'] }),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsString)({ each: true }),
+    (0, class_validator_1.IsNotEmpty)({ each: true }),
+    __metadata("design:type", Array)
+], BulkStockDto.prototype, "productIds", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'In stock status', example: true }),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", Boolean)
+], BulkStockDto.prototype, "inStock", void 0);
 //# sourceMappingURL=create-product.dto.js.map

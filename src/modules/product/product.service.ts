@@ -15,19 +15,21 @@ export class ProductService {
   ) {}
 
   async create(createProductDto: CreateProductDto): Promise<ProductDocument> {
-    const { tenantId, categoryId, imageIds, ...rest } = createProductDto;
+    const { tenantId, categoryId, imageIds, variants, ...rest } = createProductDto;
+
     const product = new this.productModel({
       ...rest,
       tenantId: new Types.ObjectId(tenantId),
       categoryId: new Types.ObjectId(categoryId),
       imageIds: imageIds ? imageIds.map(id => new Types.ObjectId(id)) : [],
+      variants: variants || [],
     });
     const saved = await product.save();
     return saved.populate('imageIds', 'url name storedName');
   }
 
   async update(id: string, updateProductDto: UpdateProductDto): Promise<ProductDocument> {
-    const { categoryId, imageIds, ...rest } = updateProductDto;
+    const { categoryId, imageIds, variants, ...rest } = updateProductDto;
     
     const updateData: any = { ...rest };
     if (categoryId) {
@@ -36,12 +38,17 @@ export class ProductService {
     if (imageIds !== undefined) {
       updateData.imageIds = imageIds ? imageIds.map(id => new Types.ObjectId(id)) : [];
     }
+    if (variants !== undefined) {
+      updateData.variants = variants || [];
+    }
 
     const product = await this.productModel.findByIdAndUpdate(
       id,
       { $set: updateData },
       { new: true },
-    ).populate('imageIds', 'url name storedName').exec();
+    )
+      .populate('imageIds', 'url name storedName')
+      .exec();
 
     if (!product) {
       throw new NotFoundException(`Product with ID "${id}" not found`);
@@ -50,7 +57,9 @@ export class ProductService {
   }
 
   async findOne(id: string): Promise<ProductDocument> {
-    const product = await this.productModel.findOne({ _id: id, isDeleted: { $ne: true } }).populate('imageIds', 'url name storedName').exec();
+    const product = await this.productModel.findOne({ _id: id, isDeleted: { $ne: true } })
+      .populate('imageIds', 'url name storedName')
+      .exec();
     if (!product) {
       throw new NotFoundException(`Product with ID "${id}" not found`);
     }
@@ -89,6 +98,7 @@ export class ProductService {
     search?: string,
     page?: number,
     limit?: number,
+    onlyInStock = false,
   ): Promise<{ data: ProductDocument[]; pagination: { total: number; page: number; limit: number; totalPages: number } }> {
     const pageNum = page ? Number(page) : 1;
     const limitNum = limit ? Number(limit) : 10;
@@ -98,6 +108,10 @@ export class ProductService {
       tenantId: new Types.ObjectId(tenantId),
       isDeleted: { $ne: true }
     };
+
+    if (onlyInStock) {
+      query.inStock = { $ne: false };
+    }
 
     if (search) {
       query.title = { $regex: search, $options: 'i' };
@@ -174,7 +188,9 @@ export class ProductService {
   }
 
   async findAllByTenant(tenantId: string): Promise<ProductDocument[]> {
-    return this.productModel.find({ tenantId: new Types.ObjectId(tenantId), isDeleted: { $ne: true } }).populate('imageIds', 'url name storedName').exec();
+    return this.productModel.find({ tenantId: new Types.ObjectId(tenantId), isDeleted: { $ne: true } })
+      .populate('imageIds', 'url name storedName')
+      .exec();
   }
 
   async getPriceRange(tenantId: string, categoryId?: string): Promise<{ minPrice: number; maxPrice: number }> {
@@ -300,6 +316,19 @@ export class ProductService {
         { updatePipeline: true }
       ).exec();
     }
+
+    return {
+      success: true,
+      modifiedCount: result.modifiedCount,
+    };
+  }
+
+  async updateBulkStock(productIds: string[], inStock: boolean): Promise<{ success: boolean; modifiedCount: number }> {
+    const objectIds = productIds.map(id => new Types.ObjectId(id));
+    const result = await this.productModel.updateMany(
+      { _id: { $in: objectIds } },
+      { $set: { inStock } }
+    ).exec();
 
     return {
       success: true,

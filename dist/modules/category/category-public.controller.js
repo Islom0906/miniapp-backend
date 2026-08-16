@@ -49,7 +49,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], CategoryPublicController.prototype, "findOne", null);
 exports.CategoryPublicController = CategoryPublicController = __decorate([
-    (0, swagger_1.ApiTags)('Categories - Storefront'),
+    (0, swagger_1.ApiTags)('Storefront - Categories'),
     (0, common_1.Controller)('v1/store/categories'),
     __metadata("design:paramtypes", [category_service_1.CategoryService])
 ], CategoryPublicController);

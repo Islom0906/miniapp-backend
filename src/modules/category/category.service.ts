@@ -11,20 +11,26 @@ export class CategoryService {
   ) {}
 
   async create(createCategoryDto: CreateCategoryDto): Promise<CategoryDocument> {
-    const { tenantId, ...rest } = createCategoryDto;
+    const { tenantId, image, ...rest } = createCategoryDto;
     const category = new this.categoryModel({
       ...rest,
       tenantId: new Types.ObjectId(tenantId),
+      image: image ? new Types.ObjectId(image) : null,
     });
-    return category.save();
+    const saved = await category.save();
+    return saved.populate('image');
   }
 
   async findAllByTenant(tenantId: string): Promise<CategoryDocument[]> {
-    return this.categoryModel.find({ tenantId: new Types.ObjectId(tenantId), isDeleted: { $ne: true } }).exec();
+    return this.categoryModel.find({ tenantId: new Types.ObjectId(tenantId), isDeleted: { $ne: true } })
+      .populate('image')
+      .exec();
   }
 
   async findOne(id: string): Promise<CategoryDocument> {
-    const category = await this.categoryModel.findOne({ _id: id, isDeleted: { $ne: true } }).exec();
+    const category = await this.categoryModel.findOne({ _id: id, isDeleted: { $ne: true } })
+      .populate('image')
+      .exec();
     if (!category) {
       throw new NotFoundException(`Category with ID "${id}" not found`);
     }
@@ -32,11 +38,20 @@ export class CategoryService {
   }
 
   async update(id: string, updateCategoryDto: UpdateCategoryDto): Promise<CategoryDocument> {
+    const updateData: any = { ...updateCategoryDto };
+    if (updateCategoryDto.image) {
+      updateData.image = new Types.ObjectId(updateCategoryDto.image);
+    } else if (updateCategoryDto.image === null) {
+      updateData.image = null;
+    }
+
     const category = await this.categoryModel.findOneAndUpdate(
       { _id: id, isDeleted: { $ne: true } },
-      { $set: updateCategoryDto },
+      { $set: updateData },
       { new: true },
-    ).exec();
+    )
+      .populate('image')
+      .exec();
 
     if (!category) {
       throw new NotFoundException(`Category with ID "${id}" not found`);

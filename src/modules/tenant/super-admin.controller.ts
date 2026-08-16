@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Patch, Body, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { TenantService } from './tenant.service';
 import { CreateTenantWithAdminDto, UpdateTenantWithAdminDto } from './dto/create-tenant.dto';
@@ -57,5 +57,11 @@ export class SuperAdminController {
     @Body() dto: UpdateTenantWithAdminDto,
   ) {
     return this.tenantService.updateWithAdmin(id, dto);
+  }
+
+  @Delete('tenants/:id')
+  @ApiOperation({ summary: 'Delete a tenant' })
+  async deleteTenant(@Param('id') id: string) {
+    return this.tenantService.remove(id);
   }
 }

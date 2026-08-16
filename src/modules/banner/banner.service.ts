@@ -183,15 +183,20 @@ export class BannerService {
   async reorder(
     bannerId: string,
     newOrder: number,
-    tenantId: string,
+    tenantId?: string,
   ): Promise<Banner> {
     if (!Types.ObjectId.isValid(bannerId)) {
       throw new BadRequestException('Invalid banner ID');
     }
 
+    const query: any = { _id: bannerId, isDeleted: { $ne: true } };
+    if (tenantId) {
+      query.tenantId = new Types.ObjectId(tenantId);
+    }
+
     const banner = await this.bannerModel
       .findOneAndUpdate(
-        { _id: bannerId, tenantId: new Types.ObjectId(tenantId), isDeleted: { $ne: true } },
+        query,
         { displayOrder: newOrder },
         { new: true },
       )
@@ -205,13 +210,18 @@ export class BannerService {
     return banner;
   }
 
-  async toggleActive(id: string, tenantId: string): Promise<Banner> {
+  async toggleActive(id: string, tenantId?: string): Promise<Banner> {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException('Invalid banner ID');
     }
 
+    const query: any = { _id: id, isDeleted: { $ne: true } };
+    if (tenantId) {
+      query.tenantId = new Types.ObjectId(tenantId);
+    }
+
     const banner = await this.bannerModel
-      .findOne({ _id: id, tenantId: new Types.ObjectId(tenantId), isDeleted: { $ne: true } })
+      .findOne(query)
       .exec();
 
     if (!banner) {

@@ -26,18 +26,19 @@ let ProductService = ProductService_1 = class ProductService {
         this.logger = new common_1.Logger(ProductService_1.name);
     }
     async create(createProductDto) {
-        const { tenantId, categoryId, imageIds, ...rest } = createProductDto;
+        const { tenantId, categoryId, imageIds, variants, ...rest } = createProductDto;
         const product = new this.productModel({
             ...rest,
             tenantId: new mongoose_2.Types.ObjectId(tenantId),
             categoryId: new mongoose_2.Types.ObjectId(categoryId),
             imageIds: imageIds ? imageIds.map(id => new mongoose_2.Types.ObjectId(id)) : [],
+            variants: variants || [],
         });
         const saved = await product.save();
         return saved.populate('imageIds', 'url name storedName');
     }
     async update(id, updateProductDto) {
-        const { categoryId, imageIds, ...rest } = updateProductDto;
+        const { categoryId, imageIds, variants, ...rest } = updateProductDto;
         const updateData = { ...rest };
         if (categoryId) {
             updateData.categoryId = new mongoose_2.Types.ObjectId(categoryId);
@@ -45,14 +46,21 @@ let ProductService = ProductService_1 = class ProductService {
         if (imageIds !== undefined) {
             updateData.imageIds = imageIds ? imageIds.map(id => new mongoose_2.Types.ObjectId(id)) : [];
         }
-        const product = await this.productModel.findByIdAndUpdate(id, { $set: updateData }, { new: true }).populate('imageIds', 'url name storedName').exec();
+        if (variants !== undefined) {
+            updateData.variants = variants || [];
+        }
+        const product = await this.productModel.findByIdAndUpdate(id, { $set: updateData }, { new: true })
+            .populate('imageIds', 'url name storedName')
+            .exec();
         if (!product) {
             throw new common_1.NotFoundException(`Product with ID "${id}" not found`);
         }
         return product;
     }
     async findOne(id) {
-        const product = await this.productModel.findOne({ _id: id, isDeleted: { $ne: true } }).populate('imageIds', 'url name storedName').exec();
+        const product = await this.productModel.findOne({ _id: id, isDeleted: { $ne: true } })
+            .populate('imageIds', 'url name storedName')
+            .exec();
         if (!product) {
             throw new common_1.NotFoundException(`Product with ID "${id}" not found`);
         }
@@ -67,7 +75,7 @@ let ProductService = ProductService_1 = class ProductService {
             throw new common_1.NotFoundException(`Product with ID "${id}" not found`);
         }
     }
-    async search(tenantId, categoryId, filters, minPrice, maxPrice, search, page, limit) {
+    async search(tenantId, categoryId, filters, minPrice, maxPrice, search, page, limit, onlyInStock = false) {
         const pageNum = page ? Number(page) : 1;
         const limitNum = limit ? Number(limit) : 10;
         const skip = (pageNum - 1) * limitNum;
@@ -75,6 +83,9 @@ let ProductService = ProductService_1 = class ProductService {
             tenantId: new mongoose_2.Types.ObjectId(tenantId),
             isDeleted: { $ne: true }
         };
+        if (onlyInStock) {
+            query.inStock = { $ne: false };
+        }
         if (search) {
             query.title = { $regex: search, $options: 'i' };
             const trimmedSearch = search.trim();
@@ -137,7 +148,9 @@ let ProductService = ProductService_1 = class ProductService {
         };
     }
     async findAllByTenant(tenantId) {
-        return this.productModel.find({ tenantId: new mongoose_2.Types.ObjectId(tenantId), isDeleted: { $ne: true } }).populate('imageIds', 'url name storedName').exec();
+        return this.productModel.find({ tenantId: new mongoose_2.Types.ObjectId(tenantId), isDeleted: { $ne: true } })
+            .populate('imageIds', 'url name storedName')
+            .exec();
     }
     async getPriceRange(tenantId, categoryId) {
         const match = {
@@ -243,6 +256,14 @@ let ProductService = ProductService_1 = class ProductService {
                 }
             ], { updatePipeline: true }).exec();
         }
+        return {
+            success: true,
+            modifiedCount: result.modifiedCount,
+        };
+    }
+    async updateBulkStock(productIds, inStock) {
+        const objectIds = productIds.map(id => new mongoose_2.Types.ObjectId(id));
+        const result = await this.productModel.updateMany({ _id: { $in: objectIds } }, { $set: { inStock } }).exec();
         return {
             success: true,
             modifiedCount: result.modifiedCount,

@@ -26,6 +26,8 @@ const jwt_guard_1 = require("../../auth/guards/jwt.guard");
 const create_tenant_dto_1 = require("./dto/create-tenant.dto");
 const create_category_dto_1 = require("../category/dto/create-category.dto");
 const create_product_dto_1 = require("../product/dto/create-product.dto");
+const create_order_dto_1 = require("../order/dto/create-order.dto");
+const order_schema_1 = require("../order/schemas/order.schema");
 let TenantAdminController = class TenantAdminController {
     constructor(tenantService, categoryService, productService, orderService) {
         this.tenantService = tenantService;
@@ -54,17 +56,29 @@ let TenantAdminController = class TenantAdminController {
     async applyBulkDiscount(dto) {
         return this.productService.updateBulkDiscount(dto.productIds, dto.discountPercent);
     }
+    async updateBulkStock(dto) {
+        return this.productService.updateBulkStock(dto.productIds, dto.inStock);
+    }
+    async getProduct(id) {
+        return this.productService.findOne(id);
+    }
     async updateProduct(id, dto) {
         return this.productService.update(id, dto);
     }
     async deleteProduct(id) {
         return this.productService.remove(id);
     }
-    async getOrders(tenantId) {
-        return this.orderService.findAllByTenant(tenantId);
+    async getOrders(tenantId, status) {
+        return this.orderService.findAllByTenant(tenantId, status);
     }
-    async updateOrderStatus(id, status) {
-        return this.orderService.updateStatus(id, { status });
+    async getOrder(id) {
+        return this.orderService.findOne(id);
+    }
+    async updateOrderStatus(id, dto) {
+        return this.orderService.updateStatus(id, dto);
+    }
+    async updateOrderItemStatus(id, productId, status) {
+        return this.orderService.updateOrderItemStatus(id, productId, status);
     }
     async updateSettings(req, dto) {
         const tenantId = req.user.tenantId;
@@ -74,6 +88,7 @@ let TenantAdminController = class TenantAdminController {
 exports.TenantAdminController = TenantAdminController;
 __decorate([
     (0, common_1.Get)('categories'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Categories'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all categories for the scoped tenant' }),
     __param(0, (0, common_1.Query)('tenantId')),
     __metadata("design:type", Function),
@@ -82,6 +97,7 @@ __decorate([
 ], TenantAdminController.prototype, "getCategories", null);
 __decorate([
     (0, common_1.Post)('categories'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Categories'),
     (0, swagger_1.ApiOperation)({ summary: 'Create a category' }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -90,6 +106,7 @@ __decorate([
 ], TenantAdminController.prototype, "createCategory", null);
 __decorate([
     (0, common_1.Patch)('categories/:id'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Categories'),
     (0, swagger_1.ApiOperation)({ summary: 'Update a category' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
@@ -99,6 +116,7 @@ __decorate([
 ], TenantAdminController.prototype, "updateCategory", null);
 __decorate([
     (0, common_1.Delete)('categories/:id'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Categories'),
     (0, swagger_1.ApiOperation)({ summary: 'Delete a category' }),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
@@ -107,6 +125,7 @@ __decorate([
 ], TenantAdminController.prototype, "deleteCategory", null);
 __decorate([
     (0, common_1.Get)('products'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Products'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all products for the scoped tenant' }),
     __param(0, (0, common_1.Query)('tenantId')),
     __metadata("design:type", Function),
@@ -115,6 +134,7 @@ __decorate([
 ], TenantAdminController.prototype, "getProducts", null);
 __decorate([
     (0, common_1.Post)('products'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Products'),
     (0, swagger_1.ApiOperation)({ summary: 'Create a product' }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -123,6 +143,7 @@ __decorate([
 ], TenantAdminController.prototype, "createProduct", null);
 __decorate([
     (0, common_1.Patch)('products/bulk-discount'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Products'),
     (0, swagger_1.ApiOperation)({ summary: 'Apply bulk discount to selected products' }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -130,7 +151,26 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], TenantAdminController.prototype, "applyBulkDiscount", null);
 __decorate([
+    (0, common_1.Patch)('products/bulk-stock'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Products'),
+    (0, swagger_1.ApiOperation)({ summary: 'Apply bulk stock status to selected products' }),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_product_dto_1.BulkStockDto]),
+    __metadata("design:returntype", Promise)
+], TenantAdminController.prototype, "updateBulkStock", null);
+__decorate([
+    (0, common_1.Get)('products/:id'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Products'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get a product by ID' }),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], TenantAdminController.prototype, "getProduct", null);
+__decorate([
     (0, common_1.Patch)('products/:id'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Products'),
     (0, swagger_1.ApiOperation)({ summary: 'Update a product' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
@@ -140,6 +180,7 @@ __decorate([
 ], TenantAdminController.prototype, "updateProduct", null);
 __decorate([
     (0, common_1.Delete)('products/:id'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Products'),
     (0, swagger_1.ApiOperation)({ summary: 'Delete a product' }),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
@@ -148,23 +189,47 @@ __decorate([
 ], TenantAdminController.prototype, "deleteProduct", null);
 __decorate([
     (0, common_1.Get)('orders'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Orders'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all orders for the scoped tenant' }),
     __param(0, (0, common_1.Query)('tenantId')),
+    __param(1, (0, common_1.Query)('status')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", Promise)
 ], TenantAdminController.prototype, "getOrders", null);
 __decorate([
+    (0, common_1.Get)('orders/:id'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Orders'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get order details by ID' }),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], TenantAdminController.prototype, "getOrder", null);
+__decorate([
     (0, common_1.Patch)('orders/:id/status'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Orders'),
     (0, swagger_1.ApiOperation)({ summary: 'Update order status' }),
     __param(0, (0, common_1.Param)('id')),
-    __param(1, (0, common_1.Body)('status')),
+    __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:paramtypes", [String, create_order_dto_1.UpdateOrderStatusDto]),
     __metadata("design:returntype", Promise)
 ], TenantAdminController.prototype, "updateOrderStatus", null);
 __decorate([
+    (0, common_1.Patch)('orders/:id/items/:productId/status'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Orders'),
+    (0, swagger_1.ApiOperation)({ summary: 'Update status of a specific product item in an order' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Param)('productId')),
+    __param(2, (0, common_1.Body)('status')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, String]),
+    __metadata("design:returntype", Promise)
+], TenantAdminController.prototype, "updateOrderItemStatus", null);
+__decorate([
     (0, common_1.Patch)('settings'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Settings'),
     (0, swagger_1.ApiOperation)({ summary: 'Update Bot Token and re-configure Telegram Menu Button' }),
     __param(0, (0, common_1.Req)()),
     __param(1, (0, common_1.Body)()),
@@ -173,7 +238,6 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], TenantAdminController.prototype, "updateSettings", null);
 exports.TenantAdminController = TenantAdminController = __decorate([
-    (0, swagger_1.ApiTags)('Tenant Admin'),
     (0, common_1.Controller)('tenant-admin'),
     (0, common_1.UseGuards)(jwt_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard, tenant_scope_guard_1.TenantScopeGuard),
     (0, roles_decorator_1.Roles)('TENANT_ADMIN'),

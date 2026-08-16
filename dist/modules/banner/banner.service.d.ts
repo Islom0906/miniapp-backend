@@ -14,6 +14,6 @@ export declare class BannerService {
     findOne(id: string, tenantId?: string): Promise<Banner>;
     update(id: string, updateBannerDto: UpdateBannerDto, tenantId?: string): Promise<Banner>;
     remove(id: string, tenantId?: string): Promise<Banner>;
-    reorder(bannerId: string, newOrder: number, tenantId: string): Promise<Banner>;
-    toggleActive(id: string, tenantId: string): Promise<Banner>;
+    reorder(bannerId: string, newOrder: number, tenantId?: string): Promise<Banner>;
+    toggleActive(id: string, tenantId?: string): Promise<Banner>;
 }

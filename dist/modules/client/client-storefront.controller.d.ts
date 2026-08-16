@@ -2,6 +2,7 @@ import { ClientService } from './client.service';
 import { RegisterClientDto } from './dto/register-client.dto';
 import { LoginClientDto } from './dto/login-client.dto';
 import { UpdateClientProfileDto } from './dto/update-client-profile.dto';
+import { ChangeClientPasswordDto } from './dto/change-password.dto';
 export declare const CurrentClient: (...dataOrPipes: (string | import("@nestjs/common").PipeTransform<any, any> | import("@nestjs/common").Type<import("@nestjs/common").PipeTransform<any, any>>)[]) => ParameterDecorator;
 export declare class ClientStorefrontController {
     private readonly clientService;
@@ -27,6 +28,10 @@ export declare class ClientStorefrontController {
         __v: number;
     } & {
         id: string;
+    }>;
+    changePassword(clientId: string, dto: ChangeClientPasswordDto): Promise<{
+        success: boolean;
+        message: string;
     }>;
     getFavorites(clientId: string): Promise<any[]>;
     toggleFavorite(clientId: string, productId: string): Promise<import("mongoose").Document<unknown, {}, import("./schemas/client.schema").Client, {}, import("mongoose").DefaultSchemaOptions> & import("./schemas/client.schema").Client & {

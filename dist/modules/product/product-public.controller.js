@@ -25,7 +25,7 @@ let ProductPublicController = class ProductPublicController {
             throw new common_1.BadRequestException('tenantId query parameter is required');
         }
         const { tenantId: _, categoryId: __, minPrice: ___, maxPrice: ____, search: _____, page: ______, limit: _______, ...filters } = allQueries || {};
-        return this.productService.search(tenantId, categoryId, filters, minPrice ? Number(minPrice) : undefined, maxPrice ? Number(maxPrice) : undefined, search, page ? Number(page) : undefined, limit ? Number(limit) : undefined);
+        return this.productService.search(tenantId, categoryId, filters, minPrice ? Number(minPrice) : undefined, maxPrice ? Number(maxPrice) : undefined, search, page ? Number(page) : undefined, limit ? Number(limit) : undefined, true);
     }
     async getPriceRange(tenantId, categoryId) {
         if (!tenantId) {
@@ -97,7 +97,7 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], ProductPublicController.prototype, "findOne", null);
 exports.ProductPublicController = ProductPublicController = __decorate([
-    (0, swagger_1.ApiTags)('Products - Storefront'),
+    (0, swagger_1.ApiTags)('Storefront - Products'),
     (0, common_1.Controller)('v1/store/products'),
     __metadata("design:paramtypes", [product_service_1.ProductService])
 ], ProductPublicController);

@@ -31,6 +31,21 @@ export class CreateOrderDto {
   @ValidateNested({ each: true })
   @Type(() => OrderItemDto)
   items: OrderItemDto[];
+
+  @ApiProperty({ description: 'Delivery address text', example: 'Chilanzar, Tashkent', required: false })
+  @IsString()
+  @IsOptional()
+  address?: string;
+
+  @ApiProperty({ description: 'Latitude of delivery location', example: 41.311081, required: false })
+  @IsNumber()
+  @IsOptional()
+  latitude?: number;
+
+  @ApiProperty({ description: 'Longitude of delivery location', example: 69.240562, required: false })
+  @IsNumber()
+  @IsOptional()
+  longitude?: number;
 }
 
 export class UpdateOrderStatusDto {
@@ -38,4 +53,9 @@ export class UpdateOrderStatusDto {
   @IsEnum(OrderStatus)
   @IsNotEmpty()
   status: OrderStatus;
+
+  @ApiProperty({ description: 'Delivery tracking link (e.g. Yandex Go)', required: false })
+  @IsString()
+  @IsOptional()
+  deliveryLink?: string;
 }

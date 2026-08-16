@@ -9,7 +9,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.OrderModule = void 0;
 const common_1 = require("@nestjs/common");
 const mongoose_1 = require("@nestjs/mongoose");
-const order_controller_1 = require("./order.controller");
 const order_service_1 = require("./order.service");
 const order_schema_1 = require("./schemas/order.schema");
 const counter_schema_1 = require("./schemas/counter.schema");
@@ -32,7 +31,7 @@ exports.OrderModule = OrderModule = __decorate([
             (0, common_1.forwardRef)(() => tenant_module_1.TenantModule),
             telegram_module_1.TelegramModule,
         ],
-        controllers: [order_controller_1.OrderController],
+        controllers: [],
         providers: [order_service_1.OrderService],
         exports: [order_service_1.OrderService, mongoose_1.MongooseModule],
     })

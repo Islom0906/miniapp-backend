@@ -25,6 +25,7 @@ const telegram_module_1 = require("./modules/telegram/telegram.module");
 const banner_module_1 = require("./modules/banner/banner.module");
 const client_module_1 = require("./modules/client/client.module");
 const dashboard_module_1 = require("./modules/dashboard/dashboard.module");
+const partner_module_1 = require("./modules/partner/partner.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -56,6 +57,7 @@ exports.AppModule = AppModule = __decorate([
             banner_module_1.BannerModule,
             client_module_1.ClientModule,
             dashboard_module_1.DashboardModule,
+            partner_module_1.PartnerModule,
         ],
     })
 ], AppModule);

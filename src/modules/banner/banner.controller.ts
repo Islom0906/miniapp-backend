@@ -8,6 +8,7 @@ import {
   Delete,
   UseGuards,
   Query,
+  Req,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -54,23 +55,9 @@ export class BannerController {
     required: false,
     description: 'Auto-scoped to current user tenant',
   })
-  findAll(@Query('tenantId') tenantId: string) {
-    return this.bannerService.findAll(tenantId);
-  }
-
-  @Get('active')
-  @ApiOperation({ summary: 'Get all active banners for the tenant' })
-  @ApiResponse({
-    status: 200,
-    description: 'Returns active banners only',
-  })
-  @ApiQuery({
-    name: 'tenantId',
-    required: false,
-    description: 'Auto-scoped to current user tenant',
-  })
-  findActive(@Query('tenantId') tenantId: string) {
-    return this.bannerService.findActive(tenantId);
+  findAll(@Req() req: any, @Query('tenantId') tenantId?: string) {
+    const activeTenantId = tenantId || req.user.tenantId?.toString();
+    return this.bannerService.findAll(activeTenantId);
   }
 
   @Get(':id')
@@ -86,8 +73,9 @@ export class BannerController {
     required: false,
     description: 'Auto-scoped to current user tenant',
   })
-  findOne(@Param('id') id: string, @Query('tenantId') tenantId: string) {
-    return this.bannerService.findOne(id, tenantId);
+  findOne(@Param('id') id: string, @Req() req: any, @Query('tenantId') tenantId?: string) {
+    const activeTenantId = tenantId || req.user.tenantId?.toString();
+    return this.bannerService.findOne(id, activeTenantId);
   }
 
   @Patch(':id')
@@ -106,9 +94,11 @@ export class BannerController {
   update(
     @Param('id') id: string,
     @Body() updateBannerDto: UpdateBannerDto,
-    @Query('tenantId') tenantId: string,
+    @Req() req: any,
+    @Query('tenantId') tenantId?: string,
   ) {
-    return this.bannerService.update(id, updateBannerDto, tenantId);
+    const activeTenantId = tenantId || req.user.tenantId?.toString();
+    return this.bannerService.update(id, updateBannerDto, activeTenantId);
   }
 
   @Delete(':id')
@@ -124,8 +114,9 @@ export class BannerController {
     required: false,
     description: 'Auto-scoped to current user tenant',
   })
-  remove(@Param('id') id: string, @Query('tenantId') tenantId: string) {
-    return this.bannerService.remove(id, tenantId);
+  remove(@Param('id') id: string, @Req() req: any, @Query('tenantId') tenantId?: string) {
+    const activeTenantId = tenantId || req.user.tenantId?.toString();
+    return this.bannerService.remove(id, activeTenantId);
   }
 
   @Patch(':id/toggle-active')
@@ -141,8 +132,9 @@ export class BannerController {
     required: false,
     description: 'Auto-scoped to current user tenant',
   })
-  toggleActive(@Param('id') id: string, @Query('tenantId') tenantId: string) {
-    return this.bannerService.toggleActive(id, tenantId);
+  toggleActive(@Param('id') id: string, @Req() req: any, @Query('tenantId') tenantId?: string) {
+    const activeTenantId = tenantId || req.user.tenantId?.toString();
+    return this.bannerService.toggleActive(id, activeTenantId);
   }
 
   @Patch(':id/reorder')
@@ -161,8 +153,10 @@ export class BannerController {
   reorder(
     @Param('id') id: string,
     @Body() dto: ReorderBannerDto,
-    @Query('tenantId') tenantId: string,
+    @Req() req: any,
+    @Query('tenantId') tenantId?: string,
   ) {
-    return this.bannerService.reorder(id, dto.displayOrder, tenantId);
+    const activeTenantId = tenantId || req.user.tenantId?.toString();
+    return this.bannerService.reorder(id, dto.displayOrder, activeTenantId);
   }
 }

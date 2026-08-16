@@ -31,6 +31,11 @@ export class CreateCategoryDto {
   @ValidateNested({ each: true })
   @Type(() => CategoryFilterDto)
   filters?: CategoryFilterDto[];
+
+  @ApiProperty({ description: 'File ID of the category image', required: false })
+  @IsString()
+  @IsOptional()
+  image?: string;
 }
 
 export class UpdateCategoryDto {
@@ -45,4 +50,9 @@ export class UpdateCategoryDto {
   @ValidateNested({ each: true })
   @Type(() => CategoryFilterDto)
   filters?: CategoryFilterDto[];
+
+  @ApiProperty({ description: 'File ID of the category image', required: false })
+  @IsString()
+  @IsOptional()
+  image?: string;
 }

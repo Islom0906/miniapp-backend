@@ -87,6 +87,9 @@ let TenantService = class TenantService {
         return savedTenant;
     }
     async updateWithAdmin(id, dto) {
+        if (!mongoose_2.Types.ObjectId.isValid(id)) {
+            throw new common_1.BadRequestException('Invalid Tenant ID format');
+        }
         const tenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } });
         if (!tenant) {
             throw new common_1.NotFoundException(`Tenant with ID "${id}" not found`);
@@ -158,6 +161,9 @@ let TenantService = class TenantService {
         return savedTenant;
     }
     async update(id, updateTenantDto) {
+        if (!mongoose_2.Types.ObjectId.isValid(id)) {
+            throw new common_1.BadRequestException('Invalid Tenant ID format');
+        }
         const existingTenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } });
         if (!existingTenant) {
             throw new common_1.NotFoundException(`Tenant with ID "${id}" not found`);
@@ -176,6 +182,9 @@ let TenantService = class TenantService {
         return updatedTenant;
     }
     async updateStatus(id, status) {
+        if (!mongoose_2.Types.ObjectId.isValid(id)) {
+            throw new common_1.BadRequestException('Invalid Tenant ID format');
+        }
         const tenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } });
         if (!tenant) {
             throw new common_1.NotFoundException(`Tenant with ID "${id}" not found`);
@@ -191,6 +200,9 @@ let TenantService = class TenantService {
         return this.tenantModel.find({ isDeleted: { $ne: true } }).populate('advantages.icon').populate('logo').populate('ownerId').exec();
     }
     async findOne(id) {
+        if (!mongoose_2.Types.ObjectId.isValid(id)) {
+            throw new common_1.BadRequestException('Invalid Tenant ID format');
+        }
         const tenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } }).populate('advantages.icon').populate('logo').populate('ownerId').exec();
         if (!tenant) {
             throw new common_1.NotFoundException(`Tenant with ID "${id}" not found`);
@@ -198,6 +210,9 @@ let TenantService = class TenantService {
         return tenant;
     }
     async remove(id) {
+        if (!mongoose_2.Types.ObjectId.isValid(id)) {
+            throw new common_1.BadRequestException('Invalid Tenant ID format');
+        }
         const result = await this.tenantModel.updateOne({ _id: id, isDeleted: { $ne: true } }, { $set: { isDeleted: true } }).exec();
         if (result.matchedCount === 0) {
             throw new common_1.NotFoundException(`Tenant with ID "${id}" not found`);

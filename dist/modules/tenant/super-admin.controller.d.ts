@@ -112,4 +112,5 @@ export declare class SuperAdminController {
     } & {
         id: string;
     }>;
+    deleteTenant(id: string): Promise<void>;
 }

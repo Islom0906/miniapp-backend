@@ -1,6 +1,5 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { OrderController } from './order.controller';
 import { OrderService } from './order.service';
 import { Order, OrderSchema } from './schemas/order.schema';
 import { Counter, CounterSchema } from './schemas/counter.schema';
@@ -20,7 +19,7 @@ import { TelegramModule } from '../telegram/telegram.module';
     forwardRef(() => TenantModule),
     TelegramModule,
   ],
-  controllers: [OrderController],
+  controllers: [],
   providers: [OrderService],
   exports: [OrderService, MongooseModule],
 })

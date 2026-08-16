@@ -56,6 +56,36 @@ __decorate([
     __metadata("design:type", Array)
 ], Product.prototype, "characteristics", void 0);
 __decorate([
+    (0, mongoose_1.Prop)({
+        type: [
+            {
+                name: { type: String, required: true },
+                values: { type: [String], default: [] },
+            },
+        ],
+        default: [],
+    }),
+    __metadata("design:type", Array)
+], Product.prototype, "options", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({
+        type: [
+            {
+                price: { type: Number, required: true },
+                discount_price: { type: Number, required: false },
+                inStock: { type: Boolean, default: true },
+                attributes: { type: Map, of: String, default: {} },
+            },
+        ],
+        default: [],
+    }),
+    __metadata("design:type", Array)
+], Product.prototype, "variants", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Boolean, default: true, index: true }),
+    __metadata("design:type", Boolean)
+], Product.prototype, "inStock", void 0);
+__decorate([
     (0, mongoose_1.Prop)({ type: Boolean, default: false, index: true }),
     __metadata("design:type", Boolean)
 ], Product.prototype, "isDeleted", void 0);

@@ -12,6 +12,17 @@ export declare class Product {
         key: string;
         value: string;
     }[];
+    options?: {
+        name: string;
+        values: string[];
+    }[];
+    variants?: {
+        price: number;
+        discount_price?: number;
+        inStock?: boolean;
+        attributes: Map<string, string>;
+    }[];
+    inStock?: boolean;
     isDeleted?: boolean;
     viewsCount?: number;
     discount_price?: number;
@@ -92,6 +103,41 @@ export declare const ProductSchema: import("mongoose").Schema<Product, import("m
         key: string;
         value: string;
     }[], Product, Document<unknown, {}, Product, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Product & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    options?: import("mongoose").SchemaDefinitionProperty<{
+        name: string;
+        values: string[];
+    }[], Product, Document<unknown, {}, Product, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Product & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    variants?: import("mongoose").SchemaDefinitionProperty<{
+        price: number;
+        discount_price?: number;
+        inStock?: boolean;
+        attributes: Map<string, string>;
+    }[], Product, Document<unknown, {}, Product, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Product & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    inStock?: import("mongoose").SchemaDefinitionProperty<boolean, Product, Document<unknown, {}, Product, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Product & {
         _id: Types.ObjectId;

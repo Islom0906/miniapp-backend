@@ -1,8 +1,8 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpCode, HttpStatus, BadRequestException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, HttpCode, HttpStatus, BadRequestException, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { TenantService } from './tenant.service';
-import { CreateTenantDto, UpdateTenantDto } from './dto/create-tenant.dto';
 import { TelegramService } from '../telegram/telegram.service';
+import { JwtAuthGuard } from '../../auth/guards/jwt.guard';
 
 @ApiTags('Tenants')
 @Controller('tenants')
@@ -12,36 +12,11 @@ export class TenantController {
     private readonly telegramService: TelegramService,
   ) {}
 
-  @Post()
-  @ApiOperation({ summary: 'Create a new tenant' })
-  @ApiResponse({ status: 201, description: 'Tenant created successfully.' })
-  create(@Body() createTenantDto: CreateTenantDto) {
-    return this.tenantService.create(createTenantDto);
-  }
-
-  @Get()
-  @ApiOperation({ summary: 'Retrieve all tenants' })
-  findAll() {
-    return this.tenantService.findAll();
-  }
-
   @Get(':id')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Retrieve a single tenant by ID' })
   findOne(@Param('id') id: string) {
     return this.tenantService.findOne(id);
-  }
-
-  @Patch(':id')
-  @ApiOperation({ summary: 'Update an existing tenant' })
-  update(@Param('id') id: string, @Body() updateTenantDto: UpdateTenantDto) {
-    return this.tenantService.update(id, updateTenantDto);
-  }
-
-  @Delete(':id')
-  @ApiOperation({ summary: 'Delete a tenant' })
-  @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id') id: string) {
-    return this.tenantService.remove(id);
   }
 
   @Post(':id/validate-init')

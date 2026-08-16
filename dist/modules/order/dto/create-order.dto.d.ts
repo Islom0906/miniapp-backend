@@ -7,7 +7,11 @@ export declare class CreateOrderDto {
     tenantId: string;
     clientId: string;
     items: OrderItemDto[];
+    address?: string;
+    latitude?: number;
+    longitude?: number;
 }
 export declare class UpdateOrderStatusDto {
     status: OrderStatus;
+    deliveryLink?: string;
 }

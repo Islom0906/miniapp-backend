@@ -11,7 +11,7 @@ export declare class ProductService {
     update(id: string, updateProductDto: UpdateProductDto): Promise<ProductDocument>;
     findOne(id: string): Promise<ProductDocument>;
     remove(id: string): Promise<void>;
-    search(tenantId: string, categoryId?: string, filters?: Record<string, string>, minPrice?: number, maxPrice?: number, search?: string, page?: number, limit?: number): Promise<{
+    search(tenantId: string, categoryId?: string, filters?: Record<string, string>, minPrice?: number, maxPrice?: number, search?: string, page?: number, limit?: number, onlyInStock?: boolean): Promise<{
         data: ProductDocument[];
         pagination: {
             total: number;
@@ -29,6 +29,10 @@ export declare class ProductService {
     getPopularSearches(tenantId: string, limit?: number): Promise<SearchStatisticDocument[]>;
     getPopularProducts(tenantId: string, limit?: number): Promise<ProductDocument[]>;
     updateBulkDiscount(productIds: string[], discountPercent: number): Promise<{
+        success: boolean;
+        modifiedCount: number;
+    }>;
+    updateBulkStock(productIds: string[], inStock: boolean): Promise<{
         success: boolean;
         modifiedCount: number;
     }>;

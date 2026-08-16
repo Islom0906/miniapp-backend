@@ -42,6 +42,9 @@ let SuperAdminController = class SuperAdminController {
     async updateTenant(id, dto) {
         return this.tenantService.updateWithAdmin(id, dto);
     }
+    async deleteTenant(id) {
+        return this.tenantService.remove(id);
+    }
 };
 exports.SuperAdminController = SuperAdminController;
 __decorate([
@@ -94,6 +97,14 @@ __decorate([
     __metadata("design:paramtypes", [String, create_tenant_dto_1.UpdateTenantWithAdminDto]),
     __metadata("design:returntype", Promise)
 ], SuperAdminController.prototype, "updateTenant", null);
+__decorate([
+    (0, common_1.Delete)('tenants/:id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Delete a tenant' }),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], SuperAdminController.prototype, "deleteTenant", null);
 exports.SuperAdminController = SuperAdminController = __decorate([
     (0, swagger_1.ApiTags)('Super Admin'),
     (0, common_1.Controller)('super-admin'),

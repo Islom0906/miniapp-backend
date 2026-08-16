@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { ProductController } from './product.controller';
 import { ProductPublicController } from './product-public.controller';
 import { ProductService } from './product.service';
 import { Product, ProductSchema } from './schemas/product.schema';
@@ -13,7 +12,7 @@ import { SearchStatistic, SearchStatisticSchema } from './schemas/search-statist
       { name: SearchStatistic.name, schema: SearchStatisticSchema },
     ]),
   ],
-  controllers: [ProductController, ProductPublicController],
+  controllers: [ProductPublicController],
   providers: [ProductService],
   exports: [ProductService, MongooseModule],
 })

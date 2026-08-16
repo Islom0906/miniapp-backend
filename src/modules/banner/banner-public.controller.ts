@@ -3,7 +3,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { BannerService } from './banner.service';
 import { Types } from 'mongoose';
 
-@ApiTags('Banners - Public')
+@ApiTags('Storefront - Banners')
 @Controller('v1/store/banners')
 export class BannerPublicController {
   constructor(private readonly bannerService: BannerService) {}

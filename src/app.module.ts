@@ -16,6 +16,7 @@ import {TelegramModule} from './modules/telegram/telegram.module';
 import {BannerModule} from './modules/banner/banner.module';
 import {ClientModule} from './modules/client/client.module';
 import {DashboardModule} from './modules/dashboard/dashboard.module';
+import {PartnerModule} from './modules/partner/partner.module';
 
 
 @Module({
@@ -49,6 +50,7 @@ import {DashboardModule} from './modules/dashboard/dashboard.module';
         BannerModule,
         ClientModule,
         DashboardModule,
+        PartnerModule,
 
     ],
 })

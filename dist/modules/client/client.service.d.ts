@@ -3,6 +3,7 @@ import { ClientDocument } from './schemas/client.schema';
 import { RegisterClientDto } from './dto/register-client.dto';
 import { LoginClientDto } from './dto/login-client.dto';
 import { UpdateClientProfileDto } from './dto/update-client-profile.dto';
+import { ChangeClientPasswordDto } from './dto/change-password.dto';
 import { TelegramService } from '../telegram/telegram.service';
 import { TenantDocument } from '../tenant/schemas/tenant.schema';
 import { JwtService } from '@nestjs/jwt';
@@ -25,6 +26,7 @@ export declare class ClientService {
     private generateToken;
     getProfile(clientId: string): Promise<ClientDocument>;
     updateProfile(clientId: string, dto: UpdateClientProfileDto): Promise<ClientDocument>;
+    changePassword(clientId: string, dto: ChangeClientPasswordDto): Promise<void>;
     toggleFavorite(clientId: string, productId: string): Promise<ClientDocument>;
     getFavorites(clientId: string): Promise<any[]>;
     findOrCreateFromTelegramStart(tenantId: string, telegramId: number): Promise<ClientDocument>;
