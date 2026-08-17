@@ -12,6 +12,8 @@ const ClientSchema = new mongoose_1.default.Schema({
     password: { type: String, default: null },
     fullName: { type: String, default: null },
     address: { type: String, default: null },
+    lat: { type: Number, default: null },
+    lng: { type: Number, default: null },
     favorites: [{ type: mongoose_1.default.Schema.Types.ObjectId, ref: 'Product' }],
     ordersCount: { type: Number, default: 0 },
     totalSpent: { type: Number, default: 0 },
@@ -22,6 +24,9 @@ const ProductSchema = new mongoose_1.default.Schema({
     tenantId: { type: mongoose_1.default.Schema.Types.ObjectId, ref: 'Tenant', required: true },
     title: { type: String, required: true },
     price: { type: Number, required: true },
+    discount_price: { type: Number, default: 0 },
+    inStock: { type: Boolean, default: true },
+    viewsCount: { type: Number, default: 0 }
 }, { timestamps: true });
 const OrderItemSchema = new mongoose_1.default.Schema({
     productId: { type: mongoose_1.default.Schema.Types.ObjectId, ref: 'Product', required: true },
@@ -35,6 +40,11 @@ const OrderSchema = new mongoose_1.default.Schema({
     totalPrice: { type: Number, required: true },
     orderId: { type: Number, required: true },
     status: { type: String, enum: ['NEW', 'CONFIRMED', 'SHIPPING', 'DELIVERED', 'CANCELLED'], default: 'NEW' },
+    address: { type: String, default: null },
+    lat: { type: Number, default: null },
+    lng: { type: Number, default: null },
+    deliveryType: { type: String, enum: ['DELIVERY', 'PICKUP'], default: 'DELIVERY' },
+    comment: { type: String, default: null },
     isDeleted: { type: Boolean, default: false }
 }, { timestamps: true });
 const CounterSchema = new mongoose_1.default.Schema({
@@ -81,6 +91,8 @@ async function seed() {
         password: passwordHash,
         fullName: 'Ali Valiyev',
         address: 'Toshkent sh., Chilonzor tumani, 9-daha, 12-uy',
+        lat: 41.282512,
+        lng: 69.213854,
         favorites: [iphone._id, airpods._id],
         isActive: true,
         isBlocked: false
@@ -91,6 +103,8 @@ async function seed() {
         password: passwordHash,
         fullName: 'Madina Karimova',
         address: 'Toshkent sh., Yunusobod tumani, 11-daha, 4-uy',
+        lat: 41.361921,
+        lng: 69.289412,
         favorites: [macbook._id],
         isActive: true,
         isBlocked: false
@@ -101,6 +115,8 @@ async function seed() {
         password: passwordHash,
         fullName: 'Dilshod Rahimov',
         address: 'Toshkent sh., Olmazor tumani, Qoraqamish, 24-uy',
+        lat: 41.352481,
+        lng: 69.218521,
         favorites: [s24._id, powerbank._id],
         isActive: true,
         isBlocked: false
@@ -111,6 +127,8 @@ async function seed() {
         password: passwordHash,
         fullName: 'Jamshid Qodirov',
         address: 'Toshkent sh., Yakkasaroy tumani, Bobur ko\'chasi, 15-uy',
+        lat: 41.295241,
+        lng: 69.254124,
         favorites: [],
         isActive: true,
         isBlocked: true
@@ -126,7 +144,12 @@ async function seed() {
         ],
         totalPrice: c1Order1TotalPrice,
         orderId: 1,
-        status: 'DELIVERED'
+        status: 'DELIVERED',
+        address: 'Toshkent sh., Chilonzor tumani, 9-daha, 12-uy',
+        lat: 41.282512,
+        lng: 69.213854,
+        deliveryType: 'DELIVERY',
+        comment: 'Домофон 12. Пожалуйста, позвоните за 15 минут.'
     });
     const c1Order2TotalPrice = airpods.price * 2;
     const order2 = await Order.create({
@@ -137,7 +160,12 @@ async function seed() {
         ],
         totalPrice: c1Order2TotalPrice,
         orderId: 2,
-        status: 'NEW'
+        status: 'NEW',
+        address: 'Toshkent sh., Chilonzor tumani, 9-daha, 12-uy',
+        lat: 41.282512,
+        lng: 69.213854,
+        deliveryType: 'DELIVERY',
+        comment: 'Оставить у консьержа'
     });
     client1.ordersCount = 2;
     client1.totalSpent = c1Order1TotalPrice + c1Order2TotalPrice;
@@ -151,7 +179,12 @@ async function seed() {
         ],
         totalPrice: c2OrderTotalPrice,
         orderId: 3,
-        status: 'CONFIRMED'
+        status: 'CONFIRMED',
+        address: 'Toshkent sh., Yunusobod tumani, 11-daha, 4-uy',
+        lat: 41.361921,
+        lng: 69.289412,
+        deliveryType: 'DELIVERY',
+        comment: 'Доставка после 18:00'
     });
     client2.ordersCount = 1;
     client2.totalSpent = c2OrderTotalPrice;
@@ -166,7 +199,12 @@ async function seed() {
         ],
         totalPrice: c3OrderTotalPrice,
         orderId: 4,
-        status: 'DELIVERED'
+        status: 'DELIVERED',
+        address: null,
+        lat: null,
+        lng: null,
+        deliveryType: 'PICKUP',
+        comment: 'Заберу сам во вторник'
     });
     client3.ordersCount = 1;
     client3.totalSpent = c3OrderTotalPrice;

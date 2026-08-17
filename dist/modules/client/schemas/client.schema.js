@@ -40,6 +40,14 @@ __decorate([
     __metadata("design:type", String)
 ], Client.prototype, "address", void 0);
 __decorate([
+    (0, mongoose_1.Prop)({ type: Number, required: false, default: null }),
+    __metadata("design:type", Number)
+], Client.prototype, "lat", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Number, required: false, default: null }),
+    __metadata("design:type", Number)
+], Client.prototype, "lng", void 0);
+__decorate([
     (0, mongoose_1.Prop)({ type: [{ type: mongoose_2.default.Schema.Types.ObjectId, ref: 'Product' }], default: [] }),
     __metadata("design:type", Array)
 ], Client.prototype, "favorites", void 0);

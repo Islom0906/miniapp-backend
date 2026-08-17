@@ -98,6 +98,15 @@ export class Tenant {
   @Prop({ required: false, default: "https://youtube.com/@miniapp_shop" })
   youtube?: string;
 
+  @Prop({ required: false, default: null })
+  address?: string;
+
+  @Prop({ type: Number, required: false, default: null })
+  lat?: number;
+
+  @Prop({ type: Number, required: false, default: null })
+  lng?: number;
+
   @Prop({ type: Boolean, default: false, index: true })
   isDeleted?: boolean;
 

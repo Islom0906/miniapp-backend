@@ -18,6 +18,7 @@
     "seed:banners": "ts-node src/seeds/seed-banners.ts",
     "seed:update-tenants": "ts-node src/seeds/update-existing-tenants.ts",
     "seed:clients-orders": "ts-node src/seeds/seed-clients-orders.ts",
+    "seed:migrate": "ts-node scripts/db-migration.ts",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",

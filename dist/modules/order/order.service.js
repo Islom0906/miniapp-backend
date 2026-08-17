@@ -79,12 +79,23 @@ let OrderService = class OrderService {
             orderId,
             status: order_schema_1.OrderStatus.NEW,
             address: createOrderDto.address,
-            latitude: createOrderDto.latitude,
-            longitude: createOrderDto.longitude,
+            lat: createOrderDto.lat,
+            lng: createOrderDto.lng,
+            deliveryType: createOrderDto.deliveryType || order_schema_1.DeliveryType.DELIVERY,
+            comment: createOrderDto.comment,
         });
         const savedOrder = await order.save();
         client.ordersCount += 1;
         client.totalSpent += totalPrice;
+        if (createOrderDto.address) {
+            client.address = createOrderDto.address;
+        }
+        if (createOrderDto.lat !== undefined) {
+            client.lat = createOrderDto.lat;
+        }
+        if (createOrderDto.lng !== undefined) {
+            client.lng = createOrderDto.lng;
+        }
         await client.save();
         if (tenant.ownerChatId && tenant.botToken) {
             const itemsDescription = itemsDetailsForNotification
@@ -94,15 +105,24 @@ let OrderService = class OrderService {
             if (createOrderDto.address) {
                 locationText += `<b>Manzil:</b> ${createOrderDto.address}\n`;
             }
-            if (createOrderDto.latitude && createOrderDto.longitude) {
-                locationText += `<b>Geolokatsiya:</b> <a href="https://www.google.com/maps?q=${createOrderDto.latitude},${createOrderDto.longitude}">Xaritada ko'rish 📍</a>\n`;
+            if (createOrderDto.lat && createOrderDto.lng) {
+                locationText += `<b>Geolokatsiya:</b> <a href="https://www.google.com/maps?q=${createOrderDto.lat},${createOrderDto.lng}">Xaritada ko'rish 📍</a>\n`;
+            }
+            const deliveryTypeText = createOrderDto.deliveryType === order_schema_1.DeliveryType.PICKUP
+                ? 'O\'zi olib ketish (Pickup) 🏃‍♂️'
+                : 'Yetkazib berish (Delivery) 🚗';
+            let commentText = '';
+            if (createOrderDto.comment) {
+                commentText = `<b>Mijoz izohi:</b> <i>${createOrderDto.comment}</i>\n`;
             }
             const notificationText = `🛍️ <b>Yangi Buyurtma! (New Order!)</b>\n` +
                 `----------------------------------------\n` +
                 `<b>Buyurtma ID:</b> #${orderId} (<code>${savedOrder._id}</code>)\n` +
                 `<b>Do'kon:</b> ${tenant.name}\n` +
                 `<b>Mijoz:</b> ${client.fullName || 'Mijoz'} (${client.phone || 'Noma\'lum'})\n` +
+                `<b>Yetkazib berish:</b> ${deliveryTypeText}\n` +
                 locationText +
+                commentText +
                 `<b>Jami summa:</b> ${totalPrice.toLocaleString('ru-RU')} sum\n\n` +
                 `<b>Mahsulotlar:</b>\n${itemsDescription}\n\n` +
                 `<b>Holati:</b> ${order_schema_1.OrderStatus.NEW}`;

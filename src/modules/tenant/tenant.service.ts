@@ -81,6 +81,9 @@ export class TenantService {
       botUsername: dto.botUsername || null,
       ownerChatId: dto.ownerChatId || null,
       subscriptionStatus: 'ACTIVE',
+      address: dto.address || null,
+      lat: dto.lat || null,
+      lng: dto.lng || null,
     });
 
     const savedTenant = await tenant.save();
@@ -176,6 +179,15 @@ export class TenantService {
     }
     if (dto.phone !== undefined) {
       tenant.phone = dto.phone || null;
+    }
+    if (dto.address !== undefined) {
+      tenant.address = dto.address || null;
+    }
+    if (dto.lat !== undefined) {
+      tenant.lat = dto.lat || null;
+    }
+    if (dto.lng !== undefined) {
+      tenant.lng = dto.lng || null;
     }
 
     const savedTenant = await tenant.save();

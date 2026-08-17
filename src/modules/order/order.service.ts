@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { Order, OrderDocument, OrderStatus, OrderItemStatus } from './schemas/order.schema';
+import { Order, OrderDocument, OrderStatus, OrderItemStatus, DeliveryType } from './schemas/order.schema';
 import { CreateOrderDto, UpdateOrderStatusDto } from './dto/create-order.dto';
 import { Product, ProductDocument } from '../product/schemas/product.schema';
 import { Tenant, TenantDocument } from '../tenant/schemas/tenant.schema';
@@ -89,14 +89,25 @@ export class OrderService {
       orderId,
       status: OrderStatus.NEW,
       address: createOrderDto.address,
-      latitude: createOrderDto.latitude,
-      longitude: createOrderDto.longitude,
+      lat: createOrderDto.lat,
+      lng: createOrderDto.lng,
+      deliveryType: createOrderDto.deliveryType || DeliveryType.DELIVERY,
+      comment: createOrderDto.comment,
     });
     const savedOrder = await order.save();
 
-    // 5. Update client statistics
+    // 5. Update client statistics and default address/location
     client.ordersCount += 1;
     client.totalSpent += totalPrice;
+    if (createOrderDto.address) {
+      client.address = createOrderDto.address;
+    }
+    if (createOrderDto.lat !== undefined) {
+      client.lat = createOrderDto.lat;
+    }
+    if (createOrderDto.lng !== undefined) {
+      client.lng = createOrderDto.lng;
+    }
     await client.save();
 
     // 6. Send Telegram notification to the store owner's Telegram chat if configured
@@ -109,8 +120,17 @@ export class OrderService {
       if (createOrderDto.address) {
         locationText += `<b>Manzil:</b> ${createOrderDto.address}\n`;
       }
-      if (createOrderDto.latitude && createOrderDto.longitude) {
-        locationText += `<b>Geolokatsiya:</b> <a href="https://www.google.com/maps?q=${createOrderDto.latitude},${createOrderDto.longitude}">Xaritada ko'rish 📍</a>\n`;
+      if (createOrderDto.lat && createOrderDto.lng) {
+        locationText += `<b>Geolokatsiya:</b> <a href="https://www.google.com/maps?q=${createOrderDto.lat},${createOrderDto.lng}">Xaritada ko'rish 📍</a>\n`;
+      }
+
+      const deliveryTypeText = createOrderDto.deliveryType === DeliveryType.PICKUP
+        ? 'O\'zi olib ketish (Pickup) 🏃‍♂️'
+        : 'Yetkazib berish (Delivery) 🚗';
+
+      let commentText = '';
+      if (createOrderDto.comment) {
+        commentText = `<b>Mijoz izohi:</b> <i>${createOrderDto.comment}</i>\n`;
       }
 
       const notificationText = `🛍️ <b>Yangi Buyurtma! (New Order!)</b>\n` +
@@ -118,7 +138,9 @@ export class OrderService {
         `<b>Buyurtma ID:</b> #${orderId} (<code>${savedOrder._id}</code>)\n` +
         `<b>Do'kon:</b> ${tenant.name}\n` +
         `<b>Mijoz:</b> ${client.fullName || 'Mijoz'} (${client.phone || 'Noma\'lum'})\n` +
+        `<b>Yetkazib berish:</b> ${deliveryTypeText}\n` +
         locationText +
+        commentText +
         `<b>Jami summa:</b> ${totalPrice.toLocaleString('ru-RU')} sum\n\n` +
         `<b>Mahsulotlar:</b>\n${itemsDescription}\n\n` +
         `<b>Holati:</b> ${OrderStatus.NEW}`;

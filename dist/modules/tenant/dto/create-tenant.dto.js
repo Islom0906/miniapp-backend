@@ -78,6 +78,24 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], CreateTenantDto.prototype, "logo", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Store address', example: 'Tashkent, Chilonzor 1-kvartal', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateTenantDto.prototype, "address", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Latitude coordinate of the store', example: 41.2995, required: false }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], CreateTenantDto.prototype, "lat", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Longitude coordinate of the store', example: 69.2401, required: false }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], CreateTenantDto.prototype, "lng", void 0);
 class CreateTenantWithAdminDto {
 }
 exports.CreateTenantWithAdminDto = CreateTenantWithAdminDto;
@@ -131,6 +149,16 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], CreateTenantWithAdminDto.prototype, "address", void 0);
+__decorate([
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], CreateTenantWithAdminDto.prototype, "lat", void 0);
+__decorate([
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], CreateTenantWithAdminDto.prototype, "lng", void 0);
 class UpdateTenantDto {
 }
 exports.UpdateTenantDto = UpdateTenantDto;
@@ -225,6 +253,24 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], UpdateTenantDto.prototype, "youtube", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Store address', example: 'Tashkent, Chilonzor 1-kvartal', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantDto.prototype, "address", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Latitude coordinate of the store', example: 41.2995, required: false }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], UpdateTenantDto.prototype, "lat", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Longitude coordinate of the store', example: 69.2401, required: false }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], UpdateTenantDto.prototype, "lng", void 0);
 class UpdateTenantWithAdminDto {
 }
 exports.UpdateTenantWithAdminDto = UpdateTenantWithAdminDto;
@@ -278,4 +324,14 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], UpdateTenantWithAdminDto.prototype, "address", void 0);
+__decorate([
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], UpdateTenantWithAdminDto.prototype, "lat", void 0);
+__decorate([
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], UpdateTenantWithAdminDto.prototype, "lng", void 0);
 //# sourceMappingURL=create-tenant.dto.js.map

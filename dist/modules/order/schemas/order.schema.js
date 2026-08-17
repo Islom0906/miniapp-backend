@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.OrderSchema = exports.Order = exports.OrderItem = exports.OrderItemStatus = exports.OrderStatus = void 0;
+exports.OrderSchema = exports.Order = exports.OrderItem = exports.DeliveryType = exports.OrderItemStatus = exports.OrderStatus = void 0;
 const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
 var OrderStatus;
@@ -27,6 +27,11 @@ var OrderItemStatus;
     OrderItemStatus["CONFIRMED"] = "CONFIRMED";
     OrderItemStatus["CANCELLED"] = "CANCELLED";
 })(OrderItemStatus || (exports.OrderItemStatus = OrderItemStatus = {}));
+var DeliveryType;
+(function (DeliveryType) {
+    DeliveryType["DELIVERY"] = "DELIVERY";
+    DeliveryType["PICKUP"] = "PICKUP";
+})(DeliveryType || (exports.DeliveryType = DeliveryType = {}));
 let OrderItem = class OrderItem {
 };
 exports.OrderItem = OrderItem;
@@ -83,11 +88,19 @@ __decorate([
 __decorate([
     (0, mongoose_1.Prop)({ type: Number, required: false }),
     __metadata("design:type", Number)
-], Order.prototype, "latitude", void 0);
+], Order.prototype, "lat", void 0);
 __decorate([
     (0, mongoose_1.Prop)({ type: Number, required: false }),
     __metadata("design:type", Number)
-], Order.prototype, "longitude", void 0);
+], Order.prototype, "lng", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, enum: DeliveryType, default: DeliveryType.DELIVERY }),
+    __metadata("design:type", String)
+], Order.prototype, "deliveryType", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false }),
+    __metadata("design:type", String)
+], Order.prototype, "comment", void 0);
 __decorate([
     (0, mongoose_1.Prop)({ required: true, type: Number }),
     __metadata("design:type", Number)

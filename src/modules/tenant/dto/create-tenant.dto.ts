@@ -53,6 +53,21 @@ export class CreateTenantDto {
   @IsMongoId()
   @IsOptional()
   logo?: string;
+
+  @ApiProperty({ description: 'Store address', example: 'Tashkent, Chilonzor 1-kvartal', required: false })
+  @IsString()
+  @IsOptional()
+  address?: string;
+
+  @ApiProperty({ description: 'Latitude coordinate of the store', example: 41.2995, required: false })
+  @IsNumber()
+  @IsOptional()
+  lat?: number;
+
+  @ApiProperty({ description: 'Longitude coordinate of the store', example: 69.2401, required: false })
+  @IsNumber()
+  @IsOptional()
+  lng?: number;
 }
 
 export class CreateTenantWithAdminDto {
@@ -95,6 +110,14 @@ export class CreateTenantWithAdminDto {
   @IsString()
   @IsOptional()
   address?: string;
+
+  @IsNumber()
+  @IsOptional()
+  lat?: number;
+
+  @IsNumber()
+  @IsOptional()
+  lng?: number;
 }
 
 export class UpdateTenantDto {
@@ -173,6 +196,21 @@ export class UpdateTenantDto {
   @IsString()
   @IsOptional()
   youtube?: string;
+
+  @ApiProperty({ description: 'Store address', example: 'Tashkent, Chilonzor 1-kvartal', required: false })
+  @IsString()
+  @IsOptional()
+  address?: string;
+
+  @ApiProperty({ description: 'Latitude coordinate of the store', example: 41.2995, required: false })
+  @IsNumber()
+  @IsOptional()
+  lat?: number;
+
+  @ApiProperty({ description: 'Longitude coordinate of the store', example: 69.2401, required: false })
+  @IsNumber()
+  @IsOptional()
+  lng?: number;
 }
 
 export class UpdateTenantWithAdminDto {
@@ -215,5 +253,13 @@ export class UpdateTenantWithAdminDto {
   @IsString()
   @IsOptional()
   address?: string;
+
+  @IsNumber()
+  @IsOptional()
+  lat?: number;
+
+  @IsNumber()
+  @IsOptional()
+  lng?: number;
 }
 

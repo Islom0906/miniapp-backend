@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ClientService } from './client.service';
-import { ClientStorefrontController } from './client-storefront.controller';
+import { ClientAuthStorefrontController, ClientProfileStorefrontController, ClientFavoritesStorefrontController } from './client-storefront.controller';
 import { ClientAdminController } from './client-admin.controller';
 import { Client, ClientSchema } from './schemas/client.schema';
 import { Product, ProductSchema } from '../product/schemas/product.schema';
@@ -19,7 +19,12 @@ import { AuthModule } from '../../auth/auth.module';
     TelegramModule,
     AuthModule,
   ],
-  controllers: [ClientStorefrontController, ClientAdminController],
+  controllers: [
+    ClientAuthStorefrontController,
+    ClientProfileStorefrontController,
+    ClientFavoritesStorefrontController,
+    ClientAdminController,
+  ],
   providers: [ClientService],
   exports: [ClientService],
 })

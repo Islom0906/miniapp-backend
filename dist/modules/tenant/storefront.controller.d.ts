@@ -2,11 +2,11 @@ import { TenantService } from './tenant.service';
 import { ProductService } from '../product/product.service';
 import { OrderService } from '../order/order.service';
 import { CreateOrderDto } from '../order/dto/create-order.dto';
-export declare class StorefrontController {
+import { PartnerService } from '../partner/partner.service';
+export declare class StorefrontInitController {
     private readonly tenantService;
-    private readonly productService;
-    private readonly orderService;
-    constructor(tenantService: TenantService, productService: ProductService, orderService: OrderService);
+    private readonly partnerService;
+    constructor(tenantService: TenantService, partnerService: PartnerService);
     init(tenantId: string): Promise<{
         tenant: {
             id: import("mongoose").Types.ObjectId;
@@ -22,8 +22,22 @@ export declare class StorefrontController {
             facebook: string;
             tiktok: string;
             youtube: string;
+            address: string;
+            lat: number;
+            lng: number;
         };
+        partners: (import("mongoose").Document<unknown, {}, import("../partner/schemas/partner.schema").Partner, {}, import("mongoose").DefaultSchemaOptions> & import("../partner/schemas/partner.schema").Partner & {
+            _id: import("mongoose").Types.ObjectId;
+        } & {
+            __v: number;
+        } & {
+            id: string;
+        })[];
     }>;
+}
+export declare class StorefrontOrdersController {
+    private readonly orderService;
+    constructor(orderService: OrderService);
     placeOrder(req: any, dto: CreateOrderDto): Promise<import("mongoose").Document<unknown, {}, import("../order/schemas/order.schema").Order, {}, import("mongoose").DefaultSchemaOptions> & import("../order/schemas/order.schema").Order & {
         _id: import("mongoose").Types.ObjectId;
     } & {
@@ -52,6 +66,10 @@ export declare class StorefrontController {
     } & {
         id: string;
     }>;
+}
+export declare class StorefrontPopularSearchesController {
+    private readonly productService;
+    constructor(productService: ProductService);
     getPopularSearches(tenantId: string, limit?: string): Promise<(import("mongoose").Document<unknown, {}, import("../product/schemas/search-statistic.schema").SearchStatistic, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/search-statistic.schema").SearchStatistic & {
         _id: import("mongoose").Types.ObjectId;
     } & {

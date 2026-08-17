@@ -23,6 +23,7 @@ const category_module_1 = require("../category/category.module");
 const product_module_1 = require("../product/product.module");
 const order_module_1 = require("../order/order.module");
 const dashboard_module_1 = require("../dashboard/dashboard.module");
+const partner_module_1 = require("../partner/partner.module");
 let TenantModule = class TenantModule {
 };
 exports.TenantModule = TenantModule;
@@ -40,12 +41,15 @@ exports.TenantModule = TenantModule = __decorate([
             product_module_1.ProductModule,
             (0, common_1.forwardRef)(() => order_module_1.OrderModule),
             dashboard_module_1.DashboardModule,
+            partner_module_1.PartnerModule,
         ],
         controllers: [
             tenant_controller_1.TenantController,
             super_admin_controller_1.SuperAdminController,
             tenant_admin_controller_1.TenantAdminController,
-            storefront_controller_1.StorefrontController,
+            storefront_controller_1.StorefrontInitController,
+            storefront_controller_1.StorefrontOrdersController,
+            storefront_controller_1.StorefrontPopularSearchesController,
         ],
         providers: [tenant_service_1.TenantService],
         exports: [tenant_service_1.TenantService, mongoose_1.MongooseModule],

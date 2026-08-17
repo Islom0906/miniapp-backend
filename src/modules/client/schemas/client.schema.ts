@@ -35,6 +35,12 @@ export class Client {
   @Prop({ required: false, default: null })
   address?: string;
 
+  @Prop({ type: Number, required: false, default: null })
+  lat?: number;
+
+  @Prop({ type: Number, required: false, default: null })
+  lng?: number;
+
   @Prop({ type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }], default: [] })
   favorites: Types.ObjectId[];
 

@@ -18,6 +18,11 @@ export enum OrderItemStatus {
   CANCELLED = 'CANCELLED',
 }
 
+export enum DeliveryType {
+  DELIVERY = 'DELIVERY',
+  PICKUP = 'PICKUP',
+}
+
 @Schema({ _id: false })
 export class OrderItem {
   @Prop({ type: Types.ObjectId, ref: 'Product', required: true })
@@ -69,10 +74,16 @@ export class Order {
   address?: string;
 
   @Prop({ type: Number, required: false })
-  latitude?: number;
+  lat?: number;
 
   @Prop({ type: Number, required: false })
-  longitude?: number;
+  lng?: number;
+
+  @Prop({ type: String, enum: DeliveryType, default: DeliveryType.DELIVERY })
+  deliveryType: DeliveryType;
+
+  @Prop({ type: String, required: false })
+  comment?: string;
 
   @Prop({ required: true, type: Number })
   orderId: number;

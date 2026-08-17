@@ -12,7 +12,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.StorefrontController = void 0;
+exports.StorefrontPopularSearchesController = exports.StorefrontOrdersController = exports.StorefrontInitController = void 0;
 const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
 const tenant_service_1 = require("./tenant.service");
@@ -20,11 +20,11 @@ const product_service_1 = require("../product/product.service");
 const order_service_1 = require("../order/order.service");
 const create_order_dto_1 = require("../order/dto/create-order.dto");
 const client_jwt_guard_1 = require("../../auth/guards/client-jwt.guard");
-let StorefrontController = class StorefrontController {
-    constructor(tenantService, productService, orderService) {
+const partner_service_1 = require("../partner/partner.service");
+let StorefrontInitController = class StorefrontInitController {
+    constructor(tenantService, partnerService) {
         this.tenantService = tenantService;
-        this.productService = productService;
-        this.orderService = orderService;
+        this.partnerService = partnerService;
     }
     async init(tenantId) {
         if (!tenantId) {
@@ -34,6 +34,7 @@ let StorefrontController = class StorefrontController {
         if (tenant.subscriptionStatus !== 'ACTIVE') {
             throw new common_1.BadRequestException('Do\'kon faol emas yoki obuna muddati tugagan');
         }
+        const partners = await this.partnerService.findAllByTenant(tenantId);
         return {
             tenant: {
                 id: tenant._id,
@@ -49,8 +50,32 @@ let StorefrontController = class StorefrontController {
                 facebook: tenant.facebook || null,
                 tiktok: tenant.tiktok || null,
                 youtube: tenant.youtube || null,
+                address: tenant.address || null,
+                lat: tenant.lat || null,
+                lng: tenant.lng || null,
             },
+            partners,
         };
+    }
+};
+exports.StorefrontInitController = StorefrontInitController;
+__decorate([
+    (0, common_1.Get)('init'),
+    (0, swagger_1.ApiOperation)({ summary: 'Retrieve Mini App store config and schemas' }),
+    __param(0, (0, common_1.Query)('tenantId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], StorefrontInitController.prototype, "init", null);
+exports.StorefrontInitController = StorefrontInitController = __decorate([
+    (0, swagger_1.ApiTags)('Storefront - Init'),
+    (0, common_1.Controller)('v1/store'),
+    __metadata("design:paramtypes", [tenant_service_1.TenantService,
+        partner_service_1.PartnerService])
+], StorefrontInitController);
+let StorefrontOrdersController = class StorefrontOrdersController {
+    constructor(orderService) {
+        this.orderService = orderService;
     }
     async placeOrder(req, dto) {
         dto.clientId = req.user._id.toString();
@@ -69,26 +94,10 @@ let StorefrontController = class StorefrontController {
         const clientId = req.user._id.toString();
         return this.orderService.cancelOrderItem(id, productId, clientId);
     }
-    async getPopularSearches(tenantId, limit) {
-        if (!tenantId) {
-            throw new common_1.BadRequestException('tenantId query parameter is required');
-        }
-        return this.productService.getPopularSearches(tenantId, limit ? Number(limit) : 5);
-    }
 };
-exports.StorefrontController = StorefrontController;
+exports.StorefrontOrdersController = StorefrontOrdersController;
 __decorate([
-    (0, common_1.Get)('init'),
-    (0, swagger_1.ApiTags)('Storefront - Init'),
-    (0, swagger_1.ApiOperation)({ summary: 'Retrieve Mini App store config and schemas' }),
-    __param(0, (0, common_1.Query)('tenantId')),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
-    __metadata("design:returntype", Promise)
-], StorefrontController.prototype, "init", null);
-__decorate([
-    (0, common_1.Post)('orders'),
-    (0, swagger_1.ApiTags)('Storefront - Orders'),
+    (0, common_1.Post)(),
     (0, common_1.UseGuards)(client_jwt_guard_1.ClientJwtAuthGuard),
     (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({ summary: 'Place a new storefront order' }),
@@ -97,10 +106,9 @@ __decorate([
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object, create_order_dto_1.CreateOrderDto]),
     __metadata("design:returntype", Promise)
-], StorefrontController.prototype, "placeOrder", null);
+], StorefrontOrdersController.prototype, "placeOrder", null);
 __decorate([
-    (0, common_1.Get)('orders'),
-    (0, swagger_1.ApiTags)('Storefront - Orders'),
+    (0, common_1.Get)(),
     (0, common_1.UseGuards)(client_jwt_guard_1.ClientJwtAuthGuard),
     (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({ summary: 'Retrieve order history for the authenticated client' }),
@@ -110,10 +118,9 @@ __decorate([
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", Promise)
-], StorefrontController.prototype, "findClientOrders", null);
+], StorefrontOrdersController.prototype, "findClientOrders", null);
 __decorate([
-    (0, common_1.Patch)('orders/:id/cancel'),
-    (0, swagger_1.ApiTags)('Storefront - Orders'),
+    (0, common_1.Patch)(':id/cancel'),
     (0, common_1.UseGuards)(client_jwt_guard_1.ClientJwtAuthGuard),
     (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({ summary: 'Cancel storefront order (Client)' }),
@@ -122,10 +129,9 @@ __decorate([
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
-], StorefrontController.prototype, "cancelOrder", null);
+], StorefrontOrdersController.prototype, "cancelOrder", null);
 __decorate([
-    (0, common_1.Patch)('orders/:id/items/:productId/cancel'),
-    (0, swagger_1.ApiTags)('Storefront - Orders'),
+    (0, common_1.Patch)(':id/items/:productId/cancel'),
     (0, common_1.UseGuards)(client_jwt_guard_1.ClientJwtAuthGuard),
     (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({ summary: 'Cancel a specific product item in an order (Client)' }),
@@ -135,21 +141,36 @@ __decorate([
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, String, Object]),
     __metadata("design:returntype", Promise)
-], StorefrontController.prototype, "cancelOrderItem", null);
+], StorefrontOrdersController.prototype, "cancelOrderItem", null);
+exports.StorefrontOrdersController = StorefrontOrdersController = __decorate([
+    (0, swagger_1.ApiTags)('Storefront - Orders'),
+    (0, common_1.Controller)('v1/store/orders'),
+    __metadata("design:paramtypes", [order_service_1.OrderService])
+], StorefrontOrdersController);
+let StorefrontPopularSearchesController = class StorefrontPopularSearchesController {
+    constructor(productService) {
+        this.productService = productService;
+    }
+    async getPopularSearches(tenantId, limit) {
+        if (!tenantId) {
+            throw new common_1.BadRequestException('tenantId query parameter is required');
+        }
+        return this.productService.getPopularSearches(tenantId, limit ? Number(limit) : 5);
+    }
+};
+exports.StorefrontPopularSearchesController = StorefrontPopularSearchesController;
 __decorate([
     (0, common_1.Get)('popular-searches'),
-    (0, swagger_1.ApiTags)('Storefront - Products'),
     (0, swagger_1.ApiOperation)({ summary: 'Retrieve popular search queries for the tenant (Storefront)' }),
     __param(0, (0, common_1.Query)('tenantId')),
     __param(1, (0, common_1.Query)('limit')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", Promise)
-], StorefrontController.prototype, "getPopularSearches", null);
-exports.StorefrontController = StorefrontController = __decorate([
+], StorefrontPopularSearchesController.prototype, "getPopularSearches", null);
+exports.StorefrontPopularSearchesController = StorefrontPopularSearchesController = __decorate([
+    (0, swagger_1.ApiTags)('Storefront - Products'),
     (0, common_1.Controller)('v1/store'),
-    __metadata("design:paramtypes", [tenant_service_1.TenantService,
-        product_service_1.ProductService,
-        order_service_1.OrderService])
-], StorefrontController);
+    __metadata("design:paramtypes", [product_service_1.ProductService])
+], StorefrontPopularSearchesController);
 //# sourceMappingURL=storefront.controller.js.map

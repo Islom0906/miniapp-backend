@@ -33,4 +33,16 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], UpdateClientProfileDto.prototype, "address", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Client default delivery latitude', example: 41.311081, required: false }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], UpdateClientProfileDto.prototype, "lat", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Client default delivery longitude', example: 69.240562, required: false }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], UpdateClientProfileDto.prototype, "lng", void 0);
 //# sourceMappingURL=update-client-profile.dto.js.map

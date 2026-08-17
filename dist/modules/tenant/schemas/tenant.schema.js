@@ -118,6 +118,18 @@ __decorate([
     __metadata("design:type", String)
 ], Tenant.prototype, "youtube", void 0);
 __decorate([
+    (0, mongoose_1.Prop)({ required: false, default: null }),
+    __metadata("design:type", String)
+], Tenant.prototype, "address", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Number, required: false, default: null }),
+    __metadata("design:type", Number)
+], Tenant.prototype, "lat", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Number, required: false, default: null }),
+    __metadata("design:type", Number)
+], Tenant.prototype, "lng", void 0);
+__decorate([
     (0, mongoose_1.Prop)({ type: Boolean, default: false, index: true }),
     __metadata("design:type", Boolean)
 ], Tenant.prototype, "isDeleted", void 0);

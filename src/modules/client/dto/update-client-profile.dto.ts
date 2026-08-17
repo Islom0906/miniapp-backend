@@ -1,4 +1,4 @@
-import { IsString, IsOptional, Length } from 'class-validator';
+import { IsString, IsOptional, IsNumber, Length } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class UpdateClientProfileDto {
@@ -16,4 +16,14 @@ export class UpdateClientProfileDto {
   @IsString()
   @IsOptional()
   address?: string;
+
+  @ApiProperty({ description: 'Client default delivery latitude', example: 41.311081, required: false })
+  @IsNumber()
+  @IsOptional()
+  lat?: number;
+
+  @ApiProperty({ description: 'Client default delivery longitude', example: 69.240562, required: false })
+  @IsNumber()
+  @IsOptional()
+  lng?: number;
 }

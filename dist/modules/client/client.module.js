@@ -31,7 +31,12 @@ exports.ClientModule = ClientModule = __decorate([
             telegram_module_1.TelegramModule,
             auth_module_1.AuthModule,
         ],
-        controllers: [client_storefront_controller_1.ClientStorefrontController, client_admin_controller_1.ClientAdminController],
+        controllers: [
+            client_storefront_controller_1.ClientAuthStorefrontController,
+            client_storefront_controller_1.ClientProfileStorefrontController,
+            client_storefront_controller_1.ClientFavoritesStorefrontController,
+            client_admin_controller_1.ClientAdminController,
+        ],
         providers: [client_service_1.ClientService],
         exports: [client_service_1.ClientService],
     })

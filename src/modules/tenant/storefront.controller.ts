@@ -5,17 +5,17 @@ import { ProductService } from '../product/product.service';
 import { OrderService } from '../order/order.service';
 import { CreateOrderDto } from '../order/dto/create-order.dto';
 import { ClientJwtAuthGuard } from '../../auth/guards/client-jwt.guard';
+import { PartnerService } from '../partner/partner.service';
 
+@ApiTags('Storefront - Init')
 @Controller('v1/store')
-export class StorefrontController {
+export class StorefrontInitController {
   constructor(
     private readonly tenantService: TenantService,
-    private readonly productService: ProductService,
-    private readonly orderService: OrderService,
+    private readonly partnerService: PartnerService,
   ) {}
 
   @Get('init')
-  @ApiTags('Storefront - Init')
   @ApiOperation({ summary: 'Retrieve Mini App store config and schemas' })
   async init(@Query('tenantId') tenantId: string) {
     if (!tenantId) {
@@ -26,6 +26,8 @@ export class StorefrontController {
     if (tenant.subscriptionStatus !== 'ACTIVE') {
       throw new BadRequestException('Do\'kon faol emas yoki obuna muddati tugagan');
     }
+
+    const partners = await this.partnerService.findAllByTenant(tenantId);
 
     return {
       tenant: {
@@ -42,14 +44,21 @@ export class StorefrontController {
         facebook: tenant.facebook || null,
         tiktok: tenant.tiktok || null,
         youtube: tenant.youtube || null,
+        address: tenant.address || null,
+        lat: tenant.lat || null,
+        lng: tenant.lng || null,
       },
+      partners,
     };
   }
+}
 
+@ApiTags('Storefront - Orders')
+@Controller('v1/store/orders')
+export class StorefrontOrdersController {
+  constructor(private readonly orderService: OrderService) {}
 
-
-  @Post('orders')
-  @ApiTags('Storefront - Orders')
+  @Post()
   @UseGuards(ClientJwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Place a new storefront order' })
@@ -58,8 +67,7 @@ export class StorefrontController {
     return this.orderService.create(dto);
   }
 
-  @Get('orders')
-  @ApiTags('Storefront - Orders')
+  @Get()
   @UseGuards(ClientJwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Retrieve order history for the authenticated client' })
@@ -73,8 +81,7 @@ export class StorefrontController {
     return this.orderService.findAllByClient(clientId, { tenantId, status });
   }
 
-  @Patch('orders/:id/cancel')
-  @ApiTags('Storefront - Orders')
+  @Patch(':id/cancel')
   @UseGuards(ClientJwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Cancel storefront order (Client)' })
@@ -86,8 +93,7 @@ export class StorefrontController {
     return this.orderService.cancelOrder(id, clientId);
   }
 
-  @Patch('orders/:id/items/:productId/cancel')
-  @ApiTags('Storefront - Orders')
+  @Patch(':id/items/:productId/cancel')
   @UseGuards(ClientJwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Cancel a specific product item in an order (Client)' })
@@ -99,9 +105,14 @@ export class StorefrontController {
     const clientId = req.user._id.toString();
     return this.orderService.cancelOrderItem(id, productId, clientId);
   }
+}
+
+@ApiTags('Storefront - Products')
+@Controller('v1/store')
+export class StorefrontPopularSearchesController {
+  constructor(private readonly productService: ProductService) {}
 
   @Get('popular-searches')
-  @ApiTags('Storefront - Products')
   @ApiOperation({ summary: 'Retrieve popular search queries for the tenant (Storefront)' })
   async getPopularSearches(
     @Query('tenantId') tenantId: string,

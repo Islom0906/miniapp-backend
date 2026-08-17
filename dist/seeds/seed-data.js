@@ -23,12 +23,27 @@ const ProductSchema = new mongoose_1.default.Schema({
     categoryId: { type: mongoose_1.default.Schema.Types.ObjectId, ref: 'Category', required: true, index: true },
     title: { type: String, required: true },
     price: { type: Number, required: true },
+    discount_price: { type: Number, default: 0 },
+    inStock: { type: Boolean, default: true },
+    viewsCount: { type: Number, default: 0 },
     attributes: { type: Map, of: String, default: {} },
     text: { type: String, required: false },
     characteristics: [{
             _id: false,
             key: { type: String, required: true },
             value: { type: String, required: true }
+        }],
+    options: [{
+            _id: false,
+            name: { type: String, required: true },
+            values: { type: [String], default: [] }
+        }],
+    variants: [{
+            _id: false,
+            price: { type: Number, required: true },
+            discount_price: { type: Number, required: false },
+            inStock: { type: Boolean, default: true },
+            attributes: { type: Map, of: String, default: {} }
         }],
     imageIds: [{ type: mongoose_1.default.Schema.Types.ObjectId, ref: 'File', default: [] }]
 }, { timestamps: true });
@@ -111,18 +126,30 @@ async function seed() {
             categoryName: 'Smartfonlar va Telefonlar',
             title: 'iPhone 15 Pro Max',
             price: 15400000,
+            discount_price: 14500000,
+            inStock: true,
+            viewsCount: 245,
             attributes: { Brand: 'Apple', Memory: '256GB', Color: 'Silver' },
             text: 'Titan korpusli va A17 Pro chipli flagman smartfon.',
             characteristics: [
                 { key: 'Ekran o\'lchami', value: '6.7 dyum' },
                 { key: 'Og\'irligi', value: '221g' },
                 { key: 'Batareya', value: '4441 mA/soat' }
+            ],
+            options: [
+                { name: 'Color', values: ['Silver', 'Black'] }
+            ],
+            variants: [
+                { price: 15400000, discount_price: 14500000, inStock: true, attributes: { Color: 'Silver' } }
             ]
         },
         {
             categoryName: 'Smartfonlar va Telefonlar',
             title: 'iPhone 15',
             price: 11200000,
+            discount_price: 10500000,
+            inStock: true,
+            viewsCount: 120,
             attributes: { Brand: 'Apple', Memory: '128GB', Color: 'Blue' },
             text: 'Zamonaviy dizayn va dinamik orolchali (Dynamic Island) smartfon.',
             characteristics: [
@@ -135,6 +162,9 @@ async function seed() {
             categoryName: 'Smartfonlar va Telefonlar',
             title: 'Samsung Galaxy S24 Ultra',
             price: 14800000,
+            discount_price: 13900000,
+            inStock: true,
+            viewsCount: 189,
             attributes: { Brand: 'Samsung', Memory: '512GB', Color: 'Black' },
             text: 'AI imkoniyatlari va 200MP kameraga ega bo\'lgan Samsung flagmani.',
             characteristics: [
@@ -147,6 +177,8 @@ async function seed() {
             categoryName: 'Smartfonlar va Telefonlar',
             title: 'Redmi Note 13 Pro',
             price: 3600000,
+            inStock: true,
+            viewsCount: 88,
             attributes: { Brand: 'Xiaomi', Memory: '256GB', Color: 'Black' },
             text: 'Hamyonbop narxda yuqori sifatli kamera va tezkor quvvatlash.',
             characteristics: [
@@ -159,6 +191,8 @@ async function seed() {
             categoryName: 'Smartfonlar va Telefonlar',
             title: 'Honor X9b',
             price: 3800000,
+            inStock: false,
+            viewsCount: 95,
             attributes: { Brand: 'Honor', Memory: '256GB', Color: 'Gold' },
             text: 'Zarbalarga o\'ta chidamli ekran va chiroyli dizaynga ega smartfon.',
             characteristics: [
@@ -401,9 +435,14 @@ async function seed() {
             categoryId: matchingCat._id,
             title: prod.title,
             price: prod.price,
+            discount_price: prod.discount_price || 0,
+            inStock: prod.inStock !== false,
+            viewsCount: prod.viewsCount || 0,
             attributes: prod.attributes,
             text: prod.text,
             characteristics: prod.characteristics,
+            options: prod.options || [],
+            variants: prod.variants || [],
             imageIds
         });
         console.log(`Product created: "${prod.title}" (Linked image: ${matchedFile ? matchedFile.name : 'none'})`);

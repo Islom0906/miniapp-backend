@@ -7,6 +7,8 @@ export declare class Client {
     password?: string;
     fullName?: string;
     address?: string;
+    lat?: number;
+    lng?: number;
     favorites: Types.ObjectId[];
     ordersCount: number;
     totalSpent: number;
@@ -68,6 +70,24 @@ export declare const ClientSchema: mongoose.Schema<Client, mongoose.Model<Client
         id: string;
     }>>;
     address?: mongoose.SchemaDefinitionProperty<string, Client, mongoose.Document<unknown, {}, Client, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Client & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    lat?: mongoose.SchemaDefinitionProperty<number, Client, mongoose.Document<unknown, {}, Client, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Client & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    lng?: mongoose.SchemaDefinitionProperty<number, Client, mongoose.Document<unknown, {}, Client, {
         id: string;
     }, mongoose.DefaultSchemaOptions> & Omit<Client & {
         _id: Types.ObjectId;

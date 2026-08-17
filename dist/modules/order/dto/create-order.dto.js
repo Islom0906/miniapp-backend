@@ -62,13 +62,25 @@ __decorate([
     (0, class_validator_1.IsNumber)(),
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Number)
-], CreateOrderDto.prototype, "latitude", void 0);
+], CreateOrderDto.prototype, "lat", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ description: 'Longitude of delivery location', example: 69.240562, required: false }),
     (0, class_validator_1.IsNumber)(),
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Number)
-], CreateOrderDto.prototype, "longitude", void 0);
+], CreateOrderDto.prototype, "lng", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Delivery Type (DELIVERY or PICKUP)', enum: order_schema_1.DeliveryType, default: order_schema_1.DeliveryType.DELIVERY, required: false }),
+    (0, class_validator_1.IsEnum)(order_schema_1.DeliveryType),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateOrderDto.prototype, "deliveryType", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Additional comment/notes for the order', example: 'Podyezd 3, domofon 45', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateOrderDto.prototype, "comment", void 0);
 class UpdateOrderStatusDto {
 }
 exports.UpdateOrderStatusDto = UpdateOrderStatusDto;

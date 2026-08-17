@@ -13,6 +13,10 @@ export declare enum OrderItemStatus {
     CONFIRMED = "CONFIRMED",
     CANCELLED = "CANCELLED"
 }
+export declare enum DeliveryType {
+    DELIVERY = "DELIVERY",
+    PICKUP = "PICKUP"
+}
 export declare class OrderItem {
     productId: Types.ObjectId;
     quantity: number;
@@ -27,8 +31,10 @@ export declare class Order {
     status: OrderStatus;
     deliveryLink?: string;
     address?: string;
-    latitude?: number;
-    longitude?: number;
+    lat?: number;
+    lng?: number;
+    deliveryType: DeliveryType;
+    comment?: string;
     orderId: number;
     isDeleted?: boolean;
 }
@@ -104,7 +110,7 @@ export declare const OrderSchema: import("mongoose").Schema<Order, import("mongo
     }, "id"> & import("mongoose").HydratedDocumentOverrides<{
         id: string;
     }>>;
-    latitude?: import("mongoose").SchemaDefinitionProperty<number, Order, Document<unknown, {}, Order, {
+    lat?: import("mongoose").SchemaDefinitionProperty<number, Order, Document<unknown, {}, Order, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Order & {
         _id: Types.ObjectId;
@@ -113,7 +119,25 @@ export declare const OrderSchema: import("mongoose").Schema<Order, import("mongo
     }, "id"> & import("mongoose").HydratedDocumentOverrides<{
         id: string;
     }>>;
-    longitude?: import("mongoose").SchemaDefinitionProperty<number, Order, Document<unknown, {}, Order, {
+    lng?: import("mongoose").SchemaDefinitionProperty<number, Order, Document<unknown, {}, Order, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Order & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    deliveryType?: import("mongoose").SchemaDefinitionProperty<DeliveryType, Order, Document<unknown, {}, Order, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Order & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    comment?: import("mongoose").SchemaDefinitionProperty<string, Order, Document<unknown, {}, Order, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Order & {
         _id: Types.ObjectId;

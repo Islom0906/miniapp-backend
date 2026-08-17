@@ -59,6 +59,9 @@ export declare class Tenant {
     facebook?: string;
     tiktok?: string;
     youtube?: string;
+    address?: string;
+    lat?: number;
+    lng?: number;
     isDeleted?: boolean;
     createdAt?: Date;
     updatedAt?: Date;
@@ -208,6 +211,33 @@ export declare const TenantSchema: mongoose.Schema<Tenant, mongoose.Model<Tenant
         id: string;
     }>>;
     youtube?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    address?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    lat?: mongoose.SchemaDefinitionProperty<number, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    lng?: mongoose.SchemaDefinitionProperty<number, Tenant, mongoose.Document<unknown, {}, Tenant, {
         id: string;
     }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
         _id: Types.ObjectId;

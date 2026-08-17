@@ -1,7 +1,7 @@
 import { IsString, IsNotEmpty, IsNumber, IsArray, ValidateNested, IsEnum, IsOptional, IsMongoId } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
-import { OrderStatus } from '../schemas/order.schema';
+import { OrderStatus, DeliveryType } from '../schemas/order.schema';
 
 export class OrderItemDto {
   @ApiProperty({ description: 'Product ID', example: '60d0fe4f5311236168a109cc' })
@@ -40,12 +40,22 @@ export class CreateOrderDto {
   @ApiProperty({ description: 'Latitude of delivery location', example: 41.311081, required: false })
   @IsNumber()
   @IsOptional()
-  latitude?: number;
+  lat?: number;
 
   @ApiProperty({ description: 'Longitude of delivery location', example: 69.240562, required: false })
   @IsNumber()
   @IsOptional()
-  longitude?: number;
+  lng?: number;
+
+  @ApiProperty({ description: 'Delivery Type (DELIVERY or PICKUP)', enum: DeliveryType, default: DeliveryType.DELIVERY, required: false })
+  @IsEnum(DeliveryType)
+  @IsOptional()
+  deliveryType?: DeliveryType;
+
+  @ApiProperty({ description: 'Additional comment/notes for the order', example: 'Podyezd 3, domofon 45', required: false })
+  @IsString()
+  @IsOptional()
+  comment?: string;
 }
 
 export class UpdateOrderStatusDto {

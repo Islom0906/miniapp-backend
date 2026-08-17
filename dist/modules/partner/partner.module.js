@@ -11,7 +11,6 @@ const common_1 = require("@nestjs/common");
 const mongoose_1 = require("@nestjs/mongoose");
 const partner_service_1 = require("./partner.service");
 const partner_controller_1 = require("./partner.controller");
-const partner_public_controller_1 = require("./partner-public.controller");
 const partner_schema_1 = require("./schemas/partner.schema");
 let PartnerModule = class PartnerModule {
 };
@@ -21,7 +20,7 @@ exports.PartnerModule = PartnerModule = __decorate([
         imports: [
             mongoose_1.MongooseModule.forFeature([{ name: partner_schema_1.Partner.name, schema: partner_schema_1.PartnerSchema }]),
         ],
-        controllers: [partner_controller_1.PartnerController, partner_public_controller_1.PartnerPublicController],
+        controllers: [partner_controller_1.PartnerController],
         providers: [partner_service_1.PartnerService],
         exports: [partner_service_1.PartnerService],
     })
