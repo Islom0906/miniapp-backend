@@ -6,6 +6,7 @@ import { TenantAdminController } from './tenant-admin.controller';
 import { StorefrontInitController, StorefrontOrdersController, StorefrontPopularSearchesController } from './storefront.controller';
 import { TenantService } from './tenant.service';
 import { Tenant, TenantSchema } from './schemas/tenant.schema';
+import { CurrencyRate, CurrencyRateSchema } from './schemas/currency-rate.schema';
 import { User, UserSchema } from '../../user/user.model';
 import { Order, OrderSchema } from '../order/schemas/order.schema';
 import { Client, ClientSchema } from '../client/schemas/client.schema';
@@ -20,6 +21,7 @@ import { PartnerModule } from '../partner/partner.module';
   imports: [
     MongooseModule.forFeature([
       { name: Tenant.name, schema: TenantSchema },
+      { name: CurrencyRate.name, schema: CurrencyRateSchema },
       { name: User.name, schema: UserSchema },
       { name: Order.name, schema: OrderSchema },
       { name: Client.name, schema: ClientSchema },

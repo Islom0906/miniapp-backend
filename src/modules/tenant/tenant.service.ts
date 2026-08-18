@@ -9,6 +9,7 @@ import { genSalt, hash } from 'bcryptjs';
 import { Order, OrderDocument, OrderStatus } from '../order/schemas/order.schema';
 import { Client, ClientDocument } from '../client/schemas/client.schema';
 import { DashboardService } from '../dashboard/dashboard.service';
+import { CurrencyRate, CurrencyRateDocument } from './schemas/currency-rate.schema';
 
 @Injectable()
 export class TenantService {
@@ -17,6 +18,7 @@ export class TenantService {
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     @InjectModel(Order.name) private readonly orderModel: Model<OrderDocument>,
     @InjectModel(Client.name) private readonly clientModel: Model<ClientDocument>,
+    @InjectModel(CurrencyRate.name) private readonly currencyRateModel: Model<CurrencyRateDocument>,
     private readonly telegramService: TelegramService,
     private readonly dashboardService: DashboardService,
   ) {}
@@ -84,6 +86,7 @@ export class TenantService {
       address: dto.address || null,
       lat: dto.lat || null,
       lng: dto.lng || null,
+      currency: dto.currency || 'UZS',
     });
 
     const savedTenant = await tenant.save();
@@ -188,6 +191,9 @@ export class TenantService {
     }
     if (dto.lng !== undefined) {
       tenant.lng = dto.lng || null;
+    }
+    if (dto.currency !== undefined) {
+      tenant.currency = dto.currency;
     }
 
     const savedTenant = await tenant.save();
@@ -398,5 +404,42 @@ export class TenantService {
       },
       dashboard: dashboardStats,
     };
+  }
+
+  async getActiveRate(tenantId: string): Promise<number> {
+    const tenant = await this.tenantModel.findById(tenantId).exec();
+    if (!tenant || tenant.currency === 'UZS') {
+      return 1;
+    }
+    const latestRate = await this.currencyRateModel
+      .findOne({ tenantId: new Types.ObjectId(tenantId) })
+      .sort({ createdAt: -1 })
+      .exec();
+    return latestRate ? latestRate.rate : 1;
+  }
+
+  async createCurrencyRate(tenantId: string, rate: number): Promise<CurrencyRateDocument> {
+    if (rate <= 0) {
+      throw new BadRequestException('Kurs 0 dan katta bo\'lishi shart');
+    }
+    const tenant = await this.tenantModel.findById(tenantId).exec();
+    if (!tenant) {
+      throw new NotFoundException('Tenant topilmadi');
+    }
+    if (tenant.currency !== 'USD') {
+      throw new BadRequestException('Faqat dollar valyutasidagi do\'konlar uchun kurs kiritish mumkin');
+    }
+    const newRate = new this.currencyRateModel({
+      tenantId: new Types.ObjectId(tenantId),
+      rate,
+    });
+    return newRate.save();
+  }
+
+  async getCurrencyRateHistory(tenantId: string): Promise<CurrencyRateDocument[]> {
+    return this.currencyRateModel
+      .find({ tenantId: new Types.ObjectId(tenantId) })
+      .sort({ createdAt: -1 })
+      .exec();
   }
 }

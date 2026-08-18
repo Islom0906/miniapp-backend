@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Inject, forwardRef } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Order, OrderDocument, OrderStatus, OrderItemStatus, DeliveryType } from './schemas/order.schema';
@@ -8,6 +8,7 @@ import { Tenant, TenantDocument } from '../tenant/schemas/tenant.schema';
 import { Client, ClientDocument } from '../client/schemas/client.schema';
 import { Counter, CounterDocument } from './schemas/counter.schema';
 import { TelegramService } from '../telegram/telegram.service';
+import { TenantService } from '../tenant/tenant.service';
 
 @Injectable()
 export class OrderService {
@@ -18,6 +19,8 @@ export class OrderService {
     @InjectModel(Client.name) private readonly clientModel: Model<ClientDocument>,
     @InjectModel(Counter.name) private readonly counterModel: Model<CounterDocument>,
     private readonly telegramService: TelegramService,
+    @Inject(forwardRef(() => TenantService))
+    private readonly tenantService: TenantService,
   ) {}
 
   async create(createOrderDto: CreateOrderDto): Promise<OrderDocument> {
@@ -39,7 +42,8 @@ export class OrderService {
       throw new BadRequestException('Order items cannot be empty');
     }
 
-    // 3. Fetch products and calculate total price securely (tamper-proof)
+    // 3. Fetch active exchange rate and calculate total price securely (tamper-proof)
+    const rate = await this.tenantService.getActiveRate(tenantId);
     let totalPrice = 0;
     const orderItemsToSave = [];
     const itemsDetailsForNotification = [];
@@ -55,20 +59,24 @@ export class OrderService {
         throw new BadRequestException(`Product ${product._id} does not belong to tenant ${tenantId}`);
       }
 
-      const itemTotalPrice = product.price * item.quantity;
+      const activeProductPrice = (product.discount_price && product.discount_price > 0 ? product.discount_price : product.price);
+      const productPrice = activeProductPrice * rate;
+      const productCostPrice = (product.cost_price || 0) * rate;
+      const itemTotalPrice = productPrice * item.quantity;
       totalPrice += itemTotalPrice;
 
       orderItemsToSave.push({
         productId: new Types.ObjectId(item.productId),
         quantity: item.quantity,
-        price: product.price,
+        price: productPrice,
+        cost_price: productCostPrice,
         status: OrderItemStatus.PENDING,
       });
 
       itemsDetailsForNotification.push({
         title: product.title,
         quantity: item.quantity,
-        price: product.price,
+        price: productPrice,
       });
     }
 

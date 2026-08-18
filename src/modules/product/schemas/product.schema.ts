@@ -11,6 +11,18 @@ export type ProductDocument = HydratedDocument<Product>;
       ret.id = ret._id ? ret._id.toString() : '';
       delete ret.__v;
       delete ret.isDeleted;
+      if (ret.variants && Array.isArray(ret.variants)) {
+        ret.variants = ret.variants.map((v: any) => {
+          if (!ret.hasVariantPricing) {
+            v.price = ret.price;
+            v.discount_price = ret.discount_price;
+          } else {
+            v.price = v.price ?? ret.price;
+            v.discount_price = v.discount_price ?? ret.discount_price;
+          }
+          return v;
+        });
+      }
       return ret;
     },
   },
@@ -63,8 +75,9 @@ export class Product {
   @Prop({
     type: [
       {
-        price: { type: Number, required: true },
+        price: { type: Number, required: false },
         discount_price: { type: Number, required: false },
+        cost_price: { type: Number, required: false },
         inStock: { type: Boolean, default: true },
         attributes: { type: Map, of: String, default: {} },
       },
@@ -72,11 +85,15 @@ export class Product {
     default: [],
   })
   variants?: {
-    price: number;
+    price?: number;
     discount_price?: number;
+    cost_price?: number;
     inStock?: boolean;
     attributes: Map<string, string>;
   }[];
+
+  @Prop({ type: Boolean, default: false })
+  hasVariantPricing?: boolean;
 
   @Prop({ type: Boolean, default: true, index: true })
   inStock?: boolean;
@@ -89,6 +106,9 @@ export class Product {
 
   @Prop({ default: 0, index: true })
   discount_price?: number;
+
+  @Prop({ default: 0 })
+  cost_price?: number;
 }
 
 export const ProductSchema = SchemaFactory.createForClass(Product);

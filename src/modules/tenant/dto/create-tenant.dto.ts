@@ -68,6 +68,11 @@ export class CreateTenantDto {
   @IsNumber()
   @IsOptional()
   lng?: number;
+
+  @ApiProperty({ description: 'Store currency (USD or UZS)', example: 'UZS', required: false, enum: ['USD', 'UZS'] })
+  @IsString()
+  @IsOptional()
+  currency?: 'USD' | 'UZS';
 }
 
 export class CreateTenantWithAdminDto {
@@ -118,6 +123,10 @@ export class CreateTenantWithAdminDto {
   @IsNumber()
   @IsOptional()
   lng?: number;
+
+  @IsString()
+  @IsOptional()
+  currency?: 'USD' | 'UZS';
 }
 
 export class UpdateTenantDto {
@@ -211,6 +220,11 @@ export class UpdateTenantDto {
   @IsNumber()
   @IsOptional()
   lng?: number;
+
+  @ApiProperty({ description: 'Store currency (USD or UZS)', example: 'UZS', required: false, enum: ['USD', 'UZS'] })
+  @IsString()
+  @IsOptional()
+  currency?: 'USD' | 'UZS';
 }
 
 export class UpdateTenantWithAdminDto {
@@ -261,5 +275,20 @@ export class UpdateTenantWithAdminDto {
   @IsNumber()
   @IsOptional()
   lng?: number;
+
+  @IsString()
+  @IsOptional()
+  currency?: 'USD' | 'UZS';
+}
+
+export class CreateCurrencyRateDto {
+  @ApiProperty({ description: 'The exchange rate (USD to UZS)', example: 12800 })
+  @IsNumber()
+  @IsNotEmpty()
+  rate: number;
+
+  @IsString()
+  @IsOptional()
+  tenantId?: string;
 }
 

@@ -15,7 +15,8 @@ export class ProductService {
   ) {}
 
   async create(createProductDto: CreateProductDto): Promise<ProductDocument> {
-    const { tenantId, categoryId, imageIds, variants, ...rest } = createProductDto;
+    const normalizedDto = this.normalizeProductPrices({ ...createProductDto });
+    const { tenantId, categoryId, imageIds, variants, ...rest } = normalizedDto;
 
     const product = new this.productModel({
       ...rest,
@@ -29,9 +30,30 @@ export class ProductService {
   }
 
   async update(id: string, updateProductDto: UpdateProductDto): Promise<ProductDocument> {
+    const existing = await this.productModel.findById(id).exec();
+    if (!existing) {
+      throw new NotFoundException(`Product with ID "${id}" not found`);
+    }
+
+    const merged = {
+      hasVariantPricing: updateProductDto.hasVariantPricing !== undefined ? updateProductDto.hasVariantPricing : existing.hasVariantPricing,
+      variants: updateProductDto.variants !== undefined ? updateProductDto.variants : existing.variants,
+      price: updateProductDto.price !== undefined ? updateProductDto.price : existing.price,
+      discount_price: updateProductDto.discount_price !== undefined ? updateProductDto.discount_price : existing.discount_price,
+      cost_price: updateProductDto.cost_price !== undefined ? updateProductDto.cost_price : existing.cost_price,
+    };
+
+    const normalizedMerged = this.normalizeProductPrices(merged);
+
     const { categoryId, imageIds, variants, ...rest } = updateProductDto;
     
-    const updateData: any = { ...rest };
+    const updateData: any = { 
+      ...rest,
+      price: normalizedMerged.price,
+      discount_price: normalizedMerged.discount_price,
+      cost_price: normalizedMerged.cost_price,
+      hasVariantPricing: normalizedMerged.hasVariantPricing,
+    };
     if (categoryId) {
       updateData.categoryId = new Types.ObjectId(categoryId);
     }
@@ -39,7 +61,7 @@ export class ProductService {
       updateData.imageIds = imageIds ? imageIds.map(id => new Types.ObjectId(id)) : [];
     }
     if (variants !== undefined) {
-      updateData.variants = variants || [];
+      updateData.variants = normalizedMerged.variants || [];
     }
 
     const product = await this.productModel.findByIdAndUpdate(
@@ -50,9 +72,6 @@ export class ProductService {
       .populate('imageIds', 'url name storedName')
       .exec();
 
-    if (!product) {
-      throw new NotFoundException(`Product with ID "${id}" not found`);
-    }
     return product;
   }
 
@@ -291,7 +310,31 @@ export class ProductService {
     if (discountPercent === 0) {
       result = await this.productModel.updateMany(
         { _id: { $in: objectIds } },
-        { $set: { discount_price: 0 } }
+        [
+          {
+            $set: {
+              discount_price: 0,
+              variants: {
+                $cond: {
+                  if: { $isArray: "$variants" },
+                  then: {
+                    $map: {
+                      input: "$variants",
+                      as: "v",
+                      in: {
+                        $mergeObjects: [
+                          "$$v",
+                          { discount_price: 0 }
+                        ]
+                      }
+                    }
+                  },
+                  else: []
+                }
+              }
+            }
+          }
+        ]
       ).exec();
     } else {
       result = await this.productModel.updateMany(
@@ -309,11 +352,46 @@ export class ProductService {
                   },
                   2
                 ]
+              },
+              variants: {
+                $cond: {
+                  if: { $isArray: "$variants" },
+                  then: {
+                    $map: {
+                      input: "$variants",
+                      as: "v",
+                      in: {
+                        $mergeObjects: [
+                          "$$v",
+                          {
+                            discount_price: {
+                              $cond: {
+                                if: { $gt: ["$$v.price", 0] },
+                                then: {
+                                  $round: [
+                                    {
+                                      $subtract: [
+                                        "$$v.price",
+                                        { $multiply: ["$$v.price", discountPercent / 100] }
+                                      ]
+                                    },
+                                    2
+                                  ]
+                                },
+                                else: 0
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  else: []
+                }
               }
             }
           }
-        ],
-        { updatePipeline: true }
+        ]
       ).exec();
     }
 
@@ -334,5 +412,28 @@ export class ProductService {
       success: true,
       modifiedCount: result.modifiedCount,
     };
+  }
+
+  private normalizeProductPrices(productData: any) {
+    if (productData.hasVariantPricing && productData.variants && productData.variants.length > 0) {
+      const validVariants = productData.variants.filter((v: any) => typeof v.price === 'number');
+      if (validVariants.length > 0) {
+        const cheapestVariant = validVariants.reduce(
+          (min: any, cur: any) => (cur.price < min.price ? cur : min),
+          validVariants[0]
+        );
+        productData.price = cheapestVariant.price;
+        productData.discount_price = cheapestVariant.discount_price || 0;
+        productData.cost_price = cheapestVariant.cost_price || 0;
+      }
+    } else {
+      if (productData.variants) {
+        productData.variants = productData.variants.map((v: any) => {
+          const { price, discount_price, cost_price, ...rest } = v;
+          return rest;
+        });
+      }
+    }
+    return productData;
   }
 }

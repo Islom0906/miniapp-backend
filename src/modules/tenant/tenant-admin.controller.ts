@@ -8,7 +8,7 @@ import { Roles } from '../../auth/decorators/roles.decorator';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { TenantScopeGuard } from '../../auth/guards/tenant-scope.guard';
 import { JwtAuthGuard } from '../../auth/guards/jwt.guard';
-import { UpdateTenantDto } from './dto/create-tenant.dto';
+import { UpdateTenantDto, CreateCurrencyRateDto } from './dto/create-tenant.dto';
 import { CreateCategoryDto, UpdateCategoryDto } from '../category/dto/create-category.dto';
 import { CreateProductDto, UpdateProductDto, BulkDiscountDto, BulkStockDto } from '../product/dto/create-product.dto';
 import { UpdateOrderStatusDto } from '../order/dto/create-order.dto';
@@ -150,5 +150,22 @@ export class TenantAdminController {
   async updateSettings(@Req() req: any, @Body() dto: UpdateTenantDto) {
     const tenantId = req.user.tenantId;
     return this.tenantService.update(tenantId.toString(), dto);
+  }
+
+  // 5. Currency Rates Settings
+  @Post('settings/currency-rates')
+  @ApiTags('Tenant Admin - Settings')
+  @ApiOperation({ summary: 'Create a new currency exchange rate' })
+  async createCurrencyRate(@Req() req: any, @Body() dto: CreateCurrencyRateDto) {
+    const tenantId = req.user.tenantId;
+    return this.tenantService.createCurrencyRate(tenantId.toString(), dto.rate);
+  }
+
+  @Get('settings/currency-rates/history')
+  @ApiTags('Tenant Admin - Settings')
+  @ApiOperation({ summary: 'Get currency rate change history' })
+  async getCurrencyRateHistory(@Req() req: any) {
+    const tenantId = req.user.tenantId;
+    return this.tenantService.getCurrencyRateHistory(tenantId.toString());
   }
 }

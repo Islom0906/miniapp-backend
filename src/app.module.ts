@@ -1,4 +1,6 @@
 import {Module} from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { ProductPricingInterceptor } from './common/interceptors/product-pricing.interceptor';
 import {UserModule} from './user/user.module';
 import {ConfigModule, ConfigService} from '@nestjs/config'
 import {MongooseModule} from "@nestjs/mongoose";
@@ -51,9 +53,13 @@ import {PartnerModule} from './modules/partner/partner.module';
         ClientModule,
         DashboardModule,
         PartnerModule,
-
+    ],
+    providers: [
+        {
+            provide: APP_INTERCEPTOR,
+            useClass: ProductPricingInterceptor,
+        },
     ],
 })
-export class AppModule {
-}
+export class AppModule {}
 

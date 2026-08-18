@@ -34,6 +34,9 @@ export class Tenant {
   @Prop({ required: true })
   name: string;
 
+  @Prop({ type: String, enum: ['USD', 'UZS'], default: 'UZS' })
+  currency: 'USD' | 'UZS';
+
   @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'File', required: false, default: null })
   logo?: Types.ObjectId;
 

@@ -28,10 +28,10 @@ export class ProductOptionDto {
 }
 
 export class ProductVariantDto {
-  @ApiProperty({ description: 'Price of variant', example: 1200 })
+  @ApiProperty({ description: 'Price of variant', example: 1200, required: false })
   @IsNumber()
-  @IsNotEmpty()
-  price: number;
+  @IsOptional()
+  price?: number;
 
   @ApiProperty({ description: 'Discount price of variant', example: 1000, required: false })
   @IsNumber()
@@ -41,6 +41,11 @@ export class ProductVariantDto {
   @ApiProperty({ description: 'In stock status of variant', example: true, required: false })
   @IsOptional()
   inStock?: boolean;
+
+  @ApiProperty({ description: 'Cost price of variant', example: 800, required: false })
+  @IsNumber()
+  @IsOptional()
+  cost_price?: number;
 
   @ApiProperty({ description: 'Variant attributes', example: { Color: 'Gold', Storage: '256GB' } })
   @IsObject()
@@ -133,6 +138,15 @@ export class CreateProductDto {
   @ApiProperty({ description: 'In stock status of the product', example: true, required: false })
   @IsOptional()
   inStock?: boolean;
+
+  @ApiProperty({ description: 'Whether variants have their own prices', example: false, required: false })
+  @IsOptional()
+  hasVariantPricing?: boolean;
+
+  @ApiProperty({ description: 'Cost price of the product', example: 800, required: false })
+  @IsNumber()
+  @IsOptional()
+  cost_price?: number;
 }
 
 export class UpdateProductDto {
@@ -215,6 +229,15 @@ export class UpdateProductDto {
   @ApiProperty({ description: 'In stock status of the product', example: true, required: false })
   @IsOptional()
   inStock?: boolean;
+
+  @ApiProperty({ description: 'Whether variants have their own prices', example: false, required: false })
+  @IsOptional()
+  hasVariantPricing?: boolean;
+
+  @ApiProperty({ description: 'Cost price of the product', example: 800, required: false })
+  @IsNumber()
+  @IsOptional()
+  cost_price?: number;
 }
 
 export class BulkDiscountDto {

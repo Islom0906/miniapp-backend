@@ -34,6 +34,9 @@ export class OrderItem {
   @Prop({ required: true })
   price: number;
 
+  @Prop({ type: Number, required: false, default: 0 })
+  cost_price?: number;
+
   @Prop({ type: String, enum: OrderItemStatus, default: OrderItemStatus.PENDING })
   status: OrderItemStatus;
 }
