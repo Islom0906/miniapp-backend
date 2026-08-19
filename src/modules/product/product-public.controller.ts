@@ -73,13 +73,20 @@ export class ProductPublicController {
   @ApiOperation({ summary: 'Get all available dynamic filters (attributes) for a tenant (Storefront)' })
   @ApiQuery({ name: 'tenantId', required: true, description: 'Tenant ID' })
   @ApiQuery({ name: 'categoryId', required: false, description: 'Optional Category ID' })
+  @ApiQuery({ name: 'includeCounts', required: false, type: Boolean, description: 'Include count of products for each filter value' })
   async getFilters(
     @Query('tenantId') tenantId: string,
     @Query('categoryId') categoryId?: string,
+    @Query('includeCounts') includeCounts?: string,
   ) {
     if (!tenantId) {
       throw new BadRequestException('tenantId query parameter is required');
     }
+
+    if (includeCounts === 'true') {
+      return this.productService.getAvailableFiltersWithCounts(tenantId, categoryId);
+    }
+
     return this.productService.getAvailableFilters(tenantId, categoryId);
   }
 

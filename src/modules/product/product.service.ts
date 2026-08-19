@@ -279,6 +279,85 @@ export class ProductService {
     return filters;
   }
 
+  async getProductCountsByCategory(tenantId: string): Promise<Record<string, number>> {
+    const counts = await this.productModel.aggregate([
+      {
+        $match: {
+          tenantId: new Types.ObjectId(tenantId),
+          isDeleted: { $ne: true },
+          inStock: { $ne: false }
+        }
+      },
+      {
+        $group: {
+          _id: '$categoryId',
+          count: { $sum: 1 }
+        }
+      }
+    ]).exec();
+
+    const countsMap: Record<string, number> = {};
+    for (const item of counts) {
+      if (item._id) {
+        countsMap[item._id.toString()] = item.count;
+      }
+    }
+    return countsMap;
+  }
+
+  async getAvailableFiltersWithCounts(
+    tenantId: string,
+    categoryId?: string,
+  ): Promise<Record<string, { value: string; count: number }[]>> {
+    const match: any = {
+      tenantId: new Types.ObjectId(tenantId),
+      isDeleted: { $ne: true },
+      inStock: { $ne: false },
+      attributes: { $exists: true, $ne: null }
+    };
+
+    if (categoryId) {
+      match.categoryId = new Types.ObjectId(categoryId);
+    }
+
+    const result = await this.productModel.aggregate([
+      { $match: match },
+      { $project: { attributesArray: { $objectToArray: '$attributes' } } },
+      { $unwind: '$attributesArray' },
+      {
+        $group: {
+          _id: {
+            key: '$attributesArray.k',
+            value: '$attributesArray.v'
+          },
+          count: { $sum: 1 }
+        }
+      },
+      {
+        $group: {
+          _id: '$_id.key',
+          values: {
+            $push: {
+              value: '$_id.value',
+              count: '$count'
+            }
+          }
+        }
+      }
+    ]).exec();
+
+    const filters: Record<string, { value: string; count: number }[]> = {};
+    if (result && result.length > 0) {
+      for (const item of result) {
+        if (item._id && item.values) {
+          filters[item._id] = item.values;
+        }
+      }
+    }
+
+    return filters;
+  }
+
   async getPopularSearches(tenantId: string, limit = 10): Promise<SearchStatisticDocument[]> {
     return this.searchStatisticModel
       .find({

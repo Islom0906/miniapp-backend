@@ -15,7 +15,10 @@ export declare class ProductPublicController {
         minPrice: number;
         maxPrice: number;
     }>;
-    getFilters(tenantId: string, categoryId?: string): Promise<Record<string, string[]>>;
+    getFilters(tenantId: string, categoryId?: string, includeCounts?: string): Promise<Record<string, string[]> | Record<string, {
+        value: string;
+        count: number;
+    }[]>>;
     findOne(id: string): Promise<import("mongoose").Document<unknown, {}, import("./schemas/product.schema").Product, {}, import("mongoose").DefaultSchemaOptions> & import("./schemas/product.schema").Product & {
         _id: import("mongoose").Types.ObjectId;
     } & {

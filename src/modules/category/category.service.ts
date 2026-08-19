@@ -3,11 +3,13 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Category, CategoryDocument } from './schemas/category.schema';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/create-category.dto';
+import { ProductService } from '../product/product.service';
 
 @Injectable()
 export class CategoryService {
   constructor(
     @InjectModel(Category.name) private readonly categoryModel: Model<CategoryDocument>,
+    private readonly productService: ProductService,
   ) {}
 
   async create(createCategoryDto: CreateCategoryDto): Promise<CategoryDocument> {
@@ -21,10 +23,21 @@ export class CategoryService {
     return saved.populate('image');
   }
 
-  async findAllByTenant(tenantId: string): Promise<CategoryDocument[]> {
-    return this.categoryModel.find({ tenantId: new Types.ObjectId(tenantId), isDeleted: { $ne: true } })
+  async findAllByTenant(tenantId: string, includeProductCount = false): Promise<any[]> {
+    const categories = await this.categoryModel.find({ tenantId: new Types.ObjectId(tenantId), isDeleted: { $ne: true } })
       .populate('image')
       .exec();
+
+    if (!includeProductCount) {
+      return categories;
+    }
+
+    const countsMap = await this.productService.getProductCountsByCategory(tenantId);
+    return categories.map(cat => {
+      const plain = cat.toObject() as any;
+      plain.productCount = countsMap[plain._id.toString()] || 0;
+      return plain;
+    });
   }
 
   async findOne(id: string): Promise<CategoryDocument> {

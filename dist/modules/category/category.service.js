@@ -17,9 +17,11 @@ const common_1 = require("@nestjs/common");
 const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
 const category_schema_1 = require("./schemas/category.schema");
+const product_service_1 = require("../product/product.service");
 let CategoryService = class CategoryService {
-    constructor(categoryModel) {
+    constructor(categoryModel, productService) {
         this.categoryModel = categoryModel;
+        this.productService = productService;
     }
     async create(createCategoryDto) {
         const { tenantId, image, ...rest } = createCategoryDto;
@@ -31,10 +33,19 @@ let CategoryService = class CategoryService {
         const saved = await category.save();
         return saved.populate('image');
     }
-    async findAllByTenant(tenantId) {
-        return this.categoryModel.find({ tenantId: new mongoose_2.Types.ObjectId(tenantId), isDeleted: { $ne: true } })
+    async findAllByTenant(tenantId, includeProductCount = false) {
+        const categories = await this.categoryModel.find({ tenantId: new mongoose_2.Types.ObjectId(tenantId), isDeleted: { $ne: true } })
             .populate('image')
             .exec();
+        if (!includeProductCount) {
+            return categories;
+        }
+        const countsMap = await this.productService.getProductCountsByCategory(tenantId);
+        return categories.map(cat => {
+            const plain = cat.toObject();
+            plain.productCount = countsMap[plain._id.toString()] || 0;
+            return plain;
+        });
     }
     async findOne(id) {
         const category = await this.categoryModel.findOne({ _id: id, isDeleted: { $ne: true } })
@@ -72,6 +83,7 @@ exports.CategoryService = CategoryService;
 exports.CategoryService = CategoryService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, mongoose_1.InjectModel)(category_schema_1.Category.name)),
-    __metadata("design:paramtypes", [mongoose_2.Model])
+    __metadata("design:paramtypes", [mongoose_2.Model,
+        product_service_1.ProductService])
 ], CategoryService);
 //# sourceMappingURL=category.service.js.map

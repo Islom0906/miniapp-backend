@@ -13,13 +13,7 @@ export declare class TenantAdminController {
     private readonly productService;
     private readonly orderService;
     constructor(tenantService: TenantService, categoryService: CategoryService, productService: ProductService, orderService: OrderService);
-    getCategories(tenantId: string): Promise<(import("mongoose").Document<unknown, {}, import("../category/schemas/category.schema").Category, {}, import("mongoose").DefaultSchemaOptions> & import("../category/schemas/category.schema").Category & {
-        _id: import("mongoose").Types.ObjectId;
-    } & {
-        __v: number;
-    } & {
-        id: string;
-    })[]>;
+    getCategories(tenantId: string): Promise<any[]>;
     createCategory(dto: CreateCategoryDto): Promise<import("mongoose").Document<unknown, {}, import("../category/schemas/category.schema").Category, {}, import("mongoose").DefaultSchemaOptions> & import("../category/schemas/category.schema").Category & {
         _id: import("mongoose").Types.ObjectId;
     } & {

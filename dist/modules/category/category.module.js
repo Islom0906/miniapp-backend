@@ -12,6 +12,7 @@ const mongoose_1 = require("@nestjs/mongoose");
 const category_public_controller_1 = require("./category-public.controller");
 const category_service_1 = require("./category.service");
 const category_schema_1 = require("./schemas/category.schema");
+const product_module_1 = require("../product/product.module");
 let CategoryModule = class CategoryModule {
 };
 exports.CategoryModule = CategoryModule;
@@ -19,6 +20,7 @@ exports.CategoryModule = CategoryModule = __decorate([
     (0, common_1.Module)({
         imports: [
             mongoose_1.MongooseModule.forFeature([{ name: category_schema_1.Category.name, schema: category_schema_1.CategorySchema }]),
+            product_module_1.ProductModule,
         ],
         controllers: [category_public_controller_1.CategoryPublicController],
         providers: [category_service_1.CategoryService],

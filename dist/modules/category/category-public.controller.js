@@ -20,11 +20,12 @@ let CategoryPublicController = class CategoryPublicController {
     constructor(categoryService) {
         this.categoryService = categoryService;
     }
-    async findAll(tenantId) {
+    async findAll(tenantId, includeProductCount) {
         if (!tenantId) {
             throw new common_1.BadRequestException('tenantId query parameter is required');
         }
-        return this.categoryService.findAllByTenant(tenantId);
+        const withCount = includeProductCount === 'true';
+        return this.categoryService.findAllByTenant(tenantId, withCount);
     }
     async findOne(id) {
         return this.categoryService.findOne(id);
@@ -35,9 +36,11 @@ __decorate([
     (0, common_1.Get)(),
     (0, swagger_1.ApiOperation)({ summary: 'Retrieve all categories by Tenant ID (Storefront)' }),
     (0, swagger_1.ApiQuery)({ name: 'tenantId', required: true, description: 'Tenant ID' }),
+    (0, swagger_1.ApiQuery)({ name: 'includeProductCount', required: false, type: Boolean, description: 'Include product count in each category' }),
     __param(0, (0, common_1.Query)('tenantId')),
+    __param(1, (0, common_1.Query)('includeProductCount')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", Promise)
 ], CategoryPublicController.prototype, "findAll", null);
 __decorate([

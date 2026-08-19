@@ -26,6 +26,11 @@ export declare class ProductService {
         maxPrice: number;
     }>;
     getAvailableFilters(tenantId: string, categoryId?: string): Promise<Record<string, string[]>>;
+    getProductCountsByCategory(tenantId: string): Promise<Record<string, number>>;
+    getAvailableFiltersWithCounts(tenantId: string, categoryId?: string): Promise<Record<string, {
+        value: string;
+        count: number;
+    }[]>>;
     getPopularSearches(tenantId: string, limit?: number): Promise<SearchStatisticDocument[]>;
     getPopularProducts(tenantId: string, limit?: number): Promise<ProductDocument[]>;
     updateBulkDiscount(productIds: string[], discountPercent: number): Promise<{

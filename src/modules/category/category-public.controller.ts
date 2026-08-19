@@ -10,11 +10,16 @@ export class CategoryPublicController {
   @Get()
   @ApiOperation({ summary: 'Retrieve all categories by Tenant ID (Storefront)' })
   @ApiQuery({ name: 'tenantId', required: true, description: 'Tenant ID' })
-  async findAll(@Query('tenantId') tenantId: string) {
+  @ApiQuery({ name: 'includeProductCount', required: false, type: Boolean, description: 'Include product count in each category' })
+  async findAll(
+    @Query('tenantId') tenantId: string,
+    @Query('includeProductCount') includeProductCount?: string,
+  ) {
     if (!tenantId) {
       throw new BadRequestException('tenantId query parameter is required');
     }
-    return this.categoryService.findAllByTenant(tenantId);
+    const withCount = includeProductCount === 'true';
+    return this.categoryService.findAllByTenant(tenantId, withCount);
   }
 
   @Get(':id')
