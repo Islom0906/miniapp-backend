@@ -105,6 +105,12 @@ export class Product {
   viewsCount?: number;
 
   @Prop({ default: 0, index: true })
+  rating?: number;
+
+  @Prop({ default: 0, index: true })
+  reviewsCount?: number;
+
+  @Prop({ default: 0, index: true })
   discount_price?: number;
 
   @Prop({ default: 0 })

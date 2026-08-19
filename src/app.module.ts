@@ -19,6 +19,7 @@ import {BannerModule} from './modules/banner/banner.module';
 import {ClientModule} from './modules/client/client.module';
 import {DashboardModule} from './modules/dashboard/dashboard.module';
 import {PartnerModule} from './modules/partner/partner.module';
+import {CommentModule} from './modules/comment/comment.module';
 
 
 @Module({
@@ -53,6 +54,7 @@ import {PartnerModule} from './modules/partner/partner.module';
         ClientModule,
         DashboardModule,
         PartnerModule,
+        CommentModule,
     ],
     providers: [
         {
