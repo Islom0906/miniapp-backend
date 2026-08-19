@@ -144,13 +144,13 @@ async function seed() {
     {
       categoryName: 'Smartfonlar va Telefonlar',
       title: 'iPhone 15 Pro Max',
-      price: 15400000,
-      discount_price: 14500000,
-      cost_price: 13000000,
+      price: 14000000,
+      discount_price: 13000000,
+      cost_price: 11500000,
       hasVariantPricing: true,
       inStock: true,
       viewsCount: 245,
-      attributes: { Brand: 'Apple', Memory: '256GB', Color: 'Silver' },
+      attributes: { Brand: 'Apple', Memory: '128GB', Color: 'Silver' },
       text: 'Titan korpusli va A17 Pro chipli flagman smartfon.',
       characteristics: [
         { key: 'Ekran o\'lchami', value: '6.7 dyum' },
@@ -159,13 +159,17 @@ async function seed() {
       ],
       options: [
         { name: 'Color', values: ['Silver', 'Black'] },
-        { name: 'Memory', values: ['256GB', '512GB'] }
+        { name: 'Memory', values: ['128GB', '256GB', '512GB', '1TB'] }
       ],
       variants: [
+        { price: 14000000, discount_price: 13000000, cost_price: 11500000, inStock: true, attributes: { Color: 'Silver', Memory: '128GB' } },
+        { price: 14500000, discount_price: 13500000, cost_price: 12000000, inStock: true, attributes: { Color: 'Black', Memory: '128GB' } },
         { price: 15400000, discount_price: 14500000, cost_price: 13000000, inStock: true, attributes: { Color: 'Silver', Memory: '256GB' } },
-        { price: 15400000, discount_price: 14500000, cost_price: 13000000, inStock: true, attributes: { Color: 'Black', Memory: '256GB' } },
+        { price: 16000000, discount_price: 15000000, cost_price: 13500000, inStock: true, attributes: { Color: 'Black', Memory: '256GB' } },
         { price: 18200000, discount_price: 17200000, cost_price: 15500000, inStock: true, attributes: { Color: 'Silver', Memory: '512GB' } },
-        { price: 18200000, discount_price: 17200000, cost_price: 15500000, inStock: true, attributes: { Color: 'Black', Memory: '512GB' } }
+        { price: 19000000, discount_price: 18000000, cost_price: 16000000, inStock: true, attributes: { Color: 'Black', Memory: '512GB' } },
+        { price: 21000000, discount_price: 20000000, cost_price: 18000000, inStock: true, attributes: { Color: 'Silver', Memory: '1TB' } },
+        { price: 22000000, discount_price: 21000000, cost_price: 19000000, inStock: true, attributes: { Color: 'Black', Memory: '1TB' } }
       ]
     },
     {
