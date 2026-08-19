@@ -157,7 +157,10 @@ async function seed() {
       text: 'Titan korpusli va A17 Pro chipli flagman smartfon.',
       characteristics: [
         { key: 'Ekran o\'lchami', value: '6.7 dyum' },
-        { key: 'Og\'irligi', value: '221g' }
+        { key: 'Protsessor', value: 'Apple A17 Pro' },
+        { key: 'Batareya', value: '4441 mA/soat' },
+        { key: 'Og\'irligi', value: '221g' },
+        { key: 'Kamera', value: '48 MP + 12 MP + 12 MP' }
       ],
       options: [
         { name: 'Color', values: ['Silver', 'Black'] },
@@ -188,7 +191,11 @@ async function seed() {
       attributes: { Brand: 'Samsung', Memory: '256GB', Color: 'Black' },
       text: 'AI imkoniyatlari va 200MP kameraga ega bo\'lgan Samsung flagmani.',
       characteristics: [
-        { key: 'Ekran', value: '6.8 dyum Dynamic AMOLED' }
+        { key: 'Ekran', value: '6.8 dyum Dynamic AMOLED 2X 120Hz' },
+        { key: 'Protsessor', value: 'Snapdragon 8 Gen 3' },
+        { key: 'Batareya', value: '5000 mA/soat' },
+        { key: 'Og\'irligi', value: '232g' },
+        { key: 'Kamera', value: '200 MP + 50 MP + 12 MP + 10 MP' }
       ],
       options: [
         { name: 'Color', values: ['Black', 'Gray'] },
@@ -214,7 +221,11 @@ async function seed() {
       attributes: { Brand: 'Apple' },
       text: 'Professional vazifalar uchun mo\'ljallangan yuqori unumdorlikdagi noutbuk.',
       characteristics: [
-        { key: 'Ekran', value: '14.2 dyum Liquid Retina XDR' }
+        { key: 'Ekran', value: '14.2 dyum Liquid Retina XDR' },
+        { key: 'Protsessor', value: 'Apple M3 (8-core CPU)' },
+        { key: 'Xotira', value: '512GB / 1TB SSD' },
+        { key: 'Operativ xotira (RAM)', value: '8GB / 16GB' },
+        { key: 'Vazni', value: '1.55 kg' }
       ],
       options: [
         { name: 'RAM', values: ['8GB', '16GB'] },
@@ -240,7 +251,11 @@ async function seed() {
       attributes: { Brand: 'ASUS' },
       text: 'Harbiy standart darajasidagi mustahkamlik va yuqori gaming unumdorligi.',
       characteristics: [
-        { key: 'Ekran', value: '15.6 dyum 144Hz' }
+        { key: 'Ekran', value: '15.6 dyum Full HD 144Hz' },
+        { key: 'Protsessor', value: 'AMD Ryzen 7 / Intel Core i7' },
+        { key: 'Video karta', value: 'NVIDIA RTX 4050 / RTX 4060' },
+        { key: 'Xotira', value: '512GB SSD' },
+        { key: 'Operativ xotira', value: '16GB / 32GB DDR5' }
       ],
       options: [
         { name: 'RAM', values: ['16GB', '32GB'] },
@@ -266,7 +281,11 @@ async function seed() {
       attributes: { Brand: 'Apple' },
       text: 'Yangi S9 chipi va Double Tap imo-ishorasi bilan ishlaydigan original aqlli soat.',
       characteristics: [
-        { key: 'Ekran', value: 'OLED Retina Always-On' }
+        { key: 'Ekran', value: 'OLED Retina Always-On' },
+        { key: 'Korpus o\'lchami', value: '41mm / 45mm' },
+        { key: 'Suvga chidamlilik', value: 'WR50 (50 metrgacha)' },
+        { key: 'Aloqa', value: 'GPS / GPS + Cellular' },
+        { key: 'Datchiklar', value: 'Pulsometr, SpO2, EKG' }
       ],
       options: [
         { name: 'Size', values: ['41mm', '45mm'] },
@@ -292,7 +311,11 @@ async function seed() {
       attributes: { Brand: 'LG' },
       text: 'No Frost tizimi va Smart Inverter kompressorga ega zamonaviy muzlatgich.',
       characteristics: [
-        { key: 'Eritish tizimi', value: 'No Frost' }
+        { key: 'Hajmi', value: '340 L / 400 L' },
+        { key: 'Eritish tizimi', value: 'No Frost' },
+        { key: 'Energiya klassi', value: 'A++' },
+        { key: 'Kompressor turi', value: 'Smart Inverter' },
+        { key: 'Olchamlari', value: '186 x 59.5 x 68.2 sm' }
       ],
       options: [
         { name: 'Color', values: ['Black', 'Silver'] },
@@ -318,7 +341,11 @@ async function seed() {
       attributes: { Brand: 'Sony' },
       text: 'Bozordagi eng yaxshi shovqinni to\'suvchi (ANC) premium quloqchin.',
       characteristics: [
-        { key: 'Shovqinni to\'sish', value: 'Faol (ANC)' }
+        { key: 'Shovqinni to\'sish', value: 'Faol (ANC)' },
+        { key: 'Ishlash vaqti', value: '30 soatgacha (ANC yoqilganda)' },
+        { key: 'Ulanish', value: 'Bluetooth 5.2, USB Type-C' },
+        { key: 'Mikrofonlar soni', value: '8 ta (shovqinni to\'suvchi)' },
+        { key: 'Dinamik o\'lchami', value: '30 mm' }
       ],
       options: [
         { name: 'Color', values: ['Black', 'Silver'] }
@@ -341,7 +368,11 @@ async function seed() {
       attributes: { Brand: 'HP' },
       text: 'Hamyonbop va kuchli o\'yinbop (gaming) noutbuki.',
       characteristics: [
-        { key: 'Video karta', value: 'NVIDIA RTX 3050' }
+        { key: 'Ekran', value: '15.6 dyum Full HD 144Hz' },
+        { key: 'Protsessor', value: 'Intel Core i7-13700H' },
+        { key: 'Video karta', value: 'NVIDIA RTX 3050' },
+        { key: 'Xotira', value: '512GB / 1TB SSD' },
+        { key: 'Vazni', value: '2.29 kg' }
       ],
       options: [
         { name: 'Storage', values: ['512GB', '1TB'] }
@@ -368,7 +399,11 @@ async function seed() {
       attributes: { Brand: 'Apple' },
       text: 'Zamonaviy dizayn va dinamik orolchali (Dynamic Island) smartfon.',
       characteristics: [
-        { key: 'Ekran', value: '6.1 dyum OLED' }
+        { key: 'Ekran', value: '6.1 dyum Super Retina XDR OLED' },
+        { key: 'Protsessor', value: 'Apple A16 Bionic' },
+        { key: 'Batareya', value: '3349 mA/soat' },
+        { key: 'Kamera', value: '48 MP + 12 MP' },
+        { key: 'Vazni', value: '171g' }
       ],
       options: [
         { name: 'Color', values: ['Blue', 'Black'] }
@@ -391,7 +426,11 @@ async function seed() {
       attributes: { Brand: 'Xiaomi' },
       text: 'Hamyonbop narxda yuqori sifatli kamera va tezkor quvvatlash.',
       characteristics: [
-        { key: 'Ekran', value: '6.67 dyum AMOLED' }
+        { key: 'Ekran', value: '6.67 dyum AMOLED 120Hz' },
+        { key: 'Protsessor', value: 'MediaTek Helio G99 Ultra' },
+        { key: 'Batareya', value: '5000 mA/soat (67W tezkor)' },
+        { key: 'Kamera', value: '200 MP + 8 MP + 2 MP' },
+        { key: 'Og\'irligi', value: '188g' }
       ],
       options: [
         { name: 'Color', values: ['Black', 'Blue'] }
@@ -414,7 +453,11 @@ async function seed() {
       attributes: { Brand: 'Apple' },
       text: 'Yupqa, yengil va o\'ta samarador Apple noutbuki.',
       characteristics: [
-        { key: 'Ekran', value: '13.6 dyum Liquid Retina' }
+        { key: 'Ekran', value: '13.6 dyum Liquid Retina' },
+        { key: 'Protsessor', value: 'Apple M2 (8-core CPU)' },
+        { key: 'Xotira', value: '256GB SSD' },
+        { key: 'Vazni', value: '1.24 kg' },
+        { key: 'Ishlash vaqti', value: '18 soatgacha batareya quvvati' }
       ],
       options: [
         { name: 'Color', values: ['Midnight', 'Space Gray'] }
@@ -437,7 +480,11 @@ async function seed() {
       attributes: { Brand: 'Lenovo' },
       text: 'O\'qish va kundalik ofis ishlari uchun qulay noutbuk.',
       characteristics: [
-        { key: 'Ekran', value: '15.6 dyum Full HD' }
+        { key: 'Ekran', value: '15.6 dyum Full HD IPS' },
+        { key: 'Protsessor', value: 'Intel Core i5-1135G7' },
+        { key: 'Operativ xotira', value: '8GB DDR4' },
+        { key: 'Xotira', value: '512GB SSD' },
+        { key: 'Vazni', value: '1.65 kg' }
       ],
       options: [
         { name: 'Color', values: ['Grey', 'Blue'] }
@@ -460,7 +507,11 @@ async function seed() {
       attributes: { Brand: 'Apple' },
       text: 'Spatial Audio texnologiyasiga ega simsiz original quloqchinlar.',
       characteristics: [
-        { key: 'Suvdan himoya', value: 'IPX4' }
+        { key: 'Ishlash vaqti', value: '6 soatgacha (keys bilan 30 soat)' },
+        { key: 'Suvdan himoya', value: 'IPX4 (ter va yomg\'ir)' },
+        { key: 'Mikrofonlar', value: 'Ikkita yo\'naltirilgan mikrofon' },
+        { key: 'Zaryadlash turi', value: 'MagSafe / Lightning simsiz keys' },
+        { key: 'Datchiklar', value: 'Terini aniqlash datchigi' }
       ],
       options: [
         { name: 'Charging Case', values: ['MagSafe', 'Lightning'] }
@@ -483,7 +534,11 @@ async function seed() {
       attributes: { Brand: 'JBL' },
       text: 'Kuchli bas va chang-suvdan himoyaga ega portativ kolonka.',
       characteristics: [
-        { key: 'Suvdan himoya', value: 'IP67' }
+        { key: 'Quvvati', value: '40 W RMS' },
+        { key: 'Batareya sig\'imi', value: '7500 mA/soat' },
+        { key: 'Ishlash vaqti', value: '20 soatgacha' },
+        { key: 'Himoya klassi', value: 'IP67 (suv va chang)' },
+        { key: 'Powerbank funksiyasi', value: 'Mavjud (USB-A chiqishi)' }
       ],
       options: [
         { name: 'Color', values: ['Black', 'Blue', 'Red'] }
@@ -507,7 +562,11 @@ async function seed() {
       attributes: { Brand: 'Artel' },
       text: '35 kv.m gacha bo\'lgan xonalarni sovutish va isitish uchun mos konditsioner.',
       characteristics: [
-        { key: 'Maydon', value: '35 kv.m' }
+        { key: 'Maydon', value: '35 kv.m gacha' },
+        { key: 'Sovutish quvvati', value: '12000 BTU' },
+        { key: 'Isitish quvvati', value: '12500 BTU' },
+        { key: 'Freon turi', value: 'R410A' },
+        { key: 'Kompressor', value: 'GMCC (Toshiba)' }
       ],
       options: [
         { name: 'Color', values: ['White', 'Silver'] }
@@ -530,7 +589,11 @@ async function seed() {
       attributes: { Brand: 'Samsung' },
       text: 'Sog\'liqni va uyquni monitoring qiluvchi zamonaviy aqlli soat.',
       characteristics: [
-        { key: 'Ekran', value: 'Super AMOLED' }
+        { key: 'Ekran', value: 'Super AMOLED (Always-on)' },
+        { key: 'Operatsion tizim', value: 'Wear OS (Powered by Samsung)' },
+        { key: 'Batareya', value: '425 mA/soat' },
+        { key: 'Himoya klassi', value: 'IP68 / 5ATM' },
+        { key: 'Datchiklar', value: 'BIA tana tarkibi analizi, EKG, uyqu' }
       ],
       options: [
         { name: 'Color', values: ['Graphite', 'Silver'] }
@@ -557,7 +620,11 @@ async function seed() {
       attributes: { Brand: 'Honor' },
       text: 'Zarbalarga o\'ta chidamli ekran va chiroyli dizaynga ega smartfon.',
       characteristics: [
-        { key: 'Ekran', value: '6.78 dyum AMOLED 120Hz' }
+        { key: 'Ekran', value: '6.78 dyum AMOLED 1.5K 120Hz' },
+        { key: 'Batareya', value: '5800 mA/soat (35W tezkor)' },
+        { key: 'Protsessor', value: 'Snapdragon 6 Gen 1' },
+        { key: 'Xotira', value: '256GB SSD / 12GB RAM' },
+        { key: 'Kamera', value: '108 MP + 5 MP + 2 MP' }
       ],
       options: [],
       variants: []
@@ -575,7 +642,11 @@ async function seed() {
       attributes: { Brand: 'Xiaomi' },
       text: 'Telefoningizni tezkor quvvatlovchi ixcham tashqi akkumulyator.',
       characteristics: [
-        { key: 'Sig\'imi', value: '10000 mA/soat' }
+        { key: 'Sig\'imi', value: '10000 mA/soat (37Wh)' },
+        { key: 'Kirish portlari', value: 'USB-C (22.5W tezkor)' },
+        { key: 'Chiqish portlari', value: 'USB-A (x2), USB-C (x1)' },
+        { key: 'Quvvati', value: '20W max' },
+        { key: 'Himoya', value: '9 bosqichli qisqa tutashuvdan himoya' }
       ],
       options: [],
       variants: []
@@ -593,7 +664,11 @@ async function seed() {
       attributes: { Brand: 'Samsung' },
       text: 'EcoBubble va bug\' bilan yuvish funksiyasiga ega kir yuvish mashinasi.',
       characteristics: [
-        { key: 'Sig\'imi', value: '8 kg' }
+        { key: 'Sig\'imi', value: '8 kg' },
+        { key: 'Aylanish tezligi', value: '1200 aylanma/daqiqa' },
+        { key: 'Dvigatel turi', value: 'Inverter (10 yil kafolat)' },
+        { key: 'Texnologiya', value: 'EcoBubble (chuqur tozalash)' },
+        { key: 'Bug\' funksiyasi', value: 'Mavjud (gigienik tozalash)' }
       ],
       options: [],
       variants: []
@@ -611,7 +686,11 @@ async function seed() {
       attributes: { Brand: 'Xiaomi' },
       text: 'Katta ekran va uzoq vaqt ishlovchi akkumulyatorga ega smart soat.',
       characteristics: [
-        { key: 'Ekran', value: '1.97 dyum AMOLED' }
+        { key: 'Ekran', value: '1.97 dyum AMOLED 60Hz' },
+        { key: 'Ishlash vaqti', value: '20 kungacha (oddiy rejimda)' },
+        { key: 'Aloqa', value: 'Bluetooth 5.3 (qo\'ng\'iroqlar)' },
+        { key: 'Navigatsiya', value: 'Ichki GPS datchik' },
+        { key: 'Himoya', value: '5ATM (50 metrgacha suv o\'tkazmaydi)' }
       ],
       options: [],
       variants: []
@@ -629,7 +708,11 @@ async function seed() {
       attributes: { Brand: 'Xiaomi' },
       text: 'Yuqori tezlik va barqaror ulanish ta\'minlovchi Wi-Fi router.',
       characteristics: [
-        { key: 'Tezlik', value: '300 Mbps gacha' }
+        { key: 'Chastotasi', value: '2.4 GHz' },
+        { key: 'Antennalar soni', value: '4 ta tashqi antenna' },
+        { key: 'RAM', value: '64MB DDR2' },
+        { key: 'Maksimal tezlik', value: '300 Mbps gacha' },
+        { key: 'Ulanishlar soni', value: '64 tagacha ulanadigan qurilmalar' }
       ],
       options: [],
       variants: []
@@ -647,7 +730,11 @@ async function seed() {
       attributes: { Brand: 'JBL' },
       text: 'Ixcham va o\'ta baland basga ega bo\'lgan suv o\'tkazmaydigan kolonka.',
       characteristics: [
-        { key: 'Suvdan himoya', value: 'IP67' }
+        { key: 'Quvvati', value: '4.2 W RMS' },
+        { key: 'Ishlash vaqti', value: '5 soatgacha' },
+        { key: 'Suvdan himoya', value: 'IP67' },
+        { key: 'Ulanish', value: 'Bluetooth 5.1' },
+        { key: 'Olchamlari', value: '8.75 x 7.5 x 4.13 sm' }
       ],
       options: [],
       variants: []
@@ -665,7 +752,11 @@ async function seed() {
       attributes: { Brand: 'Apple' },
       text: 'iPhone va iPad uchun moslashtirilgan original tezkor quvvatlagich.',
       characteristics: [
-        { key: 'Quvvati', value: '20W' }
+        { key: 'Kirish kuchlanishi', value: '100-240V' },
+        { key: 'Chiqish quvvati', value: '20W max' },
+        { key: 'Port turi', value: 'USB-C' },
+        { key: 'Tezkor quvvatlash protokoli', value: 'Power Delivery (PD)' },
+        { key: 'Mos keluvchi qurilmalar', value: 'iPhone 8 va undan keyingi modellar' }
       ],
       options: [],
       variants: []
@@ -683,7 +774,11 @@ async function seed() {
       attributes: { Brand: 'Samsung' },
       text: 'Samsung qurilmalari uchun Type-C portli original tezkor quvvatlagich.',
       characteristics: [
-        { key: 'Quvvati', value: '25W' }
+        { key: 'Kirish', value: '100-240V' },
+        { key: 'Chiqish quvvati', value: '25W max' },
+        { key: 'Port', value: 'USB Type-C' },
+        { key: 'Tezkor quvvatlash texnologiyasi', value: 'Super Fast Charging (PD 3.0 PPS)' },
+        { key: 'Mos keluvchi qurilmalar', value: 'Galaxy S seriyasi va boshqa Type-C' }
       ],
       options: [],
       variants: []
