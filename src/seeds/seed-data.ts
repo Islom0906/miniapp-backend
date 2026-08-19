@@ -140,7 +140,10 @@ async function seed() {
 
   // 3. Define Product Data linked to created categories
   const productsData = [
-    // 1. Smartfonlar va Telefonlar
+    // ==========================================
+    // CASE 1: Different Variant Pricing (8 products)
+    // ==========================================
+    // 1. iPhone 15 Pro Max
     {
       categoryName: 'Smartfonlar va Telefonlar',
       title: 'iPhone 15 Pro Max',
@@ -154,8 +157,7 @@ async function seed() {
       text: 'Titan korpusli va A17 Pro chipli flagman smartfon.',
       characteristics: [
         { key: 'Ekran o\'lchami', value: '6.7 dyum' },
-        { key: 'Og\'irligi', value: '221g' },
-        { key: 'Batareya', value: '4441 mA/soat' }
+        { key: 'Og\'irligi', value: '221g' }
       ],
       options: [
         { name: 'Color', values: ['Silver', 'Black'] },
@@ -173,30 +175,7 @@ async function seed() {
         { price: 19000000, discount_price: 18000000, cost_price: 16000000, inStock: true, attributes: { Color: 'Black', Memory: '256GB', Material: 'Aluminum' } }
       ]
     },
-    {
-      categoryName: 'Smartfonlar va Telefonlar',
-      title: 'iPhone 15',
-      price: 11200000,
-      discount_price: 10500000,
-      cost_price: 9000000,
-      hasVariantPricing: false,
-      inStock: true,
-      viewsCount: 120,
-      attributes: { Brand: 'Apple', Memory: '128GB', Color: 'Blue' },
-      text: 'Zamonaviy dizayn va dinamik orolchali (Dynamic Island) smartfon.',
-      characteristics: [
-        { key: 'Ekran', value: '6.1 dyum OLED' },
-        { key: 'Og\'irligi', value: '171g' },
-        { key: 'Kamera', value: '48MP + 12MP' }
-      ],
-      options: [
-        { name: 'Color', values: ['Blue', 'Black'] }
-      ],
-      variants: [
-        { inStock: true, attributes: { Color: 'Blue' } },
-        { inStock: true, attributes: { Color: 'Black' } }
-      ]
-    },
+    // 2. Samsung Galaxy S24 Ultra
     {
       categoryName: 'Smartfonlar va Telefonlar',
       title: 'Samsung Galaxy S24 Ultra',
@@ -206,21 +185,200 @@ async function seed() {
       hasVariantPricing: true,
       inStock: true,
       viewsCount: 189,
-      attributes: { Brand: 'Samsung', Memory: '512GB', Color: 'Black' },
+      attributes: { Brand: 'Samsung', Memory: '256GB', Color: 'Black' },
       text: 'AI imkoniyatlari va 200MP kameraga ega bo\'lgan Samsung flagmani.',
       characteristics: [
-        { key: 'Ekran', value: '6.8 dyum Dynamic AMOLED' },
-        { key: 'Protsessor', value: 'Snapdragon 8 Gen 3' },
-        { key: 'Og\'irligi', value: '232g' }
+        { key: 'Ekran', value: '6.8 dyum Dynamic AMOLED' }
       ],
       options: [
-        { name: 'Color', values: ['Black', 'Gray'] }
+        { name: 'Color', values: ['Black', 'Gray'] },
+        { name: 'Memory', values: ['256GB', '512GB'] }
       ],
       variants: [
-        { price: 14800000, discount_price: 13900000, cost_price: 12000000, inStock: true, attributes: { Color: 'Black' } },
-        { price: 15500000, discount_price: 14600000, cost_price: 12800000, inStock: true, attributes: { Color: 'Gray' } }
+        { price: 14800000, discount_price: 13900000, cost_price: 12000000, inStock: true, attributes: { Color: 'Black', Memory: '256GB' } },
+        { price: 15000000, discount_price: 14100000, cost_price: 12200000, inStock: true, attributes: { Color: 'Gray', Memory: '256GB' } },
+        { price: 16800000, discount_price: 15900000, cost_price: 14000000, inStock: true, attributes: { Color: 'Black', Memory: '512GB' } },
+        { price: 17000000, discount_price: 16100000, cost_price: 14200000, inStock: true, attributes: { Color: 'Gray', Memory: '512GB' } }
       ]
     },
+    // 3. MacBook Pro M3
+    {
+      categoryName: 'Noutbuklar va Kompyuterlar',
+      title: 'MacBook Pro M3',
+      price: 24000000,
+      discount_price: 23000000,
+      cost_price: 20000000,
+      hasVariantPricing: true,
+      inStock: true,
+      viewsCount: 310,
+      attributes: { Brand: 'Apple' },
+      text: 'Professional vazifalar uchun mo\'ljallangan yuqori unumdorlikdagi noutbuk.',
+      characteristics: [
+        { key: 'Ekran', value: '14.2 dyum Liquid Retina XDR' }
+      ],
+      options: [
+        { name: 'RAM', values: ['8GB', '16GB'] },
+        { name: 'SSD', values: ['512GB', '1TB'] }
+      ],
+      variants: [
+        { price: 24000000, discount_price: 23000000, cost_price: 20000000, inStock: true, attributes: { RAM: '8GB', SSD: '512GB' } },
+        { price: 26500000, discount_price: 25500000, cost_price: 22000000, inStock: true, attributes: { RAM: '16GB', SSD: '512GB' } },
+        { price: 28000000, discount_price: 27000000, cost_price: 23500000, inStock: true, attributes: { RAM: '8GB', SSD: '1TB' } },
+        { price: 30500000, discount_price: 29500000, cost_price: 25500000, inStock: true, attributes: { RAM: '16GB', SSD: '1TB' } }
+      ]
+    },
+    // 4. ASUS TUF Gaming A15
+    {
+      categoryName: 'Noutbuklar va Kompyuterlar',
+      title: 'ASUS TUF Gaming A15',
+      price: 11500000,
+      discount_price: 11000000,
+      cost_price: 9500000,
+      hasVariantPricing: true,
+      inStock: true,
+      viewsCount: 154,
+      attributes: { Brand: 'ASUS' },
+      text: 'Harbiy standart darajasidagi mustahkamlik va yuqori gaming unumdorligi.',
+      characteristics: [
+        { key: 'Ekran', value: '15.6 dyum 144Hz' }
+      ],
+      options: [
+        { name: 'RAM', values: ['16GB', '32GB'] },
+        { name: 'GPU', values: ['RTX 4050', 'RTX 4060'] }
+      ],
+      variants: [
+        { price: 11500000, discount_price: 11000000, cost_price: 9500000, inStock: true, attributes: { RAM: '16GB', GPU: 'RTX 4050' } },
+        { price: 12800000, discount_price: 12200000, cost_price: 10500000, inStock: true, attributes: { RAM: '32GB', GPU: 'RTX 4050' } },
+        { price: 13500000, discount_price: 12900000, cost_price: 11200000, inStock: true, attributes: { RAM: '16GB', GPU: 'RTX 4060' } },
+        { price: 14800000, discount_price: 14100000, cost_price: 12200000, inStock: true, attributes: { RAM: '32GB', GPU: 'RTX 4060' } }
+      ]
+    },
+    // 5. Apple Watch Series 9
+    {
+      categoryName: 'Smart Soatlar',
+      title: 'Apple Watch Series 9',
+      price: 5200000,
+      discount_price: 4900000,
+      cost_price: 4200000,
+      hasVariantPricing: true,
+      inStock: true,
+      viewsCount: 220,
+      attributes: { Brand: 'Apple' },
+      text: 'Yangi S9 chipi va Double Tap imo-ishorasi bilan ishlaydigan original aqlli soat.',
+      characteristics: [
+        { key: 'Ekran', value: 'OLED Retina Always-On' }
+      ],
+      options: [
+        { name: 'Size', values: ['41mm', '45mm'] },
+        { name: 'Connectivity', values: ['GPS', 'Cellular'] }
+      ],
+      variants: [
+        { price: 5200000, discount_price: 4900000, cost_price: 4200000, inStock: true, attributes: { Size: '41mm', Connectivity: 'GPS' } },
+        { price: 5800000, discount_price: 5500000, cost_price: 4800000, inStock: true, attributes: { Size: '45mm', Connectivity: 'GPS' } },
+        { price: 6500000, discount_price: 6100000, cost_price: 5400000, inStock: true, attributes: { Size: '41mm', Connectivity: 'Cellular' } },
+        { price: 7100000, discount_price: 6700000, cost_price: 5900000, inStock: true, attributes: { Size: '45mm', Connectivity: 'Cellular' } }
+      ]
+    },
+    // 6. LG Muzlatgich Smart
+    {
+      categoryName: 'Maishiy Texnika',
+      title: 'LG Muzlatgich Smart',
+      price: 12000000,
+      discount_price: 11500000,
+      cost_price: 9600000,
+      hasVariantPricing: true,
+      inStock: true,
+      viewsCount: 165,
+      attributes: { Brand: 'LG' },
+      text: 'No Frost tizimi va Smart Inverter kompressorga ega zamonaviy muzlatgich.',
+      characteristics: [
+        { key: 'Eritish tizimi', value: 'No Frost' }
+      ],
+      options: [
+        { name: 'Color', values: ['Black', 'Silver'] },
+        { name: 'Capacity', values: ['340L', '400L'] }
+      ],
+      variants: [
+        { price: 12500000, discount_price: 11900000, cost_price: 10000000, inStock: true, attributes: { Color: 'Black', Capacity: '340L' } },
+        { price: 12000000, discount_price: 11500000, cost_price: 9600000, inStock: true, attributes: { Color: 'Silver', Capacity: '340L' } },
+        { price: 14500000, discount_price: 13900000, cost_price: 11800000, inStock: true, attributes: { Color: 'Black', Capacity: '400L' } },
+        { price: 14000000, discount_price: 13400000, cost_price: 11400000, inStock: true, attributes: { Color: 'Silver', Capacity: '400L' } }
+      ]
+    },
+    // 7. Sony WH-1000XM5
+    {
+      categoryName: 'Aksessuarlar va Quloqchinlar',
+      title: 'Sony WH-1000XM5',
+      price: 4900000,
+      discount_price: 4500000,
+      cost_price: 3800000,
+      hasVariantPricing: true,
+      inStock: true,
+      viewsCount: 320,
+      attributes: { Brand: 'Sony' },
+      text: 'Bozordagi eng yaxshi shovqinni to\'suvchi (ANC) premium quloqchin.',
+      characteristics: [
+        { key: 'Shovqinni to\'sish', value: 'Faol (ANC)' }
+      ],
+      options: [
+        { name: 'Color', values: ['Black', 'Silver'] }
+      ],
+      variants: [
+        { price: 4900000, discount_price: 4500000, cost_price: 3800000, inStock: true, attributes: { Color: 'Black' } },
+        { price: 5100000, discount_price: 4700000, cost_price: 4000000, inStock: true, attributes: { Color: 'Silver' } }
+      ]
+    },
+    // 8. HP Victus 15
+    {
+      categoryName: 'Noutbuklar va Kompyuterlar',
+      title: 'HP Victus 15',
+      price: 9800000,
+      discount_price: 9300000,
+      cost_price: 8000000,
+      hasVariantPricing: true,
+      inStock: true,
+      viewsCount: 145,
+      attributes: { Brand: 'HP' },
+      text: 'Hamyonbop va kuchli o\'yinbop (gaming) noutbuki.',
+      characteristics: [
+        { key: 'Video karta', value: 'NVIDIA RTX 3050' }
+      ],
+      options: [
+        { name: 'Storage', values: ['512GB', '1TB'] }
+      ],
+      variants: [
+        { price: 9800000, discount_price: 9300000, cost_price: 8000000, inStock: true, attributes: { Storage: '512GB' } },
+        { price: 10800000, discount_price: 10200000, cost_price: 8800000, inStock: true, attributes: { Storage: '1TB' } }
+      ]
+    },
+
+    // ==========================================
+    // CASE 2: Same Pricing for All Variants (8 products)
+    // ==========================================
+    // 9. iPhone 15
+    {
+      categoryName: 'Smartfonlar va Telefonlar',
+      title: 'iPhone 15',
+      price: 11200000,
+      discount_price: 10500000,
+      cost_price: 9000000,
+      hasVariantPricing: false,
+      inStock: true,
+      viewsCount: 120,
+      attributes: { Brand: 'Apple' },
+      text: 'Zamonaviy dizayn va dinamik orolchali (Dynamic Island) smartfon.',
+      characteristics: [
+        { key: 'Ekran', value: '6.1 dyum OLED' }
+      ],
+      options: [
+        { name: 'Color', values: ['Blue', 'Black'] }
+      ],
+      variants: [
+        { inStock: true, attributes: { Color: 'Blue' } },
+        { inStock: true, attributes: { Color: 'Black' } }
+      ]
+    },
+    // 10. Redmi Note 13 Pro
     {
       categoryName: 'Smartfonlar va Telefonlar',
       title: 'Redmi Note 13 Pro',
@@ -230,12 +388,10 @@ async function seed() {
       hasVariantPricing: false,
       inStock: true,
       viewsCount: 88,
-      attributes: { Brand: 'Xiaomi', Memory: '256GB', Color: 'Black' },
+      attributes: { Brand: 'Xiaomi' },
       text: 'Hamyonbop narxda yuqori sifatli kamera va tezkor quvvatlash.',
       characteristics: [
-        { key: 'Ekran', value: '6.67 dyum AMOLED' },
-        { key: 'Kamera', value: '200MP' },
-        { key: 'Batareya', value: '5000 mA/soat' }
+        { key: 'Ekran', value: '6.67 dyum AMOLED' }
       ],
       options: [
         { name: 'Color', values: ['Black', 'Blue'] }
@@ -245,207 +401,292 @@ async function seed() {
         { inStock: true, attributes: { Color: 'Blue' } }
       ]
     },
-    {
-      categoryName: 'Smartfonlar va Telefonlar',
-      title: 'Honor X9b',
-      price: 3800000,
-      inStock: false, // Out of stock to test this field
-      viewsCount: 95,
-      attributes: { Brand: 'Honor', Memory: '256GB', Color: 'Gold' },
-      text: 'Zarbalarga o\'ta chidamli ekran va chiroyli dizaynga ega smartfon.',
-      characteristics: [
-        { key: 'Ekran', value: '6.78 dyum AMOLED 120Hz' },
-        { key: 'Batareya', value: '5800 mA/soat' },
-        { key: 'Protsessor', value: 'Snapdragon 6 Gen 1' }
-      ]
-    },
-
-    // 2. Noutbuklar va Kompyuterlar
+    // 11. MacBook Air M2
     {
       categoryName: 'Noutbuklar va Kompyuterlar',
       title: 'MacBook Air M2',
       price: 13500000,
-      attributes: { Brand: 'Apple', RAM: '8GB', CPU: 'Apple M2' },
+      discount_price: 12900000,
+      cost_price: 11000000,
+      hasVariantPricing: false,
+      inStock: true,
+      viewsCount: 195,
+      attributes: { Brand: 'Apple' },
       text: 'Yupqa, yengil va o\'ta samarador Apple noutbuki.',
       characteristics: [
-        { key: 'Ekran', value: '13.6 dyum Liquid Retina' },
-        { key: 'Xotira', value: '256GB SSD' },
-        { key: 'Vazni', value: '1.24 kg' }
+        { key: 'Ekran', value: '13.6 dyum Liquid Retina' }
+      ],
+      options: [
+        { name: 'Color', values: ['Midnight', 'Space Gray'] }
+      ],
+      variants: [
+        { inStock: true, attributes: { Color: 'Midnight' } },
+        { inStock: true, attributes: { Color: 'Space Gray' } }
       ]
     },
-    {
-      categoryName: 'Noutbuklar va Kompyuterlar',
-      title: 'MacBook Pro M3',
-      price: 24000000,
-      attributes: { Brand: 'Apple', RAM: '16GB', CPU: 'Apple M3' },
-      text: 'Professional vazifalar uchun mo\'ljallangan yuqori unumdorlikdagi noutbuk.',
-      characteristics: [
-        { key: 'Ekran', value: '14.2 dyum Liquid Retina XDR' },
-        { key: 'Xotira', value: '512GB SSD' },
-        { key: 'Vazni', value: '1.55 kg' }
-      ]
-    },
-    {
-      categoryName: 'Noutbuklar va Kompyuterlar',
-      title: 'HP Victus 15',
-      price: 9800000,
-      attributes: { Brand: 'HP', RAM: '16GB', CPU: 'Intel i7' },
-      text: 'Hamyonbop va kuchli o\'yinbop (gaming) noutbuki.',
-      characteristics: [
-        { key: 'Ekran', value: '15.6 dyum Full HD 144Hz' },
-        { key: 'Video karta', value: 'NVIDIA RTX 3050' },
-        { key: 'Xotira', value: '512GB SSD' }
-      ]
-    },
+    // 12. Lenovo IdeaPad 3
     {
       categoryName: 'Noutbuklar va Kompyuterlar',
       title: 'Lenovo IdeaPad 3',
       price: 5200000,
-      attributes: { Brand: 'Lenovo', RAM: '8GB', CPU: 'Intel i5' },
+      discount_price: 0,
+      cost_price: 4200000,
+      hasVariantPricing: false,
+      inStock: true,
+      viewsCount: 110,
+      attributes: { Brand: 'Lenovo' },
       text: 'O\'qish va kundalik ofis ishlari uchun qulay noutbuk.',
       characteristics: [
-        { key: 'Ekran', value: '15.6 dyum Full HD' },
-        { key: 'Xotira', value: '512GB SSD' },
-        { key: 'Rang', value: 'Grey' }
+        { key: 'Ekran', value: '15.6 dyum Full HD' }
+      ],
+      options: [
+        { name: 'Color', values: ['Grey', 'Blue'] }
+      ],
+      variants: [
+        { inStock: true, attributes: { Color: 'Grey' } },
+        { inStock: true, attributes: { Color: 'Blue' } }
       ]
     },
-    {
-      categoryName: 'Noutbuklar va Kompyuterlar',
-      title: 'ASUS TUF Gaming A15',
-      price: 11500000,
-      attributes: { Brand: 'ASUS', RAM: '16GB', CPU: 'Intel i7' },
-      text: 'Harbiy standart darajasidagi mustahkamlik va yuqori gaming unumdorligi.',
-      characteristics: [
-        { key: 'Ekran', value: '15.6 dyum 144Hz' },
-        { key: 'Video karta', value: 'RTX 4050' },
-        { key: 'Xotira', value: '512GB SSD' }
-      ]
-    },
-
-    // 3. Aksessuarlar va Quloqchinlar
+    // 13. Apple AirPods 3
     {
       categoryName: 'Aksessuarlar va Quloqchinlar',
       title: 'Apple AirPods 3',
       price: 2400000,
-      attributes: { Brand: 'Apple', Type: 'Quloqchinlar' },
+      discount_price: 2200000,
+      cost_price: 1800000,
+      hasVariantPricing: false,
+      inStock: true,
+      viewsCount: 140,
+      attributes: { Brand: 'Apple' },
       text: 'Spatial Audio texnologiyasiga ega simsiz original quloqchinlar.',
       characteristics: [
-        { key: 'Ishlash vaqti', value: '6 soatgacha' },
-        { key: 'Keys bilan ishlash', value: '30 soatgacha' },
         { key: 'Suvdan himoya', value: 'IPX4' }
+      ],
+      options: [
+        { name: 'Charging Case', values: ['MagSafe', 'Lightning'] }
+      ],
+      variants: [
+        { inStock: true, attributes: { 'Charging Case': 'MagSafe' } },
+        { inStock: true, attributes: { 'Charging Case': 'Lightning' } }
       ]
     },
-    {
-      categoryName: 'Aksessuarlar va Quloqchinlar',
-      title: 'Sony WH-1000XM5',
-      price: 4900000,
-      attributes: { Brand: 'Sony', Type: 'Quloqchinlar' },
-      text: 'Bozordagi eng yaxshi shovqinni to\'suvchi (ANC) premium quloqchin.',
-      characteristics: [
-        { key: 'Shovqinni to\'sish', value: 'Faol (ANC)' },
-        { key: 'Ishlash vaqti', value: '30 soatgacha' },
-        { key: 'Ulanish', value: 'Bluetooth 5.2' }
-      ]
-    },
+    // 14. JBL Charge 5
     {
       categoryName: 'Aksessuarlar va Quloqchinlar',
       title: 'JBL Charge 5',
       price: 1800000,
-      attributes: { Brand: 'JBL', Type: 'Speaker' },
+      discount_price: 0,
+      cost_price: 1400000,
+      hasVariantPricing: false,
+      inStock: true,
+      viewsCount: 98,
+      attributes: { Brand: 'JBL' },
       text: 'Kuchli bas va chang-suvdan himoyaga ega portativ kolonka.',
       characteristics: [
-        { key: 'Quvvati', value: '40W' },
-        { key: 'Suvdan himoya', value: 'IP67' },
-        { key: 'Ishlash vaqti', value: '20 soatgacha' }
+        { key: 'Suvdan himoya', value: 'IP67' }
+      ],
+      options: [
+        { name: 'Color', values: ['Black', 'Blue', 'Red'] }
+      ],
+      variants: [
+        { inStock: true, attributes: { Color: 'Black' } },
+        { inStock: true, attributes: { Color: 'Blue' } },
+        { inStock: true, attributes: { Color: 'Red' } }
       ]
     },
-    {
-      categoryName: 'Aksessuarlar va Quloqchinlar',
-      title: 'Xiaomi Mi 20W Powerbank',
-      price: 350000,
-      attributes: { Brand: 'Xiaomi', Type: 'Powerbank' },
-      text: 'Telefoningizni tezkor quvvatlovchi ixcham tashqi akkumulyator.',
-      characteristics: [
-        { key: 'Sig\'imi', value: '10000 mA/soat' },
-        { key: 'Quvvati', value: '20W' },
-        { key: 'Portlar', value: 'USB-A, USB-C' }
-      ]
-    },
-
-    // 4. Maishiy Texnika
+    // 15. Artel Konditsioner 12
     {
       categoryName: 'Maishiy Texnika',
       title: 'Artel Konditsioner 12',
       price: 4500000,
-      attributes: { Brand: 'Artel', Color: 'White' },
+      discount_price: 0,
+      cost_price: 3600000,
+      hasVariantPricing: false,
+      inStock: true,
+      viewsCount: 75,
+      attributes: { Brand: 'Artel' },
       text: '35 kv.m gacha bo\'lgan xonalarni sovutish va isitish uchun mos konditsioner.',
       characteristics: [
-        { key: 'Maydon', value: '35 kv.m' },
-        { key: 'Invertor', value: 'Yo\'q' },
-        { key: 'Freon turi', value: 'R410A' }
+        { key: 'Maydon', value: '35 kv.m' }
+      ],
+      options: [
+        { name: 'Color', values: ['White', 'Silver'] }
+      ],
+      variants: [
+        { inStock: true, attributes: { Color: 'White' } },
+        { inStock: true, attributes: { Color: 'Silver' } }
       ]
     },
-    {
-      categoryName: 'Maishiy Texnika',
-      title: 'Samsung Kir yuvish mashinasi',
-      price: 6800000,
-      attributes: { Brand: 'Samsung', Color: 'Silver' },
-      text: 'EcoBubble va bug\' bilan yuvish funksiyasiga ega kir yuvish mashinasi.',
-      characteristics: [
-        { key: 'Sig\'imi', value: '8 kg' },
-        { key: 'Aylanish tezligi', value: '1200 aylanma/daqiqa' },
-        { key: 'Dvigatel turi', value: 'Inverter' }
-      ]
-    },
-    {
-      categoryName: 'Maishiy Texnika',
-      title: 'LG Muzlatgich Smart',
-      price: 12500000,
-      attributes: { Brand: 'LG', Color: 'Black' },
-      text: 'No Frost tizimi va Smart Inverter kompressorga ega zamonaviy muzlatgich.',
-      characteristics: [
-        { key: 'Hajmi', value: '340 L' },
-        { key: 'Eritish tizimi', value: 'No Frost' },
-        { key: 'Energiya klassi', value: 'A++' }
-      ]
-    },
-
-    // 5. Smart Soatlar
-    {
-      categoryName: 'Smart Soatlar',
-      title: 'Apple Watch Series 9',
-      price: 5800000,
-      attributes: { Brand: 'Apple', Gender: 'Uniseks' },
-      text: 'Yangi S9 chipi va Double Tap imo-ishorasi bilan ishlaydigan original aqlli soat.',
-      characteristics: [
-        { key: 'Ekran', value: 'OLED Retina Always-On' },
-        { key: 'Suvga chidamlilik', value: 'WR50 (50 metr)' },
-        { key: 'Korpus o\'lchami', value: '45mm' }
-      ]
-    },
+    // 16. Samsung Galaxy Watch 6
     {
       categoryName: 'Smart Soatlar',
       title: 'Samsung Galaxy Watch 6',
       price: 3900000,
-      attributes: { Brand: 'Samsung', Gender: 'Erkaklar uchun' },
+      discount_price: 3500000,
+      cost_price: 3100000,
+      hasVariantPricing: false,
+      inStock: true,
+      viewsCount: 135,
+      attributes: { Brand: 'Samsung' },
       text: 'Sog\'liqni va uyquni monitoring qiluvchi zamonaviy aqlli soat.',
       characteristics: [
-        { key: 'Ekran', value: 'Super AMOLED' },
-        { key: 'Operatsion tizim', value: 'Wear OS' },
-        { key: 'Akkumulyator', value: '425 mA/soat' }
+        { key: 'Ekran', value: 'Super AMOLED' }
+      ],
+      options: [
+        { name: 'Color', values: ['Graphite', 'Silver'] }
+      ],
+      variants: [
+        { inStock: true, attributes: { Color: 'Graphite' } },
+        { inStock: true, attributes: { Color: 'Silver' } }
       ]
     },
+
+    // ==========================================
+    // CASE 3: Single General Price / No Variants (8 products)
+    // ==========================================
+    // 17. Honor X9b
+    {
+      categoryName: 'Smartfonlar va Telefonlar',
+      title: 'Honor X9b',
+      price: 3800000,
+      discount_price: 0,
+      cost_price: 3000000,
+      hasVariantPricing: false,
+      inStock: false,
+      viewsCount: 95,
+      attributes: { Brand: 'Honor' },
+      text: 'Zarbalarga o\'ta chidamli ekran va chiroyli dizaynga ega smartfon.',
+      characteristics: [
+        { key: 'Ekran', value: '6.78 dyum AMOLED 120Hz' }
+      ],
+      options: [],
+      variants: []
+    },
+    // 18. Xiaomi Mi 20W Powerbank
+    {
+      categoryName: 'Aksessuarlar va Quloqchinlar',
+      title: 'Xiaomi Mi 20W Powerbank',
+      price: 350000,
+      discount_price: 320000,
+      cost_price: 250000,
+      hasVariantPricing: false,
+      inStock: true,
+      viewsCount: 210,
+      attributes: { Brand: 'Xiaomi' },
+      text: 'Telefoningizni tezkor quvvatlovchi ixcham tashqi akkumulyator.',
+      characteristics: [
+        { key: 'Sig\'imi', value: '10000 mA/soat' }
+      ],
+      options: [],
+      variants: []
+    },
+    // 19. Samsung Kir yuvish mashinasi
+    {
+      categoryName: 'Maishiy Texnika',
+      title: 'Samsung Kir yuvish mashinasi',
+      price: 6800000,
+      discount_price: 6400000,
+      cost_price: 5500000,
+      hasVariantPricing: false,
+      inStock: true,
+      viewsCount: 84,
+      attributes: { Brand: 'Samsung' },
+      text: 'EcoBubble va bug\' bilan yuvish funksiyasiga ega kir yuvish mashinasi.',
+      characteristics: [
+        { key: 'Sig\'imi', value: '8 kg' }
+      ],
+      options: [],
+      variants: []
+    },
+    // 20. Redmi Watch 4
     {
       categoryName: 'Smart Soatlar',
       title: 'Redmi Watch 4',
       price: 1100000,
-      attributes: { Brand: 'Xiaomi', Gender: 'Ayollar uchun' },
+      discount_price: 990000,
+      cost_price: 850000,
+      hasVariantPricing: false,
+      inStock: true,
+      viewsCount: 165,
+      attributes: { Brand: 'Xiaomi' },
       text: 'Katta ekran va uzoq vaqt ishlovchi akkumulyatorga ega smart soat.',
       characteristics: [
-        { key: 'Ekran', value: '1.97 dyum AMOLED' },
-        { key: 'Ishlash vaqti', value: '20 kungacha' },
-        { key: 'GPS', value: 'Mavjud' }
-      ]
+        { key: 'Ekran', value: '1.97 dyum AMOLED' }
+      ],
+      options: [],
+      variants: []
+    },
+    // 21. Xiaomi Mi Router 4C
+    {
+      categoryName: 'Aksessuarlar va Quloqchinlar',
+      title: 'Xiaomi Mi Router 4C',
+      price: 250000,
+      discount_price: 0,
+      cost_price: 180000,
+      hasVariantPricing: false,
+      inStock: true,
+      viewsCount: 92,
+      attributes: { Brand: 'Xiaomi' },
+      text: 'Yuqori tezlik va barqaror ulanish ta\'minlovchi Wi-Fi router.',
+      characteristics: [
+        { key: 'Tezlik', value: '300 Mbps gacha' }
+      ],
+      options: [],
+      variants: []
+    },
+    // 22. JBL Go 3
+    {
+      categoryName: 'Aksessuarlar va Quloqchinlar',
+      title: 'JBL Go 3',
+      price: 450000,
+      discount_price: 390000,
+      cost_price: 300000,
+      hasVariantPricing: false,
+      inStock: true,
+      viewsCount: 145,
+      attributes: { Brand: 'JBL' },
+      text: 'Ixcham va o\'ta baland basga ega bo\'lgan suv o\'tkazmaydigan kolonka.',
+      characteristics: [
+        { key: 'Suvdan himoya', value: 'IP67' }
+      ],
+      options: [],
+      variants: []
+    },
+    // 23. Apple 20W USB-C Power Adapter
+    {
+      categoryName: 'Aksessuarlar va Quloqchinlar',
+      title: 'Apple 20W USB-C Power Adapter',
+      price: 300000,
+      discount_price: 280000,
+      cost_price: 210000,
+      hasVariantPricing: false,
+      inStock: true,
+      viewsCount: 185,
+      attributes: { Brand: 'Apple' },
+      text: 'iPhone va iPad uchun moslashtirilgan original tezkor quvvatlagich.',
+      characteristics: [
+        { key: 'Quvvati', value: '20W' }
+      ],
+      options: [],
+      variants: []
+    },
+    // 24. Samsung 25W Fast Charger
+    {
+      categoryName: 'Aksessuarlar va Quloqchinlar',
+      title: 'Samsung 25W Fast Charger',
+      price: 280000,
+      discount_price: 0,
+      cost_price: 190000,
+      hasVariantPricing: false,
+      inStock: true,
+      viewsCount: 75,
+      attributes: { Brand: 'Samsung' },
+      text: 'Samsung qurilmalari uchun Type-C portli original tezkor quvvatlagich.',
+      characteristics: [
+        { key: 'Quvvati', value: '25W' }
+      ],
+      options: [],
+      variants: []
     }
   ];
 
