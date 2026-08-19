@@ -22,14 +22,16 @@ const tenant_schema_1 = require("../tenant/schemas/tenant.schema");
 const client_schema_1 = require("../client/schemas/client.schema");
 const counter_schema_1 = require("./schemas/counter.schema");
 const telegram_service_1 = require("../telegram/telegram.service");
+const tenant_service_1 = require("../tenant/tenant.service");
 let OrderService = class OrderService {
-    constructor(orderModel, productModel, tenantModel, clientModel, counterModel, telegramService) {
+    constructor(orderModel, productModel, tenantModel, clientModel, counterModel, telegramService, tenantService) {
         this.orderModel = orderModel;
         this.productModel = productModel;
         this.tenantModel = tenantModel;
         this.clientModel = clientModel;
         this.counterModel = counterModel;
         this.telegramService = telegramService;
+        this.tenantService = tenantService;
     }
     async create(createOrderDto) {
         const { tenantId, clientId, items } = createOrderDto;
@@ -44,6 +46,7 @@ let OrderService = class OrderService {
         if (items.length === 0) {
             throw new common_1.BadRequestException('Order items cannot be empty');
         }
+        const rate = await this.tenantService.getActiveRate(tenantId);
         let totalPrice = 0;
         const orderItemsToSave = [];
         const itemsDetailsForNotification = [];
@@ -55,18 +58,22 @@ let OrderService = class OrderService {
             if (product.tenantId.toString() !== tenantId) {
                 throw new common_1.BadRequestException(`Product ${product._id} does not belong to tenant ${tenantId}`);
             }
-            const itemTotalPrice = product.price * item.quantity;
+            const activeProductPrice = (product.discount_price && product.discount_price > 0 ? product.discount_price : product.price);
+            const productPrice = activeProductPrice * rate;
+            const productCostPrice = (product.cost_price || 0) * rate;
+            const itemTotalPrice = productPrice * item.quantity;
             totalPrice += itemTotalPrice;
             orderItemsToSave.push({
                 productId: new mongoose_2.Types.ObjectId(item.productId),
                 quantity: item.quantity,
-                price: product.price,
+                price: productPrice,
+                cost_price: productCostPrice,
                 status: order_schema_1.OrderItemStatus.PENDING,
             });
             itemsDetailsForNotification.push({
                 title: product.title,
                 quantity: item.quantity,
-                price: product.price,
+                price: productPrice,
             });
         }
         const counter = await this.counterModel.findOneAndUpdate({ _id: new mongoose_2.Types.ObjectId(tenantId) }, { $inc: { seq: 1 } }, { new: true, upsert: true }).exec();
@@ -398,11 +405,13 @@ exports.OrderService = OrderService = __decorate([
     __param(2, (0, mongoose_1.InjectModel)(tenant_schema_1.Tenant.name)),
     __param(3, (0, mongoose_1.InjectModel)(client_schema_1.Client.name)),
     __param(4, (0, mongoose_1.InjectModel)(counter_schema_1.Counter.name)),
+    __param(6, (0, common_1.Inject)((0, common_1.forwardRef)(() => tenant_service_1.TenantService))),
     __metadata("design:paramtypes", [mongoose_2.Model,
         mongoose_2.Model,
         mongoose_2.Model,
         mongoose_2.Model,
         mongoose_2.Model,
-        telegram_service_1.TelegramService])
+        telegram_service_1.TelegramService,
+        tenant_service_1.TenantService])
 ], OrderService);
 //# sourceMappingURL=order.service.js.map

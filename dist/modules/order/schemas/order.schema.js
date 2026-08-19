@@ -48,6 +48,10 @@ __decorate([
     __metadata("design:type", Number)
 ], OrderItem.prototype, "price", void 0);
 __decorate([
+    (0, mongoose_1.Prop)({ type: Number, required: false, default: 0 }),
+    __metadata("design:type", Number)
+], OrderItem.prototype, "cost_price", void 0);
+__decorate([
     (0, mongoose_1.Prop)({ type: String, enum: OrderItemStatus, default: OrderItemStatus.PENDING }),
     __metadata("design:type", String)
 ], OrderItem.prototype, "status", void 0);

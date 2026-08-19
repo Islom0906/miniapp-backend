@@ -84,6 +84,14 @@ let TenantAdminController = class TenantAdminController {
         const tenantId = req.user.tenantId;
         return this.tenantService.update(tenantId.toString(), dto);
     }
+    async createCurrencyRate(req, dto) {
+        const tenantId = req.user.tenantId;
+        return this.tenantService.createCurrencyRate(tenantId.toString(), dto.rate);
+    }
+    async getCurrencyRateHistory(req) {
+        const tenantId = req.user.tenantId;
+        return this.tenantService.getCurrencyRateHistory(tenantId.toString());
+    }
 };
 exports.TenantAdminController = TenantAdminController;
 __decorate([
@@ -237,6 +245,25 @@ __decorate([
     __metadata("design:paramtypes", [Object, create_tenant_dto_1.UpdateTenantDto]),
     __metadata("design:returntype", Promise)
 ], TenantAdminController.prototype, "updateSettings", null);
+__decorate([
+    (0, common_1.Post)('settings/currency-rates'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Settings'),
+    (0, swagger_1.ApiOperation)({ summary: 'Create a new currency exchange rate' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, create_tenant_dto_1.CreateCurrencyRateDto]),
+    __metadata("design:returntype", Promise)
+], TenantAdminController.prototype, "createCurrencyRate", null);
+__decorate([
+    (0, common_1.Get)('settings/currency-rates/history'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Settings'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get currency rate change history' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], TenantAdminController.prototype, "getCurrencyRateHistory", null);
 exports.TenantAdminController = TenantAdminController = __decorate([
     (0, common_1.Controller)('tenant-admin'),
     (0, common_1.UseGuards)(jwt_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard, tenant_scope_guard_1.TenantScopeGuard),

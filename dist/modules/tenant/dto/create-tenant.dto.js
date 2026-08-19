@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdateTenantWithAdminDto = exports.UpdateTenantDto = exports.CreateTenantWithAdminDto = exports.CreateTenantDto = exports.AdvantageDto = void 0;
+exports.CreateCurrencyRateDto = exports.UpdateTenantWithAdminDto = exports.UpdateTenantDto = exports.CreateTenantWithAdminDto = exports.CreateTenantDto = exports.AdvantageDto = void 0;
 const class_validator_1 = require("class-validator");
 const class_transformer_1 = require("class-transformer");
 const swagger_1 = require("@nestjs/swagger");
@@ -96,6 +96,12 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Number)
 ], CreateTenantDto.prototype, "lng", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Store currency (USD or UZS)', example: 'UZS', required: false, enum: ['USD', 'UZS'] }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateTenantDto.prototype, "currency", void 0);
 class CreateTenantWithAdminDto {
 }
 exports.CreateTenantWithAdminDto = CreateTenantWithAdminDto;
@@ -159,6 +165,11 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Number)
 ], CreateTenantWithAdminDto.prototype, "lng", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateTenantWithAdminDto.prototype, "currency", void 0);
 class UpdateTenantDto {
 }
 exports.UpdateTenantDto = UpdateTenantDto;
@@ -271,6 +282,12 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Number)
 ], UpdateTenantDto.prototype, "lng", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Store currency (USD or UZS)', example: 'UZS', required: false, enum: ['USD', 'UZS'] }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantDto.prototype, "currency", void 0);
 class UpdateTenantWithAdminDto {
 }
 exports.UpdateTenantWithAdminDto = UpdateTenantWithAdminDto;
@@ -334,4 +351,23 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Number)
 ], UpdateTenantWithAdminDto.prototype, "lng", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantWithAdminDto.prototype, "currency", void 0);
+class CreateCurrencyRateDto {
+}
+exports.CreateCurrencyRateDto = CreateCurrencyRateDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'The exchange rate (USD to UZS)', example: 12800 }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", Number)
+], CreateCurrencyRateDto.prototype, "rate", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateCurrencyRateDto.prototype, "tenantId", void 0);
 //# sourceMappingURL=create-tenant.dto.js.map

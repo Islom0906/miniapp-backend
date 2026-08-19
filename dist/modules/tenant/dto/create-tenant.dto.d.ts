@@ -14,6 +14,7 @@ export declare class CreateTenantDto {
     address?: string;
     lat?: number;
     lng?: number;
+    currency?: 'USD' | 'UZS';
 }
 export declare class CreateTenantWithAdminDto {
     storeName: string;
@@ -28,6 +29,7 @@ export declare class CreateTenantWithAdminDto {
     address?: string;
     lat?: number;
     lng?: number;
+    currency?: 'USD' | 'UZS';
 }
 export declare class UpdateTenantDto {
     name?: string;
@@ -48,6 +50,7 @@ export declare class UpdateTenantDto {
     address?: string;
     lat?: number;
     lng?: number;
+    currency?: 'USD' | 'UZS';
 }
 export declare class UpdateTenantWithAdminDto {
     storeName?: string;
@@ -62,4 +65,9 @@ export declare class UpdateTenantWithAdminDto {
     address?: string;
     lat?: number;
     lng?: number;
+    currency?: 'USD' | 'UZS';
+}
+export declare class CreateCurrencyRateDto {
+    rate: number;
+    tenantId?: string;
 }

@@ -15,6 +15,7 @@ const tenant_admin_controller_1 = require("./tenant-admin.controller");
 const storefront_controller_1 = require("./storefront.controller");
 const tenant_service_1 = require("./tenant.service");
 const tenant_schema_1 = require("./schemas/tenant.schema");
+const currency_rate_schema_1 = require("./schemas/currency-rate.schema");
 const user_model_1 = require("../../user/user.model");
 const order_schema_1 = require("../order/schemas/order.schema");
 const client_schema_1 = require("../client/schemas/client.schema");
@@ -32,6 +33,7 @@ exports.TenantModule = TenantModule = __decorate([
         imports: [
             mongoose_1.MongooseModule.forFeature([
                 { name: tenant_schema_1.Tenant.name, schema: tenant_schema_1.TenantSchema },
+                { name: currency_rate_schema_1.CurrencyRate.name, schema: currency_rate_schema_1.CurrencyRateSchema },
                 { name: user_model_1.User.name, schema: user_model_1.UserSchema },
                 { name: order_schema_1.Order.name, schema: order_schema_1.OrderSchema },
                 { name: client_schema_1.Client.name, schema: client_schema_1.ClientSchema },

@@ -23,12 +23,14 @@ const bcryptjs_1 = require("bcryptjs");
 const order_schema_1 = require("../order/schemas/order.schema");
 const client_schema_1 = require("../client/schemas/client.schema");
 const dashboard_service_1 = require("../dashboard/dashboard.service");
+const currency_rate_schema_1 = require("./schemas/currency-rate.schema");
 let TenantService = class TenantService {
-    constructor(tenantModel, userModel, orderModel, clientModel, telegramService, dashboardService) {
+    constructor(tenantModel, userModel, orderModel, clientModel, currencyRateModel, telegramService, dashboardService) {
         this.tenantModel = tenantModel;
         this.userModel = userModel;
         this.orderModel = orderModel;
         this.clientModel = clientModel;
+        this.currencyRateModel = currencyRateModel;
         this.telegramService = telegramService;
         this.dashboardService = dashboardService;
     }
@@ -80,6 +82,7 @@ let TenantService = class TenantService {
             address: dto.address || null,
             lat: dto.lat || null,
             lng: dto.lng || null,
+            currency: dto.currency || 'UZS',
         });
         const savedTenant = await tenant.save();
         newUser.tenantId = savedTenant._id;
@@ -165,6 +168,9 @@ let TenantService = class TenantService {
         }
         if (dto.lng !== undefined) {
             tenant.lng = dto.lng || null;
+        }
+        if (dto.currency !== undefined) {
+            tenant.currency = dto.currency;
         }
         const savedTenant = await tenant.save();
         if (dto.botToken && dto.botToken !== originalToken) {
@@ -320,6 +326,40 @@ let TenantService = class TenantService {
             dashboard: dashboardStats,
         };
     }
+    async getActiveRate(tenantId) {
+        const tenant = await this.tenantModel.findById(tenantId).exec();
+        if (!tenant || tenant.currency === 'UZS') {
+            return 1;
+        }
+        const latestRate = await this.currencyRateModel
+            .findOne({ tenantId: new mongoose_2.Types.ObjectId(tenantId) })
+            .sort({ createdAt: -1 })
+            .exec();
+        return latestRate ? latestRate.rate : 1;
+    }
+    async createCurrencyRate(tenantId, rate) {
+        if (rate <= 0) {
+            throw new common_1.BadRequestException('Kurs 0 dan katta bo\'lishi shart');
+        }
+        const tenant = await this.tenantModel.findById(tenantId).exec();
+        if (!tenant) {
+            throw new common_1.NotFoundException('Tenant topilmadi');
+        }
+        if (tenant.currency !== 'USD') {
+            throw new common_1.BadRequestException('Faqat dollar valyutasidagi do\'konlar uchun kurs kiritish mumkin');
+        }
+        const newRate = new this.currencyRateModel({
+            tenantId: new mongoose_2.Types.ObjectId(tenantId),
+            rate,
+        });
+        return newRate.save();
+    }
+    async getCurrencyRateHistory(tenantId) {
+        return this.currencyRateModel
+            .find({ tenantId: new mongoose_2.Types.ObjectId(tenantId) })
+            .sort({ createdAt: -1 })
+            .exec();
+    }
 };
 exports.TenantService = TenantService;
 exports.TenantService = TenantService = __decorate([
@@ -328,7 +368,9 @@ exports.TenantService = TenantService = __decorate([
     __param(1, (0, mongoose_1.InjectModel)(user_model_1.User.name)),
     __param(2, (0, mongoose_1.InjectModel)(order_schema_1.Order.name)),
     __param(3, (0, mongoose_1.InjectModel)(client_schema_1.Client.name)),
+    __param(4, (0, mongoose_1.InjectModel)(currency_rate_schema_1.CurrencyRate.name)),
     __metadata("design:paramtypes", [mongoose_2.Model,
+        mongoose_2.Model,
         mongoose_2.Model,
         mongoose_2.Model,
         mongoose_2.Model,

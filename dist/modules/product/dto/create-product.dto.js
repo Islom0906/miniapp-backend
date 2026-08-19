@@ -48,9 +48,9 @@ class ProductVariantDto {
 }
 exports.ProductVariantDto = ProductVariantDto;
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'Price of variant', example: 1200 }),
+    (0, swagger_1.ApiProperty)({ description: 'Price of variant', example: 1200, required: false }),
     (0, class_validator_1.IsNumber)(),
-    (0, class_validator_1.IsNotEmpty)(),
+    (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Number)
 ], ProductVariantDto.prototype, "price", void 0);
 __decorate([
@@ -64,6 +64,12 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Boolean)
 ], ProductVariantDto.prototype, "inStock", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Cost price of variant', example: 800, required: false }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], ProductVariantDto.prototype, "cost_price", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ description: 'Variant attributes', example: { Color: 'Gold', Storage: '256GB' } }),
     (0, class_validator_1.IsObject)(),
@@ -170,6 +176,17 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Boolean)
 ], CreateProductDto.prototype, "inStock", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Whether variants have their own prices', example: false, required: false }),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Boolean)
+], CreateProductDto.prototype, "hasVariantPricing", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Cost price of the product', example: 800, required: false }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], CreateProductDto.prototype, "cost_price", void 0);
 class UpdateProductDto {
 }
 exports.UpdateProductDto = UpdateProductDto;
@@ -264,6 +281,17 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Boolean)
 ], UpdateProductDto.prototype, "inStock", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Whether variants have their own prices', example: false, required: false }),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Boolean)
+], UpdateProductDto.prototype, "hasVariantPricing", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Cost price of the product', example: 800, required: false }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], UpdateProductDto.prototype, "cost_price", void 0);
 class BulkDiscountDto {
 }
 exports.BulkDiscountDto = BulkDiscountDto;

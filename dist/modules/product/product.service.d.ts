@@ -36,4 +36,5 @@ export declare class ProductService {
         success: boolean;
         modifiedCount: number;
     }>;
+    private normalizeProductPrices;
 }

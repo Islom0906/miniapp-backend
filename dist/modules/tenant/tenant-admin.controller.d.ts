@@ -2,7 +2,7 @@ import { TenantService } from './tenant.service';
 import { CategoryService } from '../category/category.service';
 import { ProductService } from '../product/product.service';
 import { OrderService } from '../order/order.service';
-import { UpdateTenantDto } from './dto/create-tenant.dto';
+import { UpdateTenantDto, CreateCurrencyRateDto } from './dto/create-tenant.dto';
 import { CreateCategoryDto, UpdateCategoryDto } from '../category/dto/create-category.dto';
 import { CreateProductDto, UpdateProductDto, BulkDiscountDto, BulkStockDto } from '../product/dto/create-product.dto';
 import { UpdateOrderStatusDto } from '../order/dto/create-order.dto';
@@ -107,4 +107,18 @@ export declare class TenantAdminController {
     } & {
         id: string;
     }>;
+    createCurrencyRate(req: any, dto: CreateCurrencyRateDto): Promise<import("mongoose").Document<unknown, {}, import("./schemas/currency-rate.schema").CurrencyRate, {}, import("mongoose").DefaultSchemaOptions> & import("./schemas/currency-rate.schema").CurrencyRate & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    } & {
+        id: string;
+    }>;
+    getCurrencyRateHistory(req: any): Promise<(import("mongoose").Document<unknown, {}, import("./schemas/currency-rate.schema").CurrencyRate, {}, import("mongoose").DefaultSchemaOptions> & import("./schemas/currency-rate.schema").CurrencyRate & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    } & {
+        id: string;
+    })[]>;
 }

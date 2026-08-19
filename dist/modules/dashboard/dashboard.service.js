@@ -67,10 +67,21 @@ let DashboardService = class DashboardService {
                 $group: {
                     _id: null,
                     totalRevenue: { $sum: '$totalPrice' },
+                    totalCost: {
+                        $sum: {
+                            $reduce: {
+                                input: '$items',
+                                initialValue: 0,
+                                in: { $add: ['$$value', { $multiply: [{ $ifNull: ['$$this.cost_price', 0] }, '$$this.quantity'] }] }
+                            }
+                        }
+                    }
                 },
             },
         ]);
         const totalRevenue = revenueResult[0]?.totalRevenue || 0;
+        const totalCost = revenueResult[0]?.totalCost || 0;
+        const netProfit = totalRevenue - totalCost;
         const totalOrders = await this.orderModel.countDocuments({
             tenantId: tenantObjectId,
             isDeleted: { $ne: true },
@@ -232,6 +243,8 @@ let DashboardService = class DashboardService {
         return {
             kpis: {
                 totalRevenue,
+                totalCost,
+                netProfit,
                 totalOrders,
                 averageOrderValue,
                 totalClients,

@@ -7,9 +7,10 @@ export declare class ProductOptionDto {
     values: string[];
 }
 export declare class ProductVariantDto {
-    price: number;
+    price?: number;
     discount_price?: number;
     inStock?: boolean;
+    cost_price?: number;
     attributes: Record<string, string>;
 }
 export declare class CreateProductDto {
@@ -25,6 +26,8 @@ export declare class CreateProductDto {
     variants?: ProductVariantDto[];
     discount_price?: number;
     inStock?: boolean;
+    hasVariantPricing?: boolean;
+    cost_price?: number;
 }
 export declare class UpdateProductDto {
     categoryId?: string;
@@ -38,6 +41,8 @@ export declare class UpdateProductDto {
     variants?: ProductVariantDto[];
     discount_price?: number;
     inStock?: boolean;
+    hasVariantPricing?: boolean;
+    cost_price?: number;
 }
 export declare class BulkDiscountDto {
     productIds: string[];

@@ -71,8 +71,9 @@ __decorate([
     (0, mongoose_1.Prop)({
         type: [
             {
-                price: { type: Number, required: true },
+                price: { type: Number, required: false },
                 discount_price: { type: Number, required: false },
+                cost_price: { type: Number, required: false },
                 inStock: { type: Boolean, default: true },
                 attributes: { type: Map, of: String, default: {} },
             },
@@ -81,6 +82,10 @@ __decorate([
     }),
     __metadata("design:type", Array)
 ], Product.prototype, "variants", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Boolean, default: false }),
+    __metadata("design:type", Boolean)
+], Product.prototype, "hasVariantPricing", void 0);
 __decorate([
     (0, mongoose_1.Prop)({ type: Boolean, default: true, index: true }),
     __metadata("design:type", Boolean)
@@ -96,7 +101,19 @@ __decorate([
 __decorate([
     (0, mongoose_1.Prop)({ default: 0, index: true }),
     __metadata("design:type", Number)
+], Product.prototype, "rating", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ default: 0, index: true }),
+    __metadata("design:type", Number)
+], Product.prototype, "reviewsCount", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ default: 0, index: true }),
+    __metadata("design:type", Number)
 ], Product.prototype, "discount_price", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ default: 0 }),
+    __metadata("design:type", Number)
+], Product.prototype, "cost_price", void 0);
 exports.Product = Product = __decorate([
     (0, mongoose_1.Schema)({
         timestamps: true,
@@ -106,6 +123,19 @@ exports.Product = Product = __decorate([
                 ret.id = ret._id ? ret._id.toString() : '';
                 delete ret.__v;
                 delete ret.isDeleted;
+                if (ret.variants && Array.isArray(ret.variants)) {
+                    ret.variants = ret.variants.map((v) => {
+                        if (!ret.hasVariantPricing) {
+                            v.price = ret.price;
+                            v.discount_price = ret.discount_price;
+                        }
+                        else {
+                            v.price = v.price ?? ret.price;
+                            v.discount_price = v.discount_price ?? ret.discount_price;
+                        }
+                        return v;
+                    });
+                }
                 return ret;
             },
         },

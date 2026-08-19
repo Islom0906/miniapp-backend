@@ -8,6 +8,8 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AppModule = void 0;
 const common_1 = require("@nestjs/common");
+const core_1 = require("@nestjs/core");
+const product_pricing_interceptor_1 = require("./common/interceptors/product-pricing.interceptor");
 const user_module_1 = require("./user/user.module");
 const config_1 = require("@nestjs/config");
 const mongoose_1 = require("@nestjs/mongoose");
@@ -26,6 +28,7 @@ const banner_module_1 = require("./modules/banner/banner.module");
 const client_module_1 = require("./modules/client/client.module");
 const dashboard_module_1 = require("./modules/dashboard/dashboard.module");
 const partner_module_1 = require("./modules/partner/partner.module");
+const comment_module_1 = require("./modules/comment/comment.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -58,6 +61,13 @@ exports.AppModule = AppModule = __decorate([
             client_module_1.ClientModule,
             dashboard_module_1.DashboardModule,
             partner_module_1.PartnerModule,
+            comment_module_1.CommentModule,
+        ],
+        providers: [
+            {
+                provide: core_1.APP_INTERCEPTOR,
+                useClass: product_pricing_interceptor_1.ProductPricingInterceptor,
+            },
         ],
     })
 ], AppModule);

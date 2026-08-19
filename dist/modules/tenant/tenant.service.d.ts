@@ -6,14 +6,16 @@ import { TelegramService } from '../telegram/telegram.service';
 import { OrderDocument } from '../order/schemas/order.schema';
 import { ClientDocument } from '../client/schemas/client.schema';
 import { DashboardService } from '../dashboard/dashboard.service';
+import { CurrencyRateDocument } from './schemas/currency-rate.schema';
 export declare class TenantService {
     private readonly tenantModel;
     private readonly userModel;
     private readonly orderModel;
     private readonly clientModel;
+    private readonly currencyRateModel;
     private readonly telegramService;
     private readonly dashboardService;
-    constructor(tenantModel: Model<TenantDocument>, userModel: Model<UserDocument>, orderModel: Model<OrderDocument>, clientModel: Model<ClientDocument>, telegramService: TelegramService, dashboardService: DashboardService);
+    constructor(tenantModel: Model<TenantDocument>, userModel: Model<UserDocument>, orderModel: Model<OrderDocument>, clientModel: Model<ClientDocument>, currencyRateModel: Model<CurrencyRateDocument>, telegramService: TelegramService, dashboardService: DashboardService);
     create(createTenantDto: CreateTenantDto): Promise<TenantDocument>;
     createWithAdmin(dto: CreateTenantWithAdminDto): Promise<TenantDocument>;
     updateWithAdmin(id: string, dto: UpdateTenantWithAdminDto): Promise<TenantDocument>;
@@ -59,6 +61,8 @@ export declare class TenantService {
         dashboard: {
             kpis: {
                 totalRevenue: any;
+                totalCost: any;
+                netProfit: number;
                 totalOrders: number;
                 averageOrderValue: number;
                 totalClients: number;
@@ -103,4 +107,7 @@ export declare class TenantService {
             }>)[];
         };
     }>;
+    getActiveRate(tenantId: string): Promise<number>;
+    createCurrencyRate(tenantId: string, rate: number): Promise<CurrencyRateDocument>;
+    getCurrencyRateHistory(tenantId: string): Promise<CurrencyRateDocument[]>;
 }

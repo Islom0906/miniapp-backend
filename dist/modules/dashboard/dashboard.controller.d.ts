@@ -6,6 +6,8 @@ export declare class DashboardController {
     getStats(tenantId: string, from?: string, to?: string): Promise<{
         kpis: {
             totalRevenue: any;
+            totalCost: any;
+            netProfit: number;
             totalOrders: number;
             averageOrderValue: number;
             totalClients: number;

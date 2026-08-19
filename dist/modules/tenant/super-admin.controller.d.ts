@@ -54,6 +54,8 @@ export declare class SuperAdminController {
         dashboard: {
             kpis: {
                 totalRevenue: any;
+                totalCost: any;
+                netProfit: number;
                 totalOrders: number;
                 averageOrderValue: number;
                 totalClients: number;

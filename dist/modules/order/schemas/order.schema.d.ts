@@ -21,6 +21,7 @@ export declare class OrderItem {
     productId: Types.ObjectId;
     quantity: number;
     price: number;
+    cost_price?: number;
     status: OrderItemStatus;
 }
 export declare class Order {

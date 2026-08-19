@@ -26,7 +26,8 @@ let ProductService = ProductService_1 = class ProductService {
         this.logger = new common_1.Logger(ProductService_1.name);
     }
     async create(createProductDto) {
-        const { tenantId, categoryId, imageIds, variants, ...rest } = createProductDto;
+        const normalizedDto = this.normalizeProductPrices({ ...createProductDto });
+        const { tenantId, categoryId, imageIds, variants, ...rest } = normalizedDto;
         const product = new this.productModel({
             ...rest,
             tenantId: new mongoose_2.Types.ObjectId(tenantId),
@@ -38,8 +39,26 @@ let ProductService = ProductService_1 = class ProductService {
         return saved.populate('imageIds', 'url name storedName');
     }
     async update(id, updateProductDto) {
+        const existing = await this.productModel.findById(id).exec();
+        if (!existing) {
+            throw new common_1.NotFoundException(`Product with ID "${id}" not found`);
+        }
+        const merged = {
+            hasVariantPricing: updateProductDto.hasVariantPricing !== undefined ? updateProductDto.hasVariantPricing : existing.hasVariantPricing,
+            variants: updateProductDto.variants !== undefined ? updateProductDto.variants : existing.variants,
+            price: updateProductDto.price !== undefined ? updateProductDto.price : existing.price,
+            discount_price: updateProductDto.discount_price !== undefined ? updateProductDto.discount_price : existing.discount_price,
+            cost_price: updateProductDto.cost_price !== undefined ? updateProductDto.cost_price : existing.cost_price,
+        };
+        const normalizedMerged = this.normalizeProductPrices(merged);
         const { categoryId, imageIds, variants, ...rest } = updateProductDto;
-        const updateData = { ...rest };
+        const updateData = {
+            ...rest,
+            price: normalizedMerged.price,
+            discount_price: normalizedMerged.discount_price,
+            cost_price: normalizedMerged.cost_price,
+            hasVariantPricing: normalizedMerged.hasVariantPricing,
+        };
         if (categoryId) {
             updateData.categoryId = new mongoose_2.Types.ObjectId(categoryId);
         }
@@ -47,14 +66,11 @@ let ProductService = ProductService_1 = class ProductService {
             updateData.imageIds = imageIds ? imageIds.map(id => new mongoose_2.Types.ObjectId(id)) : [];
         }
         if (variants !== undefined) {
-            updateData.variants = variants || [];
+            updateData.variants = normalizedMerged.variants || [];
         }
         const product = await this.productModel.findByIdAndUpdate(id, { $set: updateData }, { new: true })
             .populate('imageIds', 'url name storedName')
             .exec();
-        if (!product) {
-            throw new common_1.NotFoundException(`Product with ID "${id}" not found`);
-        }
         return product;
     }
     async findOne(id) {
@@ -235,7 +251,31 @@ let ProductService = ProductService_1 = class ProductService {
         const objectIds = productIds.map(id => new mongoose_2.Types.ObjectId(id));
         let result;
         if (discountPercent === 0) {
-            result = await this.productModel.updateMany({ _id: { $in: objectIds } }, { $set: { discount_price: 0 } }).exec();
+            result = await this.productModel.updateMany({ _id: { $in: objectIds } }, [
+                {
+                    $set: {
+                        discount_price: 0,
+                        variants: {
+                            $cond: {
+                                if: { $isArray: "$variants" },
+                                then: {
+                                    $map: {
+                                        input: "$variants",
+                                        as: "v",
+                                        in: {
+                                            $mergeObjects: [
+                                                "$$v",
+                                                { discount_price: 0 }
+                                            ]
+                                        }
+                                    }
+                                },
+                                else: []
+                            }
+                        }
+                    }
+                }
+            ]).exec();
         }
         else {
             result = await this.productModel.updateMany({ _id: { $in: objectIds } }, [
@@ -251,10 +291,46 @@ let ProductService = ProductService_1 = class ProductService {
                                 },
                                 2
                             ]
+                        },
+                        variants: {
+                            $cond: {
+                                if: { $isArray: "$variants" },
+                                then: {
+                                    $map: {
+                                        input: "$variants",
+                                        as: "v",
+                                        in: {
+                                            $mergeObjects: [
+                                                "$$v",
+                                                {
+                                                    discount_price: {
+                                                        $cond: {
+                                                            if: { $gt: ["$$v.price", 0] },
+                                                            then: {
+                                                                $round: [
+                                                                    {
+                                                                        $subtract: [
+                                                                            "$$v.price",
+                                                                            { $multiply: ["$$v.price", discountPercent / 100] }
+                                                                        ]
+                                                                    },
+                                                                    2
+                                                                ]
+                                                            },
+                                                            else: 0
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                else: []
+                            }
                         }
                     }
                 }
-            ], { updatePipeline: true }).exec();
+            ]).exec();
         }
         return {
             success: true,
@@ -268,6 +344,26 @@ let ProductService = ProductService_1 = class ProductService {
             success: true,
             modifiedCount: result.modifiedCount,
         };
+    }
+    normalizeProductPrices(productData) {
+        if (productData.hasVariantPricing && productData.variants && productData.variants.length > 0) {
+            const validVariants = productData.variants.filter((v) => typeof v.price === 'number');
+            if (validVariants.length > 0) {
+                const cheapestVariant = validVariants.reduce((min, cur) => (cur.price < min.price ? cur : min), validVariants[0]);
+                productData.price = cheapestVariant.price;
+                productData.discount_price = cheapestVariant.discount_price || 0;
+                productData.cost_price = cheapestVariant.cost_price || 0;
+            }
+        }
+        else {
+            if (productData.variants) {
+                productData.variants = productData.variants.map((v) => {
+                    const { price, discount_price, cost_price, ...rest } = v;
+                    return rest;
+                });
+            }
+        }
+        return productData;
     }
 };
 exports.ProductService = ProductService;

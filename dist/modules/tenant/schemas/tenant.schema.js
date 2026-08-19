@@ -39,6 +39,10 @@ __decorate([
     __metadata("design:type", String)
 ], Tenant.prototype, "name", void 0);
 __decorate([
+    (0, mongoose_1.Prop)({ type: String, enum: ['USD', 'UZS'], default: 'UZS' }),
+    __metadata("design:type", String)
+], Tenant.prototype, "currency", void 0);
+__decorate([
     (0, mongoose_1.Prop)({ type: mongoose_2.default.Schema.Types.ObjectId, ref: 'File', required: false, default: null }),
     __metadata("design:type", mongoose_2.Types.ObjectId)
 ], Tenant.prototype, "logo", void 0);

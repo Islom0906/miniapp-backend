@@ -17,15 +17,20 @@ export declare class Product {
         values: string[];
     }[];
     variants?: {
-        price: number;
+        price?: number;
         discount_price?: number;
+        cost_price?: number;
         inStock?: boolean;
         attributes: Map<string, string>;
     }[];
+    hasVariantPricing?: boolean;
     inStock?: boolean;
     isDeleted?: boolean;
     viewsCount?: number;
+    rating?: number;
+    reviewsCount?: number;
     discount_price?: number;
+    cost_price?: number;
 }
 export declare const ProductSchema: import("mongoose").Schema<Product, import("mongoose").Model<Product, any, any, any, any, any, Product>, {}, {}, {}, {}, import("mongoose").DefaultSchemaOptions, Product, Document<unknown, {}, Product, {
     id: string;
@@ -124,11 +129,21 @@ export declare const ProductSchema: import("mongoose").Schema<Product, import("m
         id: string;
     }>>;
     variants?: import("mongoose").SchemaDefinitionProperty<{
-        price: number;
+        price?: number;
         discount_price?: number;
+        cost_price?: number;
         inStock?: boolean;
         attributes: Map<string, string>;
     }[], Product, Document<unknown, {}, Product, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Product & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    hasVariantPricing?: import("mongoose").SchemaDefinitionProperty<boolean, Product, Document<unknown, {}, Product, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Product & {
         _id: Types.ObjectId;
@@ -164,7 +179,34 @@ export declare const ProductSchema: import("mongoose").Schema<Product, import("m
     }, "id"> & import("mongoose").HydratedDocumentOverrides<{
         id: string;
     }>>;
+    rating?: import("mongoose").SchemaDefinitionProperty<number, Product, Document<unknown, {}, Product, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Product & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    reviewsCount?: import("mongoose").SchemaDefinitionProperty<number, Product, Document<unknown, {}, Product, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Product & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>>;
     discount_price?: import("mongoose").SchemaDefinitionProperty<number, Product, Document<unknown, {}, Product, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Product & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    cost_price?: import("mongoose").SchemaDefinitionProperty<number, Product, Document<unknown, {}, Product, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Product & {
         _id: Types.ObjectId;

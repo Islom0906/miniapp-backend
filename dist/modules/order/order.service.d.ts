@@ -6,6 +6,7 @@ import { TenantDocument } from '../tenant/schemas/tenant.schema';
 import { ClientDocument } from '../client/schemas/client.schema';
 import { CounterDocument } from './schemas/counter.schema';
 import { TelegramService } from '../telegram/telegram.service';
+import { TenantService } from '../tenant/tenant.service';
 export declare class OrderService {
     private readonly orderModel;
     private readonly productModel;
@@ -13,7 +14,8 @@ export declare class OrderService {
     private readonly clientModel;
     private readonly counterModel;
     private readonly telegramService;
-    constructor(orderModel: Model<OrderDocument>, productModel: Model<ProductDocument>, tenantModel: Model<TenantDocument>, clientModel: Model<ClientDocument>, counterModel: Model<CounterDocument>, telegramService: TelegramService);
+    private readonly tenantService;
+    constructor(orderModel: Model<OrderDocument>, productModel: Model<ProductDocument>, tenantModel: Model<TenantDocument>, clientModel: Model<ClientDocument>, counterModel: Model<CounterDocument>, telegramService: TelegramService, tenantService: TenantService);
     create(createOrderDto: CreateOrderDto): Promise<OrderDocument>;
     updateStatus(id: string, updateOrderStatusDto: UpdateOrderStatusDto): Promise<OrderDocument>;
     findOne(id: string): Promise<OrderDocument>;
