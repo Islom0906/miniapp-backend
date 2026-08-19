@@ -38,6 +38,8 @@ export class ProductPricingInterceptor implements NestInterceptor {
 
   private stripCostPrice(obj: any): any {
     if (!obj || typeof obj !== 'object') return obj;
+    if (obj instanceof Date) return obj;
+    if (obj.constructor && (obj.constructor.name === 'ObjectId' || obj.constructor.name === 'ObjectID')) return obj;
 
     if (Array.isArray(obj)) {
       return obj.map(item => this.stripCostPrice(item));
@@ -45,6 +47,7 @@ export class ProductPricingInterceptor implements NestInterceptor {
 
     // Convert Mongoose documents to plain objects if applicable
     const plain = obj.toJSON ? obj.toJSON() : obj;
+    if (!plain || typeof plain !== 'object') return plain;
     const clean = { ...plain };
 
     if (clean.cost_price !== undefined) {
@@ -88,6 +91,8 @@ export class ProductPricingInterceptor implements NestInterceptor {
 
   private convertPrices(obj: any, rate: number): any {
     if (!obj || typeof obj !== 'object') return obj;
+    if (obj instanceof Date) return obj;
+    if (obj.constructor && (obj.constructor.name === 'ObjectId' || obj.constructor.name === 'ObjectID')) return obj;
 
     if (Array.isArray(obj)) {
       return obj.map(item => this.convertPrices(item, rate));
@@ -97,6 +102,7 @@ export class ProductPricingInterceptor implements NestInterceptor {
     const isProduct = obj.price !== undefined && obj.title !== undefined && obj.categoryId !== undefined;
     if (isProduct) {
       const plain = obj.toJSON ? obj.toJSON() : obj;
+      if (!plain || typeof plain !== 'object') return plain;
       const converted = { ...plain };
       
       converted.price = converted.price * rate;

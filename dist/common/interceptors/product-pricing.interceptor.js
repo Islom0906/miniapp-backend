@@ -43,10 +43,16 @@ let ProductPricingInterceptor = class ProductPricingInterceptor {
     stripCostPrice(obj) {
         if (!obj || typeof obj !== 'object')
             return obj;
+        if (obj instanceof Date)
+            return obj;
+        if (obj.constructor && (obj.constructor.name === 'ObjectId' || obj.constructor.name === 'ObjectID'))
+            return obj;
         if (Array.isArray(obj)) {
             return obj.map(item => this.stripCostPrice(item));
         }
         const plain = obj.toJSON ? obj.toJSON() : obj;
+        if (!plain || typeof plain !== 'object')
+            return plain;
         const clean = { ...plain };
         if (clean.cost_price !== undefined) {
             delete clean.cost_price;
@@ -90,12 +96,18 @@ let ProductPricingInterceptor = class ProductPricingInterceptor {
     convertPrices(obj, rate) {
         if (!obj || typeof obj !== 'object')
             return obj;
+        if (obj instanceof Date)
+            return obj;
+        if (obj.constructor && (obj.constructor.name === 'ObjectId' || obj.constructor.name === 'ObjectID'))
+            return obj;
         if (Array.isArray(obj)) {
             return obj.map(item => this.convertPrices(item, rate));
         }
         const isProduct = obj.price !== undefined && obj.title !== undefined && obj.categoryId !== undefined;
         if (isProduct) {
             const plain = obj.toJSON ? obj.toJSON() : obj;
+            if (!plain || typeof plain !== 'object')
+                return plain;
             const converted = { ...plain };
             converted.price = converted.price * rate;
             if (converted.discount_price) {

@@ -33,14 +33,11 @@ let ProductPublicController = class ProductPublicController {
         }
         return this.productService.getPriceRange(tenantId, categoryId);
     }
-    async getFilters(tenantId, categoryId, includeCounts) {
+    async getFilters(tenantId, categoryId) {
         if (!tenantId) {
             throw new common_1.BadRequestException('tenantId query parameter is required');
         }
-        if (includeCounts === 'true') {
-            return this.productService.getAvailableFiltersWithCounts(tenantId, categoryId);
-        }
-        return this.productService.getAvailableFilters(tenantId, categoryId);
+        return this.productService.getAvailableFiltersWithCounts(tenantId, categoryId);
     }
     findOne(id) {
         return this.productService.findOne(id);
@@ -85,12 +82,10 @@ __decorate([
     (0, swagger_1.ApiOperation)({ summary: 'Get all available dynamic filters (attributes) for a tenant (Storefront)' }),
     (0, swagger_1.ApiQuery)({ name: 'tenantId', required: true, description: 'Tenant ID' }),
     (0, swagger_1.ApiQuery)({ name: 'categoryId', required: false, description: 'Optional Category ID' }),
-    (0, swagger_1.ApiQuery)({ name: 'includeCounts', required: false, type: Boolean, description: 'Include count of products for each filter value' }),
     __param(0, (0, common_1.Query)('tenantId')),
     __param(1, (0, common_1.Query)('categoryId')),
-    __param(2, (0, common_1.Query)('includeCounts')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, String]),
+    __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", Promise)
 ], ProductPublicController.prototype, "getFilters", null);
 __decorate([

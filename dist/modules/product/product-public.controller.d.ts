@@ -15,7 +15,7 @@ export declare class ProductPublicController {
         minPrice: number;
         maxPrice: number;
     }>;
-    getFilters(tenantId: string, categoryId?: string, includeCounts?: string): Promise<Record<string, string[]> | Record<string, {
+    getFilters(tenantId: string, categoryId?: string): Promise<Record<string, {
         value: string;
         count: number;
     }[]>>;
