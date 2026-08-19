@@ -30,6 +30,8 @@ const ProductSchema = new mongoose.Schema({
   title: { type: String, required: true },
   price: { type: Number, required: true },
   discount_price: { type: Number, default: 0 },
+  cost_price: { type: Number, default: 0 },
+  hasVariantPricing: { type: Boolean, default: false },
   inStock: { type: Boolean, default: true },
   viewsCount: { type: Number, default: 0 },
   attributes: { type: Map, of: String, default: {} },
@@ -46,8 +48,9 @@ const ProductSchema = new mongoose.Schema({
   }],
   variants: [{
     _id: false,
-    price: { type: Number, required: true },
+    price: { type: Number, required: false },
     discount_price: { type: Number, required: false },
+    cost_price: { type: Number, required: false },
     inStock: { type: Boolean, default: true },
     attributes: { type: Map, of: String, default: {} }
   }],
@@ -143,6 +146,8 @@ async function seed() {
       title: 'iPhone 15 Pro Max',
       price: 15400000,
       discount_price: 14500000,
+      cost_price: 13000000,
+      hasVariantPricing: true,
       inStock: true,
       viewsCount: 245,
       attributes: { Brand: 'Apple', Memory: '256GB', Color: 'Silver' },
@@ -153,10 +158,14 @@ async function seed() {
         { key: 'Batareya', value: '4441 mA/soat' }
       ],
       options: [
-        { name: 'Color', values: ['Silver', 'Black'] }
+        { name: 'Color', values: ['Silver', 'Black'] },
+        { name: 'Memory', values: ['256GB', '512GB'] }
       ],
       variants: [
-        { price: 15400000, discount_price: 14500000, inStock: true, attributes: { Color: 'Silver' } }
+        { price: 15400000, discount_price: 14500000, cost_price: 13000000, inStock: true, attributes: { Color: 'Silver', Memory: '256GB' } },
+        { price: 15400000, discount_price: 14500000, cost_price: 13000000, inStock: true, attributes: { Color: 'Black', Memory: '256GB' } },
+        { price: 18200000, discount_price: 17200000, cost_price: 15500000, inStock: true, attributes: { Color: 'Silver', Memory: '512GB' } },
+        { price: 18200000, discount_price: 17200000, cost_price: 15500000, inStock: true, attributes: { Color: 'Black', Memory: '512GB' } }
       ]
     },
     {
@@ -164,6 +173,8 @@ async function seed() {
       title: 'iPhone 15',
       price: 11200000,
       discount_price: 10500000,
+      cost_price: 9000000,
+      hasVariantPricing: false,
       inStock: true,
       viewsCount: 120,
       attributes: { Brand: 'Apple', Memory: '128GB', Color: 'Blue' },
@@ -172,6 +183,13 @@ async function seed() {
         { key: 'Ekran', value: '6.1 dyum OLED' },
         { key: 'Og\'irligi', value: '171g' },
         { key: 'Kamera', value: '48MP + 12MP' }
+      ],
+      options: [
+        { name: 'Color', values: ['Blue', 'Black'] }
+      ],
+      variants: [
+        { inStock: true, attributes: { Color: 'Blue' } },
+        { inStock: true, attributes: { Color: 'Black' } }
       ]
     },
     {
@@ -179,6 +197,8 @@ async function seed() {
       title: 'Samsung Galaxy S24 Ultra',
       price: 14800000,
       discount_price: 13900000,
+      cost_price: 12000000,
+      hasVariantPricing: true,
       inStock: true,
       viewsCount: 189,
       attributes: { Brand: 'Samsung', Memory: '512GB', Color: 'Black' },
@@ -187,12 +207,22 @@ async function seed() {
         { key: 'Ekran', value: '6.8 dyum Dynamic AMOLED' },
         { key: 'Protsessor', value: 'Snapdragon 8 Gen 3' },
         { key: 'Og\'irligi', value: '232g' }
+      ],
+      options: [
+        { name: 'Color', values: ['Black', 'Gray'] }
+      ],
+      variants: [
+        { price: 14800000, discount_price: 13900000, cost_price: 12000000, inStock: true, attributes: { Color: 'Black' } },
+        { price: 15500000, discount_price: 14600000, cost_price: 12800000, inStock: true, attributes: { Color: 'Gray' } }
       ]
     },
     {
       categoryName: 'Smartfonlar va Telefonlar',
       title: 'Redmi Note 13 Pro',
       price: 3600000,
+      discount_price: 0,
+      cost_price: 3000000,
+      hasVariantPricing: false,
       inStock: true,
       viewsCount: 88,
       attributes: { Brand: 'Xiaomi', Memory: '256GB', Color: 'Black' },
@@ -201,6 +231,13 @@ async function seed() {
         { key: 'Ekran', value: '6.67 dyum AMOLED' },
         { key: 'Kamera', value: '200MP' },
         { key: 'Batareya', value: '5000 mA/soat' }
+      ],
+      options: [
+        { name: 'Color', values: ['Black', 'Blue'] }
+      ],
+      variants: [
+        { inStock: true, attributes: { Color: 'Black' } },
+        { inStock: true, attributes: { Color: 'Blue' } }
       ]
     },
     {
@@ -462,6 +499,8 @@ async function seed() {
       title: prod.title,
       price: prod.price,
       discount_price: (prod as any).discount_price || 0,
+      cost_price: (prod as any).cost_price || 0,
+      hasVariantPricing: (prod as any).hasVariantPricing || false,
       inStock: (prod as any).inStock !== false,
       viewsCount: (prod as any).viewsCount || 0,
       attributes: prod.attributes,
