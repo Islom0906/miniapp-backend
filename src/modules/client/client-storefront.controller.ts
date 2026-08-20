@@ -5,6 +5,7 @@ import { RegisterClientDto } from './dto/register-client.dto';
 import { LoginClientDto } from './dto/login-client.dto';
 import { UpdateClientProfileDto } from './dto/update-client-profile.dto';
 import { ChangeClientPasswordDto } from './dto/change-password.dto';
+import { ForgotPasswordDto, ResetPasswordDto } from './dto/reset-password.dto';
 import { ClientJwtAuthGuard } from '../../auth/guards/client-jwt.guard';
 
 export const CurrentClient = createParamDecorator(
@@ -31,6 +32,22 @@ export class ClientAuthStorefrontController {
   @ApiOperation({ summary: 'Login client' })
   async login(@Body() dto: LoginClientDto) {
     return this.clientService.login(dto);
+  }
+
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Send verification code to Telegram bot for password reset' })
+  async forgotPassword(@Body() dto: ForgotPasswordDto) {
+    await this.clientService.forgotPassword(dto);
+    return { success: true, message: 'Tasdiqlash kodi Telegram botga yuborildi' };
+  }
+
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Reset client password using verification code' })
+  async resetPassword(@Body() dto: ResetPasswordDto) {
+    await this.clientService.resetPassword(dto);
+    return { success: true, message: 'Parol muvaffaqiyatli o\'zgartirildi' };
   }
 }
 

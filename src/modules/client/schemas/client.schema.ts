@@ -55,6 +55,12 @@ export class Client {
 
   @Prop({ type: Boolean, default: false, index: true })
   isBlocked?: boolean;
+
+  @Prop({ required: false, default: null })
+  resetPasswordOtp?: string;
+
+  @Prop({ required: false, default: null, type: Date })
+  resetPasswordOtpExpires?: Date;
 }
 
 export const ClientSchema = SchemaFactory.createForClass(Client);

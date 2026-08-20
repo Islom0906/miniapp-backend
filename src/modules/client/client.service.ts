@@ -6,6 +6,7 @@ import { RegisterClientDto } from './dto/register-client.dto';
 import { LoginClientDto } from './dto/login-client.dto';
 import { UpdateClientProfileDto } from './dto/update-client-profile.dto';
 import { ChangeClientPasswordDto } from './dto/change-password.dto';
+import { ForgotPasswordDto, ResetPasswordDto } from './dto/reset-password.dto';
 import { TelegramService } from '../telegram/telegram.service';
 import { Tenant, TenantDocument } from '../tenant/schemas/tenant.schema';
 import { Product } from '../product/schemas/product.schema';
@@ -145,7 +146,6 @@ export class ClientService {
         phone: client.phone,
         role: 'CLIENT',
       },
-      { expiresIn: '2d' },
     );
   }
 
@@ -281,5 +281,80 @@ export class ClientService {
 
     client.isBlocked = isBlocked;
     return client.save();
+  }
+
+  async forgotPassword(dto: ForgotPasswordDto): Promise<void> {
+    const { tenantId, phone } = dto;
+
+    const client = await this.clientModel.findOne({
+      tenantId: new Types.ObjectId(tenantId),
+      phone,
+      isActive: true,
+    });
+
+    if (!client) {
+      throw new NotFoundException('Bu telefon raqamli mijoz topilmadi');
+    }
+
+    if (!client.telegramId) {
+      throw new BadRequestException(
+        'Profilingiz Telegram bot bilan bog\'lanmagan. Iltimos, Telegram bot orqali ro\'yxatdan o\'ting.'
+      );
+    }
+
+    const tenant = await this.tenantModel.findOne({ _id: new Types.ObjectId(tenantId), isDeleted: { $ne: true } });
+    if (!tenant || !tenant.botToken) {
+      throw new BadRequestException('Do\'kon bot sozlamalari topilmadi');
+    }
+
+    // Generate 6 digit numeric code
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    const expires = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes expiration
+
+    client.resetPasswordOtp = code;
+    client.resetPasswordOtpExpires = expires;
+    await client.save();
+
+    // Send the code to Telegram
+    const message = `🔒 <b>Parolni tiklash</b>\n\nSizning tasdiqlash kodingiz: <code>${code}</code>\nUshbu kod 5 daqiqa davomida faol bo'ladi.`;
+    const sent = await this.telegramService.sendOrderNotification(tenant.botToken, client.telegramId, message);
+    if (!sent) {
+      throw new BadRequestException('Kodni Telegram orqali yuborishda xatolik yuz berdi');
+    }
+  }
+
+  async resetPassword(dto: ResetPasswordDto): Promise<void> {
+    const { tenantId, phone, code, newPassword } = dto;
+
+    const client = await this.clientModel.findOne({
+      tenantId: new Types.ObjectId(tenantId),
+      phone,
+      isActive: true,
+    });
+
+    if (!client) {
+      throw new NotFoundException('Mijoz topilmadi');
+    }
+
+    if (!client.resetPasswordOtp || !client.resetPasswordOtpExpires) {
+      throw new BadRequestException('Parolni tiklash so\'rovi yuborilmagan');
+    }
+
+    if (client.resetPasswordOtp !== code) {
+      throw new BadRequestException('Tasdiqlash kodi noto\'g\'ri');
+    }
+
+    if (new Date() > client.resetPasswordOtpExpires) {
+      throw new BadRequestException('Tasdiqlash kodining muddati tugagan');
+    }
+
+    const salt = await genSalt(10);
+    client.password = await hash(newPassword, salt);
+    
+    // Clear OTP fields
+    client.resetPasswordOtp = undefined;
+    client.resetPasswordOtpExpires = undefined;
+    
+    await client.save();
   }
 }

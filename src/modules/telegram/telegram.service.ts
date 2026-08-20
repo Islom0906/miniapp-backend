@@ -49,6 +49,42 @@ export class TelegramService {
   }
 
   /**
+   * Configures the bot's Webhook URL for the given tenant.
+   * Calls: POST https://api.telegram.org/bot{botToken}/setWebhook
+   */
+  async setBotWebhook(tenantId: string, botToken: string): Promise<boolean> {
+    const backendUrl = this.configService.get<string>('BACKEND_URL') || 'https://miniapp-api.fileflow.uz';
+    const webhookUrl = `${backendUrl}/api/v1/store/telegram/webhook/${tenantId}`;
+    const url = `https://api.telegram.org/bot${botToken}/setWebhook`;
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          url: webhookUrl,
+          allowed_updates: ['message'],
+        }),
+      });
+
+      const data = (await response.json()) as { ok: boolean; description?: string };
+      if (!data.ok) {
+        this.logger.error(`Failed to set Telegram webhook for tenant ${tenantId}: ${data.description}`);
+        return false;
+      }
+
+      this.logger.log(`Successfully set Telegram webhook for tenant ${tenantId} to ${webhookUrl}`);
+      return true;
+    } catch (error) {
+      this.logger.error(`Error configuring Telegram webhook for tenant ${tenantId}:`, error);
+      return false;
+    }
+  }
+
+
+  /**
    * Validates the Telegram Mini App initData signature using HMAC-SHA256 and the bot token.
    * Ref: https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
    */

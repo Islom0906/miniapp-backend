@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ClientService } from './client.service';
 import { ClientAuthStorefrontController, ClientProfileStorefrontController, ClientFavoritesStorefrontController } from './client-storefront.controller';
+import { ClientTelegramWebhookController } from './telegram-webhook.controller';
 import { ClientAdminController } from './client-admin.controller';
 import { Client, ClientSchema } from './schemas/client.schema';
 import { Product, ProductSchema } from '../product/schemas/product.schema';
@@ -25,6 +26,7 @@ import { BasketModule } from '../basket/basket.module';
     ClientAuthStorefrontController,
     ClientProfileStorefrontController,
     ClientFavoritesStorefrontController,
+    ClientTelegramWebhookController,
     ClientAdminController,
   ],
   providers: [ClientService],

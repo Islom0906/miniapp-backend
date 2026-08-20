@@ -30,7 +30,12 @@ export class ClientAdminController {
     @Query('tenantId') tenantId: string,
     @Param('id') id: string,
   ) {
-    return this.clientService.findOneByTenant(tenantId, id);
+    const client = await this.clientService.findOneByTenant(tenantId, id);
+    const basket = await this.basketService.getOrCreateBasket(id, tenantId);
+    return {
+      ...client.toJSON(),
+      basket: basket.toJSON(),
+    };
   }
 
   @Get(':id/basket')

@@ -36,9 +36,10 @@ export class TenantService {
     user.tenantId = savedTenant._id as Types.ObjectId;
     await user.save();
 
-    // Trigger Telegram Menu Button update automatically
+    // Trigger Telegram Menu Button and Webhook update automatically
     if (savedTenant.botToken) {
       await this.telegramService.setBotMenuButton(savedTenant._id.toString(), savedTenant.botToken);
+      await this.telegramService.setBotWebhook(savedTenant._id.toString(), savedTenant.botToken);
     }
 
     return savedTenant;
@@ -95,9 +96,10 @@ export class TenantService {
     newUser.tenantId = savedTenant._id as Types.ObjectId;
     await newUser.save();
 
-    // 6. Trigger Telegram Menu Button configuration
+    // 6. Trigger Telegram Menu Button and Webhook configuration
     if (savedTenant.botToken) {
       await this.telegramService.setBotMenuButton(savedTenant._id.toString(), savedTenant.botToken);
+      await this.telegramService.setBotWebhook(savedTenant._id.toString(), savedTenant.botToken);
     }
 
     return savedTenant;
@@ -198,9 +200,10 @@ export class TenantService {
 
     const savedTenant = await tenant.save();
 
-    // 4. Trigger Telegram Menu Button configuration if token changed
+    // 4. Trigger Telegram Menu Button and Webhook configuration if token changed
     if (dto.botToken && dto.botToken !== originalToken) {
       await this.telegramService.setBotMenuButton(savedTenant._id.toString(), savedTenant.botToken);
+      await this.telegramService.setBotWebhook(savedTenant._id.toString(), savedTenant.botToken);
     }
 
     return savedTenant;
@@ -228,9 +231,10 @@ export class TenantService {
     
     await updatedTenant.populate(['advantages.icon', 'logo']);
 
-    // Re-trigger setChatMenuButton if the token was updated
+    // Re-trigger setChatMenuButton and setWebhook if the token was updated
     if (updateTenantDto.botToken && updateTenantDto.botToken !== originalToken) {
       await this.telegramService.setBotMenuButton(updatedTenant._id.toString(), updatedTenant.botToken);
+      await this.telegramService.setBotWebhook(updatedTenant._id.toString(), updatedTenant.botToken);
     }
 
     return updatedTenant;
@@ -248,9 +252,10 @@ export class TenantService {
     tenant.subscriptionStatus = status;
     const updatedTenant = await tenant.save();
 
-    // If Obuna faol bo'lsa, menyu knopkasini yangilaymiz
+    // If Obuna faol bo'lsa, menyu knopkasini va webhookni yangilaymiz
     if (status === 'ACTIVE' && updatedTenant.botToken) {
       await this.telegramService.setBotMenuButton(updatedTenant._id.toString(), updatedTenant.botToken);
+      await this.telegramService.setBotWebhook(updatedTenant._id.toString(), updatedTenant.botToken);
     }
 
     return updatedTenant;
