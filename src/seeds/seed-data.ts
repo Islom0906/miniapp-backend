@@ -42,12 +42,10 @@ const ProductSchema = new mongoose.Schema({
     value: { type: String, required: true }
   }],
   options: [{
-    _id: false,
     name: { type: String, required: true },
     values: { type: [String], default: [] }
   }],
   variants: [{
-    _id: false,
     price: { type: Number, required: false },
     discount_price: { type: Number, required: false },
     cost_price: { type: Number, required: false },

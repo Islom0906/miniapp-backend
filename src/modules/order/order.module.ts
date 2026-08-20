@@ -7,6 +7,7 @@ import { Client, ClientSchema } from '../client/schemas/client.schema';
 import { ProductModule } from '../product/product.module';
 import { TenantModule } from '../tenant/tenant.module';
 import { TelegramModule } from '../telegram/telegram.module';
+import { BasketModule } from '../basket/basket.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { TelegramModule } from '../telegram/telegram.module';
     ProductModule,
     forwardRef(() => TenantModule),
     TelegramModule,
+    BasketModule,
   ],
   controllers: [],
   providers: [OrderService],

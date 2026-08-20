@@ -1,1 +1,0 @@
-{"version":3,"file":"file.dto.js","sourceRoot":"","sources":["../../../src/file/dto/file.dto.ts"],"names":[],"mappings":";;;;;;;;;;;;AAAA,6CAA4C;AAE5C,MAAa,OAAO;CASnB;AATD,0BASC;AADG;IAPC,IAAA,qBAAW,EAAC;QACT,IAAI,EAAE,OAAO;QACb,WAAW,EAAE,eAAe;QAC5B,KAAK,EAAE;YACP,MAAM,EAAE,QAAQ;SACf;KACJ,CAAC;8BACK,KAAK;sCAAqB"}

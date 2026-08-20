@@ -5,6 +5,7 @@ import { Roles } from '../../auth/decorators/roles.decorator';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { TenantScopeGuard } from '../../auth/guards/tenant-scope.guard';
 import { JwtAuthGuard } from '../../auth/guards/jwt.guard';
+import { BasketService } from '../basket/basket.service';
 
 @ApiTags('Tenant Admin Clients')
 @ApiBearerAuth()
@@ -12,7 +13,10 @@ import { JwtAuthGuard } from '../../auth/guards/jwt.guard';
 @UseGuards(JwtAuthGuard, RolesGuard, TenantScopeGuard)
 @Roles('TENANT_ADMIN')
 export class ClientAdminController {
-  constructor(private readonly clientService: ClientService) {}
+  constructor(
+    private readonly clientService: ClientService,
+    private readonly basketService: BasketService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Get all clients of the scoped tenant' })
@@ -27,6 +31,15 @@ export class ClientAdminController {
     @Param('id') id: string,
   ) {
     return this.clientService.findOneByTenant(tenantId, id);
+  }
+
+  @Get(':id/basket')
+  @ApiOperation({ summary: 'Get client basket by ID (for admin sidebar detailed view)' })
+  async getClientBasket(
+    @Query('tenantId') tenantId: string,
+    @Param('id') id: string,
+  ) {
+    return this.basketService.getOrCreateBasket(id, tenantId);
   }
 
   @Patch(':id/block')

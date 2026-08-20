@@ -4,6 +4,53 @@ import { Document, HydratedDocument, Types } from 'mongoose';
 export type ProductDocument = HydratedDocument<Product>;
 
 @Schema({
+  toJSON: {
+    virtuals: true,
+    transform: (doc, ret: any) => {
+      ret.id = ret._id ? ret._id.toString() : '';
+      return ret;
+    },
+  },
+  toObject: { virtuals: true },
+})
+export class ProductVariant {
+  @Prop({ type: Number, required: false })
+  price?: number;
+
+  @Prop({ type: Number, required: false })
+  discount_price?: number;
+
+  @Prop({ type: Number, required: false })
+  cost_price?: number;
+
+  @Prop({ type: Boolean, default: true })
+  inStock?: boolean;
+
+  @Prop({ type: Map, of: String, default: {} })
+  attributes: Map<string, string>;
+}
+export const ProductVariantSchema = SchemaFactory.createForClass(ProductVariant);
+
+@Schema({
+  toJSON: {
+    virtuals: true,
+    transform: (doc, ret: any) => {
+      ret.id = ret._id ? ret._id.toString() : '';
+      return ret;
+    },
+  },
+  toObject: { virtuals: true },
+})
+export class ProductOption {
+  @Prop({ required: true })
+  name: string;
+
+  @Prop({ type: [String], default: [] })
+  values: string[];
+}
+export const ProductOptionSchema = SchemaFactory.createForClass(ProductOption);
+
+@Schema({
   timestamps: true,
   toJSON: {
     virtuals: true,
@@ -61,36 +108,11 @@ export class Product {
   })
   characteristics?: { key: string; value: string }[];
 
-  @Prop({
-    type: [
-      {
-        name: { type: String, required: true },
-        values: { type: [String], default: [] },
-      },
-    ],
-    default: [],
-  })
-  options?: { name: string; values: string[] }[];
+  @Prop({ type: [ProductOptionSchema], default: [] })
+  options?: ProductOption[];
 
-  @Prop({
-    type: [
-      {
-        price: { type: Number, required: false },
-        discount_price: { type: Number, required: false },
-        cost_price: { type: Number, required: false },
-        inStock: { type: Boolean, default: true },
-        attributes: { type: Map, of: String, default: {} },
-      },
-    ],
-    default: [],
-  })
-  variants?: {
-    price?: number;
-    discount_price?: number;
-    cost_price?: number;
-    inStock?: boolean;
-    attributes: Map<string, string>;
-  }[];
+  @Prop({ type: [ProductVariantSchema], default: [] })
+  variants?: ProductVariant[];
 
   @Prop({ type: Boolean, default: false })
   hasVariantPricing?: boolean;

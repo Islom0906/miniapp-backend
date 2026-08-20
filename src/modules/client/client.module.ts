@@ -8,6 +8,7 @@ import { Product, ProductSchema } from '../product/schemas/product.schema';
 import { Tenant, TenantSchema } from '../tenant/schemas/tenant.schema';
 import { TelegramModule } from '../telegram/telegram.module';
 import { AuthModule } from '../../auth/auth.module';
+import { BasketModule } from '../basket/basket.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { AuthModule } from '../../auth/auth.module';
     ]),
     TelegramModule,
     AuthModule,
+    BasketModule,
   ],
   controllers: [
     ClientAuthStorefrontController,

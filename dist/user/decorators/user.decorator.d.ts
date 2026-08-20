@@ -1,1 +1,0 @@
-export declare const UserInfo: (...dataOrPipes: ("__v" | "id" | keyof import("../user.model").User | keyof import("mongoose").Document<unknown, {}, import("../user.model").User, {}, import("mongoose").DefaultSchemaOptions> | import("@nestjs/common").PipeTransform<any, any> | import("@nestjs/common").Type<import("@nestjs/common").PipeTransform<any, any>>)[]) => ParameterDecorator;

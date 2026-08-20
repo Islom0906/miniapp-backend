@@ -9,6 +9,11 @@ export class OrderItemDto {
   @IsNotEmpty()
   productId: string;
 
+  @ApiProperty({ description: 'Variant ID (agar mavjud bo\'lsa)', example: '60d0fe4f5311236168a109cd', required: false })
+  @IsString()
+  @IsOptional()
+  variantId?: string;
+
   @ApiProperty({ description: 'Quantity purchased', example: 2 })
   @IsNumber()
   @IsNotEmpty()
@@ -68,4 +73,31 @@ export class UpdateOrderStatusDto {
   @IsString()
   @IsOptional()
   deliveryLink?: string;
+}
+
+export class CreateOrderFromBasketDto {
+  @ApiProperty({ description: 'Delivery address text', example: 'Chilanzar, Tashkent', required: false })
+  @IsString()
+  @IsOptional()
+  address?: string;
+
+  @ApiProperty({ description: 'Latitude of delivery location', example: 41.311081, required: false })
+  @IsNumber()
+  @IsOptional()
+  lat?: number;
+
+  @ApiProperty({ description: 'Longitude of delivery location', example: 69.240562, required: false })
+  @IsNumber()
+  @IsOptional()
+  lng?: number;
+
+  @ApiProperty({ description: 'Delivery Type (DELIVERY or PICKUP)', enum: DeliveryType, default: DeliveryType.DELIVERY, required: false })
+  @IsEnum(DeliveryType)
+  @IsOptional()
+  deliveryType?: DeliveryType;
+
+  @ApiProperty({ description: 'Additional comment/notes for the order', example: 'Podyezd 3, domofon 45', required: false })
+  @IsString()
+  @IsOptional()
+  comment?: string;
 }

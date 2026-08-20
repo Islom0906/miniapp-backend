@@ -28,6 +28,12 @@ export class OrderItem {
   @Prop({ type: Types.ObjectId, ref: 'Product', required: true })
   productId: Types.ObjectId;
 
+  @Prop({ type: Types.ObjectId, required: false })
+  variantId?: Types.ObjectId;
+
+  @Prop({ type: Map, of: String, required: false })
+  variantAttributes?: Map<string, string>;
+
   @Prop({ required: true })
   quantity: number;
 

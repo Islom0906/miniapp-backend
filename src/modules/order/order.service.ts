@@ -2,13 +2,14 @@ import { Injectable, NotFoundException, BadRequestException, Inject, forwardRef 
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Order, OrderDocument, OrderStatus, OrderItemStatus, DeliveryType } from './schemas/order.schema';
-import { CreateOrderDto, UpdateOrderStatusDto } from './dto/create-order.dto';
+import { CreateOrderDto, UpdateOrderStatusDto, CreateOrderFromBasketDto, OrderItemDto } from './dto/create-order.dto';
 import { Product, ProductDocument } from '../product/schemas/product.schema';
 import { Tenant, TenantDocument } from '../tenant/schemas/tenant.schema';
 import { Client, ClientDocument } from '../client/schemas/client.schema';
 import { Counter, CounterDocument } from './schemas/counter.schema';
 import { TelegramService } from '../telegram/telegram.service';
 import { TenantService } from '../tenant/tenant.service';
+import { BasketService } from '../basket/basket.service';
 
 @Injectable()
 export class OrderService {
@@ -21,6 +22,7 @@ export class OrderService {
     private readonly telegramService: TelegramService,
     @Inject(forwardRef(() => TenantService))
     private readonly tenantService: TenantService,
+    private readonly basketService: BasketService,
   ) {}
 
   async create(createOrderDto: CreateOrderDto): Promise<OrderDocument> {
@@ -59,14 +61,54 @@ export class OrderService {
         throw new BadRequestException(`Product ${product._id} does not belong to tenant ${tenantId}`);
       }
 
-      const activeProductPrice = (product.discount_price && product.discount_price > 0 ? product.discount_price : product.price);
+      let basePrice = product.price;
+      let discountPrice = product.discount_price;
+      let costPrice = product.cost_price || 0;
+      let variantTitle = '';
+      let variantAttributes = undefined;
+
+      if (item.variantId) {
+        const variant = product.variants?.find(v => (v as any)._id.toString() === item.variantId);
+        if (!variant) {
+          throw new NotFoundException(`Mahsulot varianti topilmadi: ${item.variantId}`);
+        }
+        if (variant.inStock === false) {
+          throw new BadRequestException(`"${product.title}" mahsulot varianti omborda qolmagan`);
+        }
+
+        if (product.hasVariantPricing) {
+          basePrice = variant.price ?? product.price;
+          discountPrice = variant.discount_price ?? product.discount_price;
+          costPrice = variant.cost_price ?? product.cost_price ?? 0;
+        }
+
+        variantAttributes = variant.attributes;
+
+        if (variant.attributes) {
+          const attrs = [];
+          for (const [key, value] of variant.attributes.entries()) {
+            attrs.push(`${key}: ${value}`);
+          }
+          if (attrs.length > 0) {
+            variantTitle = ` (${attrs.join(', ')})`;
+          }
+        }
+      } else {
+        if (product.inStock === false) {
+          throw new BadRequestException(`"${product.title}" mahsuloti omborda qolmagan`);
+        }
+      }
+
+      const activeProductPrice = (discountPrice && discountPrice > 0 ? discountPrice : basePrice);
       const productPrice = activeProductPrice * rate;
-      const productCostPrice = (product.cost_price || 0) * rate;
+      const productCostPrice = costPrice * rate;
       const itemTotalPrice = productPrice * item.quantity;
       totalPrice += itemTotalPrice;
 
       orderItemsToSave.push({
         productId: new Types.ObjectId(item.productId),
+        variantId: item.variantId ? new Types.ObjectId(item.variantId) : undefined,
+        variantAttributes,
         quantity: item.quantity,
         price: productPrice,
         cost_price: productCostPrice,
@@ -74,7 +116,7 @@ export class OrderService {
       });
 
       itemsDetailsForNotification.push({
-        title: product.title,
+        title: `${product.title}${variantTitle}`,
         quantity: item.quantity,
         price: productPrice,
       });
@@ -482,5 +524,36 @@ export class OrderService {
         populate: { path: 'imageIds', model: 'File' }
       })
       .exec();
+  }
+
+  async createFromBasket(clientId: string, tenantId: string, dto: CreateOrderFromBasketDto): Promise<OrderDocument> {
+    const basket = await this.basketService.getOrCreateBasket(clientId, tenantId);
+    if (!basket || basket.items.length === 0) {
+      throw new BadRequestException('Savat bo\'sh. Bo\'sh savat bilan buyurtma berib bo\'lmaydi.');
+    }
+
+    const orderItems: OrderItemDto[] = basket.items.map(item => ({
+      productId: item.productId._id ? item.productId._id.toString() : item.productId.toString(),
+      variantId: item.variantId?.toString(),
+      quantity: item.quantity,
+    }));
+
+    const createOrderDto: CreateOrderDto = {
+      tenantId,
+      clientId,
+      items: orderItems,
+      address: dto.address,
+      lat: dto.lat,
+      lng: dto.lng,
+      deliveryType: dto.deliveryType,
+      comment: dto.comment,
+    };
+
+    const savedOrder = await this.create(createOrderDto);
+
+    // Savatni tozalash
+    await this.basketService.clearBasket(clientId);
+
+    return savedOrder;
   }
 }

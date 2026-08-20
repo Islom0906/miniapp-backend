@@ -3,7 +3,7 @@ import { ApiTags, ApiOperation, ApiQuery, ApiBearerAuth } from '@nestjs/swagger'
 import { TenantService } from './tenant.service';
 import { ProductService } from '../product/product.service';
 import { OrderService } from '../order/order.service';
-import { CreateOrderDto } from '../order/dto/create-order.dto';
+import { CreateOrderDto, CreateOrderFromBasketDto } from '../order/dto/create-order.dto';
 import { ClientJwtAuthGuard } from '../../auth/guards/client-jwt.guard';
 import { PartnerService } from '../partner/partner.service';
 
@@ -65,6 +65,16 @@ export class StorefrontOrdersController {
   async placeOrder(@Req() req: any, @Body() dto: CreateOrderDto) {
     dto.clientId = req.user._id.toString();
     return this.orderService.create(dto);
+  }
+
+  @Post('checkout')
+  @UseGuards(ClientJwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Place a new storefront order from client\'s basket' })
+  async placeOrderFromBasket(@Req() req: any, @Body() dto: CreateOrderFromBasketDto) {
+    const clientId = req.user._id.toString();
+    const tenantId = req.user.tenantId.toString();
+    return this.orderService.createFromBasket(clientId, tenantId, dto);
   }
 
   @Get()
