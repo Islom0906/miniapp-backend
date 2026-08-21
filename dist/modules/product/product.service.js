@@ -147,6 +147,7 @@ let ProductService = ProductService_1 = class ProductService {
         const [data, total] = await Promise.all([
             this.productModel
                 .find(query)
+                .select('-variants -options -characteristics -hasVariantPricing -inStock -categoryId -tenantId')
                 .skip(skip)
                 .limit(limitNum)
                 .populate('imageIds', 'url name storedName')

@@ -17,13 +17,15 @@ const common_1 = require("@nestjs/common");
 const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
 const client_schema_1 = require("./schemas/client.schema");
+const bot_session_schema_1 = require("./schemas/bot-session.schema");
 const telegram_service_1 = require("../telegram/telegram.service");
 const tenant_schema_1 = require("../tenant/schemas/tenant.schema");
 const bcryptjs_1 = require("bcryptjs");
 const jwt_1 = require("@nestjs/jwt");
 let ClientService = class ClientService {
-    constructor(clientModel, productModel, tenantModel, telegramService, jwtService) {
+    constructor(clientModel, botSessionModel, productModel, tenantModel, telegramService, jwtService) {
         this.clientModel = clientModel;
+        this.botSessionModel = botSessionModel;
         this.productModel = productModel;
         this.tenantModel = tenantModel;
         this.telegramService = telegramService;
@@ -257,7 +259,14 @@ let ClientService = class ClientService {
             throw new common_1.NotFoundException('Bu telefon raqamli mijoz topilmadi');
         }
         if (!client.telegramId) {
-            throw new common_1.BadRequestException('Profilingiz Telegram bot bilan bog\'lanmagan. Iltimos, Telegram bot orqali ro\'yxatdan o\'ting.');
+            const tenant = await this.tenantModel.findOne({ _id: new mongoose_2.Types.ObjectId(tenantId), isDeleted: { $ne: true } });
+            const botUsername = tenant?.botUsername || '';
+            const link = `https://t.me/${botUsername}?start=reset`;
+            throw new common_1.BadRequestException({
+                code: 'TELEGRAM_NOT_LINKED',
+                message: 'Profilingiz Telegram bot bilan bog\'lanmagan. Parolni tiklash uchun botimizga kirib, start tugmasini bosing.',
+                link,
+            });
         }
         const tenant = await this.tenantModel.findOne({ _id: new mongoose_2.Types.ObjectId(tenantId), isDeleted: { $ne: true } });
         if (!tenant || !tenant.botToken) {
@@ -299,14 +308,62 @@ let ClientService = class ClientService {
         client.resetPasswordOtpExpires = undefined;
         await client.save();
     }
+    async createResetSession(telegramId, tenantId) {
+        await this.botSessionModel.deleteMany({ telegramId });
+        const session = new this.botSessionModel({
+            telegramId,
+            tenantId: new mongoose_2.Types.ObjectId(tenantId),
+            status: 'WAITING_RESET_CONTACT',
+            expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+        });
+        await session.save();
+    }
+    async handleContactShareAndGenerateOtp(tenantId, telegramId, phoneNumber) {
+        const session = await this.botSessionModel.findOne({
+            telegramId,
+            tenantId: new mongoose_2.Types.ObjectId(tenantId),
+            status: 'WAITING_RESET_CONTACT',
+            expiresAt: { $gt: new Date() },
+        });
+        if (!session) {
+            return null;
+        }
+        let phone = phoneNumber.trim();
+        if (!phone.startsWith('+')) {
+            phone = '+' + phone;
+        }
+        const client = await this.clientModel.findOne({
+            tenantId: new mongoose_2.Types.ObjectId(tenantId),
+            phone,
+            isActive: true,
+        });
+        if (!client) {
+            throw new common_1.BadRequestException('Kechirasiz, yuborilgan telefon raqami tizimdagi profilingizga mos kelmadi.');
+        }
+        client.telegramId = telegramId;
+        const code = Math.floor(100000 + Math.random() * 900000).toString();
+        const expires = new Date(Date.now() + 5 * 60 * 1000);
+        client.resetPasswordOtp = code;
+        client.resetPasswordOtpExpires = expires;
+        await client.save();
+        await this.clientModel.deleteMany({
+            tenantId: new mongoose_2.Types.ObjectId(tenantId),
+            telegramId,
+            isActive: false,
+        });
+        await this.botSessionModel.deleteOne({ _id: session._id });
+        return code;
+    }
 };
 exports.ClientService = ClientService;
 exports.ClientService = ClientService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, mongoose_1.InjectModel)(client_schema_1.Client.name)),
-    __param(1, (0, mongoose_1.InjectModel)('Product')),
-    __param(2, (0, mongoose_1.InjectModel)(tenant_schema_1.Tenant.name)),
+    __param(1, (0, mongoose_1.InjectModel)(bot_session_schema_1.BotSession.name)),
+    __param(2, (0, mongoose_1.InjectModel)('Product')),
+    __param(3, (0, mongoose_1.InjectModel)(tenant_schema_1.Tenant.name)),
     __metadata("design:paramtypes", [mongoose_2.Model,
+        mongoose_2.Model,
         mongoose_2.Model,
         mongoose_2.Model,
         telegram_service_1.TelegramService,

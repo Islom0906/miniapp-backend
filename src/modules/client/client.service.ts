@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, BadRequestException, UnauthorizedExcepti
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Client, ClientDocument } from './schemas/client.schema';
+import { BotSession, BotSessionDocument } from './schemas/bot-session.schema';
 import { RegisterClientDto } from './dto/register-client.dto';
 import { LoginClientDto } from './dto/login-client.dto';
 import { UpdateClientProfileDto } from './dto/update-client-profile.dto';
@@ -17,6 +18,7 @@ import { JwtService } from '@nestjs/jwt';
 export class ClientService {
   constructor(
     @InjectModel(Client.name) private readonly clientModel: Model<ClientDocument>,
+    @InjectModel(BotSession.name) private readonly botSessionModel: Model<BotSessionDocument>,
     @InjectModel('Product') private readonly productModel: Model<any>,
     @InjectModel(Tenant.name) private readonly tenantModel: Model<TenantDocument>,
     private readonly telegramService: TelegramService,
@@ -297,9 +299,15 @@ export class ClientService {
     }
 
     if (!client.telegramId) {
-      throw new BadRequestException(
-        'Profilingiz Telegram bot bilan bog\'lanmagan. Iltimos, Telegram bot orqali ro\'yxatdan o\'ting.'
-      );
+      const tenant = await this.tenantModel.findOne({ _id: new Types.ObjectId(tenantId), isDeleted: { $ne: true } });
+      const botUsername = tenant?.botUsername || '';
+      const link = `https://t.me/${botUsername}?start=reset`;
+
+      throw new BadRequestException({
+        code: 'TELEGRAM_NOT_LINKED',
+        message: 'Profilingiz Telegram bot bilan bog\'lanmagan. Parolni tiklash uchun botimizga kirib, start tugmasini bosing.',
+        link,
+      });
     }
 
     const tenant = await this.tenantModel.findOne({ _id: new Types.ObjectId(tenantId), isDeleted: { $ne: true } });
@@ -356,5 +364,73 @@ export class ClientService {
     client.resetPasswordOtpExpires = undefined;
     
     await client.save();
+  }
+
+  async createResetSession(telegramId: number, tenantId: string): Promise<void> {
+    // Delete any existing session for this telegramId
+    await this.botSessionModel.deleteMany({ telegramId });
+
+    // Create a new session
+    const session = new this.botSessionModel({
+      telegramId,
+      tenantId: new Types.ObjectId(tenantId),
+      status: 'WAITING_RESET_CONTACT',
+      expiresAt: new Date(Date.now() + 5 * 60 * 1000), // 5 minutes TTL
+    });
+    await session.save();
+  }
+
+  async handleContactShareAndGenerateOtp(tenantId: string, telegramId: number, phoneNumber: string): Promise<string | null> {
+    // Find active session
+    const session = await this.botSessionModel.findOne({
+      telegramId,
+      tenantId: new Types.ObjectId(tenantId),
+      status: 'WAITING_RESET_CONTACT',
+      expiresAt: { $gt: new Date() },
+    });
+
+    if (!session) {
+      return null;
+    }
+
+    // Normalize phone number (must start with +)
+    let phone = phoneNumber.trim();
+    if (!phone.startsWith('+')) {
+      phone = '+' + phone;
+    }
+
+    // Find active client profile
+    const client = await this.clientModel.findOne({
+      tenantId: new Types.ObjectId(tenantId),
+      phone,
+      isActive: true,
+    });
+
+    if (!client) {
+      throw new BadRequestException('Kechirasiz, yuborilgan telefon raqami tizimdagi profilingizga mos kelmadi.');
+    }
+
+    // Link telegramId to this client
+    client.telegramId = telegramId;
+
+    // Generate 6 digit numeric code
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    const expires = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes expiration
+
+    client.resetPasswordOtp = code;
+    client.resetPasswordOtpExpires = expires;
+    await client.save();
+
+    // Delete any inactive duplicate clients with the same telegramId to prevent index conflicts
+    await this.clientModel.deleteMany({
+      tenantId: new Types.ObjectId(tenantId),
+      telegramId,
+      isActive: false,
+    });
+
+    // Delete the session
+    await this.botSessionModel.deleteOne({ _id: session._id });
+
+    return code;
   }
 }

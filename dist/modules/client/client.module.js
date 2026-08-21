@@ -14,6 +14,7 @@ const client_storefront_controller_1 = require("./client-storefront.controller")
 const telegram_webhook_controller_1 = require("./telegram-webhook.controller");
 const client_admin_controller_1 = require("./client-admin.controller");
 const client_schema_1 = require("./schemas/client.schema");
+const bot_session_schema_1 = require("./schemas/bot-session.schema");
 const product_schema_1 = require("../product/schemas/product.schema");
 const tenant_schema_1 = require("../tenant/schemas/tenant.schema");
 const telegram_module_1 = require("../telegram/telegram.module");
@@ -27,6 +28,7 @@ exports.ClientModule = ClientModule = __decorate([
         imports: [
             mongoose_1.MongooseModule.forFeature([
                 { name: client_schema_1.Client.name, schema: client_schema_1.ClientSchema },
+                { name: bot_session_schema_1.BotSession.name, schema: bot_session_schema_1.BotSessionSchema },
                 { name: product_schema_1.Product.name, schema: product_schema_1.ProductSchema },
                 { name: tenant_schema_1.Tenant.name, schema: tenant_schema_1.TenantSchema },
             ]),

@@ -5,6 +5,7 @@ import { ClientAuthStorefrontController, ClientProfileStorefrontController, Clie
 import { ClientTelegramWebhookController } from './telegram-webhook.controller';
 import { ClientAdminController } from './client-admin.controller';
 import { Client, ClientSchema } from './schemas/client.schema';
+import { BotSession, BotSessionSchema } from './schemas/bot-session.schema';
 import { Product, ProductSchema } from '../product/schemas/product.schema';
 import { Tenant, TenantSchema } from '../tenant/schemas/tenant.schema';
 import { TelegramModule } from '../telegram/telegram.module';
@@ -15,6 +16,7 @@ import { BasketModule } from '../basket/basket.module';
   imports: [
     MongooseModule.forFeature([
       { name: Client.name, schema: ClientSchema },
+      { name: BotSession.name, schema: BotSessionSchema },
       { name: Product.name, schema: ProductSchema },
       { name: Tenant.name, schema: TenantSchema },
     ]),

@@ -34,12 +34,50 @@ export class ClientTelegramWebhookController {
     const telegramId = message.from?.id;
     const chatId = message.chat?.id;
     const text = message.text;
+    const contact = message.contact;
 
     if (!telegramId || !chatId) {
       return { ok: true };
     }
 
-    // Check if the command is start
+    // A. Check if the user shared their contact
+    if (contact) {
+      // Security: ensure the contact is actually from the sender
+      if (contact.user_id && contact.user_id !== telegramId) {
+        try {
+          const tenant = await this.tenantModel.findOne({ _id: new Types.ObjectId(tenantId), isDeleted: { $ne: true } });
+          if (tenant && tenant.botToken) {
+            await this.telegramService.sendOrderNotification(
+              tenant.botToken,
+              chatId,
+              `⚠️ Iltimos, faqat o'zingizning telefon raqamingizni yuborish uchun tugmani bosing.`
+            );
+          }
+        } catch {}
+        return { ok: true };
+      }
+
+      try {
+        const code = await this.clientService.handleContactShareAndGenerateOtp(tenantId, telegramId, contact.phone_number);
+        if (code) {
+          const tenant = await this.tenantModel.findOne({ _id: new Types.ObjectId(tenantId), isDeleted: { $ne: true } });
+          if (tenant && tenant.botToken) {
+            const successMsg = `🔒 <b>Parolni tiklash</b>\n\nProfilingiz botga muvaffaqiyatli bog'landi.\n\nSizning tasdiqlash kodingiz: <code>${code}</code>\nUshbu kod 5 daqiqa davomida faol bo'ladi.`;
+            await this.telegramService.sendOrderNotification(tenant.botToken, chatId, successMsg);
+          }
+        }
+      } catch (error) {
+        try {
+          const tenant = await this.tenantModel.findOne({ _id: new Types.ObjectId(tenantId), isDeleted: { $ne: true } });
+          if (tenant && tenant.botToken) {
+            await this.telegramService.sendOrderNotification(tenant.botToken, chatId, `❌ Xatolik: ${error.message}`);
+          }
+        } catch {}
+      }
+      return { ok: true };
+    }
+
+    // B. Check if the command is start
     if (text && text.startsWith('/start')) {
       try {
         const tenant = await this.tenantModel.findOne({ _id: new Types.ObjectId(tenantId), isDeleted: { $ne: true } });
@@ -48,6 +86,46 @@ export class ClientTelegramWebhookController {
           return { ok: true };
         }
 
+        const parts = text.split(' ');
+        const startParam = parts[1]; // e.g., "reset"
+
+        if (startParam === 'reset') {
+          // 1. Create a temporary reset session
+          await this.clientService.createResetSession(telegramId, tenantId);
+
+          // 2. Show Share Contact keyboard
+          if (tenant.botToken) {
+            const requestContactMsg = `🔒 <b>Parolni tiklash</b>\n\nProfilingizni tasdiqlash uchun quyidagi <b>"Telefon raqamni yuborish"</b> tugmasini bosing.`;
+            const keyboard = {
+              keyboard: [
+                [
+                  {
+                    text: '📱 Telefon raqamni yuborish',
+                    request_contact: true,
+                  },
+                ],
+              ],
+              resize_keyboard: true,
+              one_time_keyboard: true,
+            };
+
+            await fetch(`https://api.telegram.org/bot${tenant.botToken}/sendMessage`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                chat_id: chatId,
+                text: requestContactMsg,
+                parse_mode: 'HTML',
+                reply_markup: keyboard,
+              }),
+            });
+          }
+          return { ok: true };
+        }
+
+        // Standard Welcome flow
         // 1. Pre-create or find the client profile with telegramId (isActive: false)
         await this.clientService.findOrCreateFromTelegramStart(tenantId, telegramId);
 

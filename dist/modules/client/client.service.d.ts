@@ -1,5 +1,6 @@
 import { Model } from 'mongoose';
 import { ClientDocument } from './schemas/client.schema';
+import { BotSessionDocument } from './schemas/bot-session.schema';
 import { RegisterClientDto } from './dto/register-client.dto';
 import { LoginClientDto } from './dto/login-client.dto';
 import { UpdateClientProfileDto } from './dto/update-client-profile.dto';
@@ -10,11 +11,12 @@ import { TenantDocument } from '../tenant/schemas/tenant.schema';
 import { JwtService } from '@nestjs/jwt';
 export declare class ClientService {
     private readonly clientModel;
+    private readonly botSessionModel;
     private readonly productModel;
     private readonly tenantModel;
     private readonly telegramService;
     private readonly jwtService;
-    constructor(clientModel: Model<ClientDocument>, productModel: Model<any>, tenantModel: Model<TenantDocument>, telegramService: TelegramService, jwtService: JwtService);
+    constructor(clientModel: Model<ClientDocument>, botSessionModel: Model<BotSessionDocument>, productModel: Model<any>, tenantModel: Model<TenantDocument>, telegramService: TelegramService, jwtService: JwtService);
     private getTelegramIdFromInitData;
     register(dto: RegisterClientDto): Promise<{
         token: string;
@@ -36,4 +38,6 @@ export declare class ClientService {
     toggleBlock(tenantId: string, clientId: string, isBlocked: boolean): Promise<ClientDocument>;
     forgotPassword(dto: ForgotPasswordDto): Promise<void>;
     resetPassword(dto: ResetPasswordDto): Promise<void>;
+    createResetSession(telegramId: number, tenantId: string): Promise<void>;
+    handleContactShareAndGenerateOtp(tenantId: string, telegramId: number, phoneNumber: string): Promise<string | null>;
 }
