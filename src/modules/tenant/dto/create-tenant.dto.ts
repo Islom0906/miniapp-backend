@@ -73,6 +73,36 @@ export class CreateTenantDto {
   @IsString()
   @IsOptional()
   currency?: 'USD' | 'UZS';
+
+  @ApiProperty({ description: 'Theme modes', example: 'light', required: false })
+  @IsString()
+  @IsOptional()
+  modes?: string;
+
+  @ApiProperty({ description: 'Theme light primary hex color', example: '#0071e3', required: false })
+  @IsString()
+  @IsOptional()
+  lightHex?: string;
+
+  @ApiProperty({ description: 'Theme dark primary hex color', example: '#0a84ff', required: false })
+  @IsString()
+  @IsOptional()
+  darkHex?: string;
+
+  @ApiProperty({ description: 'Theme navigation bar style', example: 'liquid', required: false })
+  @IsString()
+  @IsOptional()
+  navbars?: string;
+
+  @ApiProperty({ description: 'Theme product card style', example: 'classic', required: false })
+  @IsString()
+  @IsOptional()
+  cards?: string;
+
+  @ApiProperty({ description: 'Theme catalog layout style', example: 'ribbon', required: false })
+  @IsString()
+  @IsOptional()
+  catalogs?: string;
 }
 
 export class CreateTenantWithAdminDto {
@@ -127,6 +157,30 @@ export class CreateTenantWithAdminDto {
   @IsString()
   @IsOptional()
   currency?: 'USD' | 'UZS';
+
+  @IsString()
+  @IsOptional()
+  modes?: string;
+
+  @IsString()
+  @IsOptional()
+  lightHex?: string;
+
+  @IsString()
+  @IsOptional()
+  darkHex?: string;
+
+  @IsString()
+  @IsOptional()
+  navbars?: string;
+
+  @IsString()
+  @IsOptional()
+  cards?: string;
+
+  @IsString()
+  @IsOptional()
+  catalogs?: string;
 }
 
 export class UpdateTenantDto {
@@ -225,6 +279,36 @@ export class UpdateTenantDto {
   @IsString()
   @IsOptional()
   currency?: 'USD' | 'UZS';
+
+  @ApiProperty({ description: 'Theme modes', example: 'light', required: false })
+  @IsString()
+  @IsOptional()
+  modes?: string;
+
+  @ApiProperty({ description: 'Theme light primary hex color', example: '#0071e3', required: false })
+  @IsString()
+  @IsOptional()
+  lightHex?: string;
+
+  @ApiProperty({ description: 'Theme dark primary hex color', example: '#0a84ff', required: false })
+  @IsString()
+  @IsOptional()
+  darkHex?: string;
+
+  @ApiProperty({ description: 'Theme navigation bar style', example: 'liquid', required: false })
+  @IsString()
+  @IsOptional()
+  navbars?: string;
+
+  @ApiProperty({ description: 'Theme product card style', example: 'classic', required: false })
+  @IsString()
+  @IsOptional()
+  cards?: string;
+
+  @ApiProperty({ description: 'Theme catalog layout style', example: 'ribbon', required: false })
+  @IsString()
+  @IsOptional()
+  catalogs?: string;
 }
 
 export class UpdateTenantWithAdminDto {
@@ -279,6 +363,30 @@ export class UpdateTenantWithAdminDto {
   @IsString()
   @IsOptional()
   currency?: 'USD' | 'UZS';
+
+  @IsString()
+  @IsOptional()
+  modes?: string;
+
+  @IsString()
+  @IsOptional()
+  lightHex?: string;
+
+  @IsString()
+  @IsOptional()
+  darkHex?: string;
+
+  @IsString()
+  @IsOptional()
+  navbars?: string;
+
+  @IsString()
+  @IsOptional()
+  cards?: string;
+
+  @IsString()
+  @IsOptional()
+  catalogs?: string;
 }
 
 export class CreateCurrencyRateDto {

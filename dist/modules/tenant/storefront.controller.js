@@ -53,6 +53,12 @@ let StorefrontInitController = class StorefrontInitController {
                 address: tenant.address || null,
                 lat: tenant.lat || null,
                 lng: tenant.lng || null,
+                modes: tenant.modes || 'light',
+                lightHex: tenant.lightHex || '#0071e3',
+                darkHex: tenant.darkHex || '#0a84ff',
+                navbars: tenant.navbars || 'liquid',
+                cards: tenant.cards || 'classic',
+                catalogs: tenant.catalogs || 'ribbon',
             },
             partners,
         };

@@ -102,6 +102,42 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], CreateTenantDto.prototype, "currency", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Theme modes', example: 'light', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateTenantDto.prototype, "modes", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Theme light primary hex color', example: '#0071e3', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateTenantDto.prototype, "lightHex", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Theme dark primary hex color', example: '#0a84ff', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateTenantDto.prototype, "darkHex", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Theme navigation bar style', example: 'liquid', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateTenantDto.prototype, "navbars", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Theme product card style', example: 'classic', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateTenantDto.prototype, "cards", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Theme catalog layout style', example: 'ribbon', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateTenantDto.prototype, "catalogs", void 0);
 class CreateTenantWithAdminDto {
 }
 exports.CreateTenantWithAdminDto = CreateTenantWithAdminDto;
@@ -170,6 +206,36 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], CreateTenantWithAdminDto.prototype, "currency", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateTenantWithAdminDto.prototype, "modes", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateTenantWithAdminDto.prototype, "lightHex", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateTenantWithAdminDto.prototype, "darkHex", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateTenantWithAdminDto.prototype, "navbars", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateTenantWithAdminDto.prototype, "cards", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateTenantWithAdminDto.prototype, "catalogs", void 0);
 class UpdateTenantDto {
 }
 exports.UpdateTenantDto = UpdateTenantDto;
@@ -288,6 +354,42 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], UpdateTenantDto.prototype, "currency", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Theme modes', example: 'light', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantDto.prototype, "modes", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Theme light primary hex color', example: '#0071e3', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantDto.prototype, "lightHex", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Theme dark primary hex color', example: '#0a84ff', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantDto.prototype, "darkHex", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Theme navigation bar style', example: 'liquid', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantDto.prototype, "navbars", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Theme product card style', example: 'classic', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantDto.prototype, "cards", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Theme catalog layout style', example: 'ribbon', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantDto.prototype, "catalogs", void 0);
 class UpdateTenantWithAdminDto {
 }
 exports.UpdateTenantWithAdminDto = UpdateTenantWithAdminDto;
@@ -356,6 +458,36 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], UpdateTenantWithAdminDto.prototype, "currency", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantWithAdminDto.prototype, "modes", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantWithAdminDto.prototype, "lightHex", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantWithAdminDto.prototype, "darkHex", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantWithAdminDto.prototype, "navbars", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantWithAdminDto.prototype, "cards", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantWithAdminDto.prototype, "catalogs", void 0);
 class CreateCurrencyRateDto {
 }
 exports.CreateCurrencyRateDto = CreateCurrencyRateDto;

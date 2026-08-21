@@ -110,6 +110,24 @@ export class Tenant {
   @Prop({ type: Number, required: false, default: null })
   lng?: number;
 
+  @Prop({ type: String, required: false, default: 'light' })
+  modes?: string;
+
+  @Prop({ type: String, required: false, default: '#0071e3' })
+  lightHex?: string;
+
+  @Prop({ type: String, required: false, default: '#0a84ff' })
+  darkHex?: string;
+
+  @Prop({ type: String, required: false, default: 'liquid' })
+  navbars?: string;
+
+  @Prop({ type: String, required: false, default: 'classic' })
+  cards?: string;
+
+  @Prop({ type: String, required: false, default: 'ribbon' })
+  catalogs?: string;
+
   @Prop({ type: Boolean, default: false, index: true })
   isDeleted?: boolean;
 

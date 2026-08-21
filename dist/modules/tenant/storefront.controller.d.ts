@@ -25,6 +25,12 @@ export declare class StorefrontInitController {
             address: string;
             lat: number;
             lng: number;
+            modes: string;
+            lightHex: string;
+            darkHex: string;
+            navbars: string;
+            cards: string;
+            catalogs: string;
         };
         partners: (import("mongoose").Document<unknown, {}, import("../partner/schemas/partner.schema").Partner, {}, import("mongoose").DefaultSchemaOptions> & import("../partner/schemas/partner.schema").Partner & {
             _id: import("mongoose").Types.ObjectId;

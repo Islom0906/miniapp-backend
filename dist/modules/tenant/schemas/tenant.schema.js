@@ -134,6 +134,30 @@ __decorate([
     __metadata("design:type", Number)
 ], Tenant.prototype, "lng", void 0);
 __decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: 'light' }),
+    __metadata("design:type", String)
+], Tenant.prototype, "modes", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: '#0071e3' }),
+    __metadata("design:type", String)
+], Tenant.prototype, "lightHex", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: '#0a84ff' }),
+    __metadata("design:type", String)
+], Tenant.prototype, "darkHex", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: 'liquid' }),
+    __metadata("design:type", String)
+], Tenant.prototype, "navbars", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: 'classic' }),
+    __metadata("design:type", String)
+], Tenant.prototype, "cards", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: 'ribbon' }),
+    __metadata("design:type", String)
+], Tenant.prototype, "catalogs", void 0);
+__decorate([
     (0, mongoose_1.Prop)({ type: Boolean, default: false, index: true }),
     __metadata("design:type", Boolean)
 ], Tenant.prototype, "isDeleted", void 0);

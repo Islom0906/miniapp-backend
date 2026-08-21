@@ -15,6 +15,12 @@ export declare class CreateTenantDto {
     lat?: number;
     lng?: number;
     currency?: 'USD' | 'UZS';
+    modes?: string;
+    lightHex?: string;
+    darkHex?: string;
+    navbars?: string;
+    cards?: string;
+    catalogs?: string;
 }
 export declare class CreateTenantWithAdminDto {
     storeName: string;
@@ -30,6 +36,12 @@ export declare class CreateTenantWithAdminDto {
     lat?: number;
     lng?: number;
     currency?: 'USD' | 'UZS';
+    modes?: string;
+    lightHex?: string;
+    darkHex?: string;
+    navbars?: string;
+    cards?: string;
+    catalogs?: string;
 }
 export declare class UpdateTenantDto {
     name?: string;
@@ -51,6 +63,12 @@ export declare class UpdateTenantDto {
     lat?: number;
     lng?: number;
     currency?: 'USD' | 'UZS';
+    modes?: string;
+    lightHex?: string;
+    darkHex?: string;
+    navbars?: string;
+    cards?: string;
+    catalogs?: string;
 }
 export declare class UpdateTenantWithAdminDto {
     storeName?: string;
@@ -66,6 +84,12 @@ export declare class UpdateTenantWithAdminDto {
     lat?: number;
     lng?: number;
     currency?: 'USD' | 'UZS';
+    modes?: string;
+    lightHex?: string;
+    darkHex?: string;
+    navbars?: string;
+    cards?: string;
+    catalogs?: string;
 }
 export declare class CreateCurrencyRateDto {
     rate: number;

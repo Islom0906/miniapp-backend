@@ -37,6 +37,12 @@ const TenantSchema = new mongoose_1.default.Schema({
     facebook: { type: String, default: "https://facebook.com/miniapp_shop" },
     tiktok: { type: String, default: "https://tiktok.com/@miniapp_shop" },
     youtube: { type: String, default: "https://youtube.com/@miniapp_shop" },
+    modes: { type: String, default: 'light' },
+    lightHex: { type: String, default: '#0071e3' },
+    darkHex: { type: String, default: '#0a84ff' },
+    navbars: { type: String, default: 'liquid' },
+    cards: { type: String, default: 'classic' },
+    catalogs: { type: String, default: 'ribbon' },
     isDeleted: { type: Boolean, default: false }
 }, { timestamps: true });
 async function run() {
@@ -79,7 +85,13 @@ async function run() {
             { tiktok: { $exists: false } },
             { tiktok: null },
             { youtube: { $exists: false } },
-            { youtube: null }
+            { youtube: null },
+            { modes: { $exists: false } },
+            { lightHex: { $exists: false } },
+            { darkHex: { $exists: false } },
+            { navbars: { $exists: false } },
+            { cards: { $exists: false } },
+            { catalogs: { $exists: false } }
         ]
     }, {
         $set: {
@@ -90,7 +102,13 @@ async function run() {
             telegram: "https://t.me/miniapp_shop",
             facebook: "https://facebook.com/miniapp_shop",
             tiktok: "https://tiktok.com/@miniapp_shop",
-            youtube: "https://youtube.com/@miniapp_shop"
+            youtube: "https://youtube.com/@miniapp_shop",
+            modes: 'light',
+            lightHex: '#0071e3',
+            darkHex: '#0a84ff',
+            navbars: 'liquid',
+            cards: 'classic',
+            catalogs: 'ribbon'
         }
     });
     console.log(`Updated ${result.modifiedCount} existing tenants with default profile settings.`);

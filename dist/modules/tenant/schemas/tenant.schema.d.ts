@@ -63,6 +63,12 @@ export declare class Tenant {
     address?: string;
     lat?: number;
     lng?: number;
+    modes?: string;
+    lightHex?: string;
+    darkHex?: string;
+    navbars?: string;
+    cards?: string;
+    catalogs?: string;
     isDeleted?: boolean;
     createdAt?: Date;
     updatedAt?: Date;
@@ -248,6 +254,60 @@ export declare const TenantSchema: mongoose.Schema<Tenant, mongoose.Model<Tenant
         id: string;
     }>>;
     lng?: mongoose.SchemaDefinitionProperty<number, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    modes?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    lightHex?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    darkHex?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    navbars?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    cards?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    catalogs?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
         id: string;
     }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
         _id: Types.ObjectId;

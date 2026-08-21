@@ -88,6 +88,12 @@ export class TenantService {
       lat: dto.lat || null,
       lng: dto.lng || null,
       currency: dto.currency || 'UZS',
+      modes: dto.modes || 'light',
+      lightHex: dto.lightHex || '#0071e3',
+      darkHex: dto.darkHex || '#0a84ff',
+      navbars: dto.navbars || 'liquid',
+      cards: dto.cards || 'classic',
+      catalogs: dto.catalogs || 'ribbon',
     });
 
     const savedTenant = await tenant.save();
@@ -196,6 +202,24 @@ export class TenantService {
     }
     if (dto.currency !== undefined) {
       tenant.currency = dto.currency;
+    }
+    if (dto.modes !== undefined) {
+      tenant.modes = dto.modes;
+    }
+    if (dto.lightHex !== undefined) {
+      tenant.lightHex = dto.lightHex;
+    }
+    if (dto.darkHex !== undefined) {
+      tenant.darkHex = dto.darkHex;
+    }
+    if (dto.navbars !== undefined) {
+      tenant.navbars = dto.navbars;
+    }
+    if (dto.cards !== undefined) {
+      tenant.cards = dto.cards;
+    }
+    if (dto.catalogs !== undefined) {
+      tenant.catalogs = dto.catalogs;
     }
 
     const savedTenant = await tenant.save();
