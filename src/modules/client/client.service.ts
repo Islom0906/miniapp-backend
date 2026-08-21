@@ -300,7 +300,26 @@ export class ClientService {
 
     if (!client.telegramId) {
       const tenant = await this.tenantModel.findOne({ _id: new Types.ObjectId(tenantId), isDeleted: { $ne: true } });
-      const botUsername = tenant?.botUsername || '';
+      if (!tenant || !tenant.botToken) {
+        throw new BadRequestException('Do\'kon bot sozlamalari topilmadi');
+      }
+
+      let botUsername = tenant.botUsername || '';
+      if (!botUsername) {
+        try {
+          const response = await fetch(`https://api.telegram.org/bot${tenant.botToken}/getMe`);
+          const data = await response.json() as any;
+          if (data.ok && data.result?.username) {
+            botUsername = data.result.username;
+            tenant.botUsername = botUsername;
+            await tenant.save();
+          }
+        } catch (error) {
+          // Fail silently
+        }
+      }
+
+      botUsername = botUsername.replace('@', '');
       const link = `https://t.me/${botUsername}?start=reset`;
 
       throw new BadRequestException({

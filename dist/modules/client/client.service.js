@@ -260,7 +260,24 @@ let ClientService = class ClientService {
         }
         if (!client.telegramId) {
             const tenant = await this.tenantModel.findOne({ _id: new mongoose_2.Types.ObjectId(tenantId), isDeleted: { $ne: true } });
-            const botUsername = tenant?.botUsername || '';
+            if (!tenant || !tenant.botToken) {
+                throw new common_1.BadRequestException('Do\'kon bot sozlamalari topilmadi');
+            }
+            let botUsername = tenant.botUsername || '';
+            if (!botUsername) {
+                try {
+                    const response = await fetch(`https://api.telegram.org/bot${tenant.botToken}/getMe`);
+                    const data = await response.json();
+                    if (data.ok && data.result?.username) {
+                        botUsername = data.result.username;
+                        tenant.botUsername = botUsername;
+                        await tenant.save();
+                    }
+                }
+                catch (error) {
+                }
+            }
+            botUsername = botUsername.replace('@', '');
             const link = `https://t.me/${botUsername}?start=reset`;
             throw new common_1.BadRequestException({
                 code: 'TELEGRAM_NOT_LINKED',
