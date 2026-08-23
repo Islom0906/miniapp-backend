@@ -32,7 +32,7 @@ let TelegramService = TelegramService_1 = class TelegramService {
                 body: JSON.stringify({
                     menu_button: {
                         type: 'web_app',
-                        text: 'Open Store',
+                        text: '🛍 Do\'konni ochish',
                         web_app: {
                             url: webAppUrl,
                         },
