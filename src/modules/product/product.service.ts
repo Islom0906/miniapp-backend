@@ -4,6 +4,9 @@ import { Model, Types } from 'mongoose';
 import { Product, ProductDocument } from './schemas/product.schema';
 import { CreateProductDto, UpdateProductDto } from './dto/create-product.dto';
 import { SearchStatistic, SearchStatisticDocument } from './schemas/search-statistic.schema';
+import { Tenant, TenantDocument } from '../tenant/schemas/tenant.schema';
+import { Client, ClientDocument } from '../client/schemas/client.schema';
+import { ClientSubscriptionService } from '../client/client-subscription.service';
 
 @Injectable()
 export class ProductService {
@@ -12,7 +15,84 @@ export class ProductService {
   constructor(
     @InjectModel(Product.name) private readonly productModel: Model<ProductDocument>,
     @InjectModel(SearchStatistic.name) private readonly searchStatisticModel: Model<SearchStatisticDocument>,
+    @InjectModel(Tenant.name) private readonly tenantModel: Model<TenantDocument>,
+    @InjectModel(Client.name) private readonly clientModel: Model<ClientDocument>,
+    private readonly clientSubscriptionService: ClientSubscriptionService,
   ) {}
+
+  private async notifySubscribers(tenantId: string, product: ProductDocument, type: 'new' | 'discount', oldPrice?: number) {
+    try {
+      const tenant = await this.tenantModel.findOne({ _id: new Types.ObjectId(tenantId), isDeleted: { $ne: true } }).exec();
+      if (!tenant || !tenant.botToken) {
+        this.logger.warn(`Notification skipped: botToken not configured for tenant ${tenantId}`);
+        return;
+      }
+
+      // Find matching active subscriptions
+      const matchingSubs = await this.clientSubscriptionService.getMatchingSubscriptions(tenantId, product);
+      if (matchingSubs.length === 0) return;
+
+      const botToken = tenant.botToken;
+      const botUsername = tenant.botUsername || '';
+      
+      const appUrl = botUsername 
+        ? `https://t.me/${botUsername.replace('@', '')}/app?startapp=product_${product._id.toString()}`
+        : '';
+
+      const currencyStr = tenant.currency || 'UZS';
+      const formattedPrice = `${product.price.toLocaleString()} ${currencyStr}`;
+      const formattedDiscountPrice = product.discount_price && product.discount_price > 0 
+        ? `${product.discount_price.toLocaleString()} ${currencyStr}` 
+        : '';
+
+      for (const sub of matchingSubs) {
+        const client = sub.clientId as any;
+        if (!client || !client.telegramId || !client.isActive) continue;
+
+        let message = '';
+        if (type === 'new') {
+          message = `🆕 <b>Yangi mahsulot!</b>\n\nTanlagan filtrlaringizga mos yangi mahsulot qo'shildi:\n\n`;
+          message += `🛍 <b>Nomi:</b> ${product.title}\n`;
+          if (formattedDiscountPrice) {
+            message += `💵 <b>Narxi:</b> ~${formattedPrice}~ <b>${formattedDiscountPrice}</b>\n`;
+          } else {
+            message += `💵 <b>Narxi:</b> ${formattedPrice}\n`;
+          }
+        } else if (type === 'discount') {
+          const oldPriceStr = oldPrice ? `${oldPrice.toLocaleString()} ${currencyStr}` : formattedPrice;
+          message = `🔥 <b>Chegirma!</b>\n\nSiz qiziqqan filtrlardagi mahsulot arzonlashdi:\n\n`;
+          message += `🛍 <b>Nomi:</b> ${product.title}\n`;
+          message += `💵 <b>Eski narx:</b> ~${oldPriceStr}~\n`;
+          message += `💸 <b>Yangi narx:</b> ${formattedDiscountPrice || formattedPrice}\n`;
+        }
+
+        if (product.text) {
+          message += `📝 <b>Batafsil:</b> ${product.text.substring(0, 100)}${product.text.length > 100 ? '...' : ''}\n`;
+        }
+
+        // Inline keyboard button using Mini App link
+        const replyMarkup = appUrl ? {
+          inline_keyboard: [[
+            { text: "📲 Mahsulotni ko'rish", url: appUrl }
+          ]]
+        } : undefined;
+
+        // Send via fetch/Telegram API
+        fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: client.telegramId,
+            text: message,
+            parse_mode: 'HTML',
+            reply_markup: replyMarkup,
+          })
+        }).catch(err => this.logger.error(`Failed to send Telegram message to client ${client._id}: ${err.message}`));
+      }
+    } catch (error) {
+      this.logger.error(`Error notifying subscribers for product ${product._id}:`, error);
+    }
+  }
 
   async create(createProductDto: CreateProductDto): Promise<ProductDocument> {
     const normalizedDto = this.normalizeProductPrices({ ...createProductDto });
@@ -26,6 +106,12 @@ export class ProductService {
       variants: variants || [],
     });
     const saved = await product.save();
+
+    // Trigger notification in the background
+    this.notifySubscribers(tenantId, saved, 'new').catch(err => 
+      this.logger.error(`Failed to trigger notifications for new product ${saved._id}`, err)
+    );
+
     return saved.populate('imageIds', 'url name storedName');
   }
 
@@ -34,6 +120,10 @@ export class ProductService {
     if (!existing) {
       throw new NotFoundException(`Product with ID "${id}" not found`);
     }
+
+    const oldPrice = existing.discount_price && existing.discount_price > 0 
+      ? existing.discount_price 
+      : existing.price;
 
     const merged = {
       hasVariantPricing: updateProductDto.hasVariantPricing !== undefined ? updateProductDto.hasVariantPricing : existing.hasVariantPricing,
@@ -72,8 +162,20 @@ export class ProductService {
       .populate('imageIds', 'url name storedName')
       .exec();
 
+    // Trigger notification if a discount was applied or updated (discount_price is set, and is lower than the old active price)
+    const newPrice = product.discount_price && product.discount_price > 0 
+      ? product.discount_price 
+      : product.price;
+
+    if (product.discount_price && product.discount_price > 0 && newPrice < oldPrice) {
+      this.notifySubscribers(product.tenantId.toString(), product, 'discount', oldPrice).catch(err =>
+        this.logger.error(`Failed to trigger notifications for discount product ${product._id}`, err)
+      );
+    }
+
     return product;
   }
+
 
   async findOne(id: string): Promise<ProductDocument> {
     const product = await this.productModel.findOne({ _id: id, isDeleted: { $ne: true } })

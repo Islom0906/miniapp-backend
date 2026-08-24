@@ -3,6 +3,7 @@ import { getModelToken } from '@nestjs/mongoose';
 import { ProductService } from './product.service';
 import { Product } from './schemas/product.schema';
 import { SearchStatistic } from './schemas/search-statistic.schema';
+import { ClientSubscriptionService } from '../client/client-subscription.service';
 import { Types } from 'mongoose';
 
 describe('ProductService Unit Tests', () => {
@@ -38,6 +39,22 @@ describe('ProductService Unit Tests', () => {
         {
           provide: getModelToken(SearchStatistic.name),
           useValue: {},
+        },
+        {
+          provide: getModelToken('Tenant'),
+          useValue: {
+            findOne: jest.fn().mockReturnValue({ exec: jest.fn().mockResolvedValue({ botToken: 'test' }) }),
+          },
+        },
+        {
+          provide: getModelToken('Client'),
+          useValue: {},
+        },
+        {
+          provide: ClientSubscriptionService,
+          useValue: {
+            getMatchingSubscriptions: jest.fn().mockResolvedValue([]),
+          },
         },
       ],
     }).compile();
