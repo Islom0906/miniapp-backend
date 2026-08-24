@@ -104,7 +104,7 @@ let TelegramService = TelegramService_1 = class TelegramService {
                 }
             }
             const secretKey = crypto
-                .createHmac('sha256', 'WebTelegramRawData')
+                .createHmac('sha256', 'WebAppData')
                 .update(botToken)
                 .digest();
             const calculatedHash = crypto

@@ -120,9 +120,9 @@ export class TelegramService {
         }
       }
 
-      // Secret key is HMAC-SHA256 of botToken using the string "WebTelegramRawData" as key
+      // Secret key is HMAC-SHA256 of botToken using the string "WebAppData" as key
       const secretKey = crypto
-        .createHmac('sha256', 'WebTelegramRawData')
+        .createHmac('sha256', 'WebAppData')
         .update(botToken)
         .digest();
 
