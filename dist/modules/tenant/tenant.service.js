@@ -425,7 +425,7 @@ let TenantService = TenantService_1 = class TenantService {
         }
         await this.telegramService.setBotMenuButton(tenant._id.toString(), tenant.botToken);
         await this.telegramService.setBotWebhook(tenant._id.toString(), tenant.botToken);
-        if (tenant.telegramGroupId) {
+        if (tenant.telegramGroupId && tenant.telegramGroupId < 0) {
             const chatInfo = await this.telegramService.getChat(tenant.botToken, tenant.telegramGroupId);
             if (chatInfo.ok && chatInfo.result?.title) {
                 tenant.telegramGroupTitle = chatInfo.result.title;
@@ -442,8 +442,16 @@ let TenantService = TenantService_1 = class TenantService {
                 message: `Guruh (${tenant.telegramGroupTitle || tenant.telegramGroupId}) muvaffaqiyatli sinxronizatsiya qilindi.`,
             };
         }
+        else if (tenant.telegramGroupId && tenant.telegramGroupId > 0) {
+            if (!tenant.ownerChatId) {
+                tenant.ownerChatId = tenant.telegramGroupId;
+            }
+            tenant.telegramGroupId = null;
+            tenant.telegramGroupTitle = null;
+            await tenant.save();
+        }
         const discovered = await this.telegramService.discoverGroupFromUpdates(tenant._id.toString(), tenant.botToken);
-        if (discovered) {
+        if (discovered && discovered.id < 0) {
             tenant.telegramGroupId = discovered.id;
             tenant.telegramGroupTitle = discovered.title;
             await tenant.save();
@@ -494,7 +502,7 @@ let TenantService = TenantService_1 = class TenantService {
         }
         const results = {};
         const testMsg = `🧪 <b>Test Bildirishnomasi</b>\n\n<b>${tenant.name}</b> do'koni bot xabarnomasi tizimi soz va to'g'ri ishlamoqda! ✅`;
-        if (tenant.telegramGroupId) {
+        if (tenant.telegramGroupId && tenant.telegramGroupId < 0) {
             const success = await this.telegramService.sendOrderNotification(tenant.botToken, tenant.telegramGroupId, testMsg);
             results.group = {
                 chatId: tenant.telegramGroupId,

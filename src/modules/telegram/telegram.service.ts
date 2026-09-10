@@ -212,7 +212,7 @@ export class TelegramService {
       if (data.ok && Array.isArray(data.result)) {
         for (const update of data.result.reverse()) {
           const chat = update.my_chat_member?.chat || update.chat_member?.chat || update.message?.chat;
-          if (chat && (chat.type === 'group' || chat.type === 'supergroup')) {
+          if (chat && (chat.type === 'group' || chat.type === 'supergroup') && chat.id < 0) {
             detectedGroup = {
               id: chat.id,
               title: chat.title || 'Telegram Guruhi',

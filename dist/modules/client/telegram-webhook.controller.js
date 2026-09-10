@@ -36,11 +36,12 @@ let ClientTelegramWebhookController = ClientTelegramWebhookController_1 = class 
         const chatMemberUpdate = update.my_chat_member || update.chat_member;
         if (chatMemberUpdate) {
             const chat = chatMemberUpdate.chat;
+            const chatType = chat?.type;
             const newStatus = chatMemberUpdate.new_chat_member?.status;
             const chatId = chat?.id;
             const chatTitle = chat?.title || 'Telegram Guruhi';
             const isBot = chatMemberUpdate.new_chat_member?.user?.is_bot;
-            if (chatId && (update.my_chat_member || isBot)) {
+            if (chatId && chatId < 0 && (chatType === 'group' || chatType === 'supergroup') && (update.my_chat_member || isBot)) {
                 try {
                     const tenant = await this.tenantModel.findOne({
                         _id: new mongoose_2.Types.ObjectId(tenantId),

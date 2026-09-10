@@ -1,5 +1,5 @@
 import { Model } from 'mongoose';
-import { OrderDocument, OrderItemStatus } from './schemas/order.schema';
+import { OrderDocument, OrderStatus, OrderItemStatus } from './schemas/order.schema';
 import { CreateOrderDto, UpdateOrderStatusDto, CreateOrderFromBasketDto } from './dto/create-order.dto';
 import { ProductDocument } from '../product/schemas/product.schema';
 import { TenantDocument } from '../tenant/schemas/tenant.schema';
@@ -8,6 +8,10 @@ import { CounterDocument } from './schemas/counter.schema';
 import { TelegramService } from '../telegram/telegram.service';
 import { TenantService } from '../tenant/tenant.service';
 import { BasketService } from '../basket/basket.service';
+export declare const OrderStatusLabelsUz: Record<OrderStatus, {
+    text: string;
+    emoji: string;
+}>;
 export declare class OrderService {
     private readonly orderModel;
     private readonly productModel;

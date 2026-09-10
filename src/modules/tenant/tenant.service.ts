@@ -518,8 +518,8 @@ export class TenantService implements OnApplicationBootstrap {
     await this.telegramService.setBotMenuButton(tenant._id.toString(), tenant.botToken);
     await this.telegramService.setBotWebhook(tenant._id.toString(), tenant.botToken);
 
-    // 3. If telegramGroupId is already set, verify access and send test sync message
-    if (tenant.telegramGroupId) {
+    // 3. If telegramGroupId is already set (valid group ID is always negative)
+    if (tenant.telegramGroupId && tenant.telegramGroupId < 0) {
       const chatInfo = await this.telegramService.getChat(tenant.botToken, tenant.telegramGroupId);
       if (chatInfo.ok && chatInfo.result?.title) {
         tenant.telegramGroupTitle = chatInfo.result.title;
@@ -537,11 +537,19 @@ export class TenantService implements OnApplicationBootstrap {
         botUsername: tenant.botUsername,
         message: `Guruh (${tenant.telegramGroupTitle || tenant.telegramGroupId}) muvaffaqiyatli sinxronizatsiya qilindi.`,
       };
+    } else if (tenant.telegramGroupId && tenant.telegramGroupId > 0) {
+      // If it was wrongly set to a positive number (private chat ID), move to ownerChatId if empty and clear group
+      if (!tenant.ownerChatId) {
+        tenant.ownerChatId = tenant.telegramGroupId;
+      }
+      tenant.telegramGroupId = null as any;
+      tenant.telegramGroupTitle = null as any;
+      await tenant.save();
     }
 
     // 4. If telegramGroupId is not set yet, attempt to discover from pending updates
     const discovered = await this.telegramService.discoverGroupFromUpdates(tenant._id.toString(), tenant.botToken);
-    if (discovered) {
+    if (discovered && discovered.id < 0) {
       tenant.telegramGroupId = discovered.id;
       tenant.telegramGroupTitle = discovered.title;
       await tenant.save();
@@ -607,7 +615,7 @@ export class TenantService implements OnApplicationBootstrap {
     const results: any = {};
     const testMsg = `🧪 <b>Test Bildirishnomasi</b>\n\n<b>${tenant.name}</b> do'koni bot xabarnomasi tizimi soz va to'g'ri ishlamoqda! ✅`;
 
-    if (tenant.telegramGroupId) {
+    if (tenant.telegramGroupId && tenant.telegramGroupId < 0) {
       const success = await this.telegramService.sendOrderNotification(tenant.botToken, tenant.telegramGroupId, testMsg);
       results.group = {
         chatId: tenant.telegramGroupId,
