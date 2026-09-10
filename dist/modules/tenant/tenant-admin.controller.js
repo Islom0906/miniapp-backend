@@ -80,6 +80,10 @@ let TenantAdminController = class TenantAdminController {
     async updateOrderItemStatus(id, productId, status) {
         return this.orderService.updateOrderItemStatus(id, productId, status);
     }
+    async getSettings(req) {
+        const tenantId = req.user.tenantId;
+        return this.tenantService.findOne(tenantId.toString());
+    }
     async updateSettings(req, dto) {
         const tenantId = req.user.tenantId;
         return this.tenantService.update(tenantId.toString(), dto);
@@ -236,9 +240,18 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], TenantAdminController.prototype, "updateOrderItemStatus", null);
 __decorate([
+    (0, common_1.Get)('settings'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Settings'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get current tenant settings including Telegram group status' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], TenantAdminController.prototype, "getSettings", null);
+__decorate([
     (0, common_1.Patch)('settings'),
     (0, swagger_1.ApiTags)('Tenant Admin - Settings'),
-    (0, swagger_1.ApiOperation)({ summary: 'Update Bot Token and re-configure Telegram Menu Button' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Update store settings, bot token, and telegram group' }),
     __param(0, (0, common_1.Req)()),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),

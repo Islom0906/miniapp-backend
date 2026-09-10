@@ -144,9 +144,17 @@ export class TenantAdminController {
   }
 
   // 4. Settings
+  @Get('settings')
+  @ApiTags('Tenant Admin - Settings')
+  @ApiOperation({ summary: 'Get current tenant settings including Telegram group status' })
+  async getSettings(@Req() req: any) {
+    const tenantId = req.user.tenantId;
+    return this.tenantService.findOne(tenantId.toString());
+  }
+
   @Patch('settings')
   @ApiTags('Tenant Admin - Settings')
-  @ApiOperation({ summary: 'Update Bot Token and re-configure Telegram Menu Button' })
+  @ApiOperation({ summary: 'Update store settings, bot token, and telegram group' })
   async updateSettings(@Req() req: any, @Body() dto: UpdateTenantDto) {
     const tenantId = req.user.tenantId;
     return this.tenantService.update(tenantId.toString(), dto);

@@ -71,6 +71,14 @@ __decorate([
     __metadata("design:type", Number)
 ], Tenant.prototype, "ownerChatId", void 0);
 __decorate([
+    (0, mongoose_1.Prop)({ type: Number, required: false, default: null }),
+    __metadata("design:type", Number)
+], Tenant.prototype, "telegramGroupId", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], Tenant.prototype, "telegramGroupTitle", void 0);
+__decorate([
     (0, mongoose_1.Prop)({ required: false, default: "Bizning do'konimizga xush kelibsiz! Biz mijozlarimizga eng yaxshi xizmatlarni taqdim etamiz." }),
     __metadata("design:type", String)
 ], Tenant.prototype, "about", void 0);

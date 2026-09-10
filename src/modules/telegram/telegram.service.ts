@@ -65,7 +65,7 @@ export class TelegramService {
         },
         body: JSON.stringify({
           url: webhookUrl,
-          allowed_updates: ['message'],
+          allowed_updates: ['message', 'my_chat_member', 'chat_member'],
         }),
       });
 

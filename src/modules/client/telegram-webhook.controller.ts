@@ -1,12 +1,12 @@
 import { Controller, Post, Body, Param, HttpCode, HttpStatus, Logger } from '@nestjs/common';
-import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { ApiExcludeController, ApiOperation } from '@nestjs/swagger';
 import { ClientService } from './client.service';
 import { TelegramService } from '../telegram/telegram.service';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Tenant, TenantDocument } from '../tenant/schemas/tenant.schema';
 
-@ApiTags('Storefront - Telegram Webhook')
+@ApiExcludeController()
 @Controller('v1/store/telegram')
 export class ClientTelegramWebhookController {
   private readonly logger = new Logger(ClientTelegramWebhookController.name);
@@ -26,7 +26,75 @@ export class ClientTelegramWebhookController {
   ) {
     this.logger.log(`Received telegram update for tenant ${tenantId}`);
 
-    if (!update || !update.message) {
+    if (!update) {
+      return { ok: true };
+    }
+
+    // 1. Handle bot group membership/admin status changes (my_chat_member)
+    if (update.my_chat_member) {
+      const myChatMember = update.my_chat_member;
+      const chat = myChatMember.chat;
+      const newStatus = myChatMember.new_chat_member?.status;
+      const chatId = chat?.id;
+      const chatTitle = chat?.title || 'Telegram Guruhi';
+
+      if (chatId) {
+        try {
+          const tenant = await this.tenantModel.findOne({
+            _id: new Types.ObjectId(tenantId),
+            isDeleted: { $ne: true },
+          });
+
+          if (tenant) {
+            if (newStatus === 'administrator') {
+              // Automatically link group to tenant
+              tenant.telegramGroupId = chatId;
+              tenant.telegramGroupTitle = chatTitle;
+              await tenant.save();
+
+              this.logger.log(`Linked Telegram Group ${chatId} (${chatTitle}) to tenant ${tenantId}`);
+
+              if (tenant.botToken) {
+                const welcomeGroupMsg = `✅ <b>Guruh muvaffaqiyatli bog'landi!</b>\n\nUshbu guruh <b>${tenant.name}</b> do'koniga biriktirildi. Yangi buyurtmalar va status o'zgarishlari to'g'ridan-to'g'ri shu yerga yuboriladi.`;
+                await this.telegramService.sendOrderNotification(tenant.botToken, chatId, welcomeGroupMsg);
+              }
+            } else if (newStatus === 'left' || newStatus === 'kicked' || newStatus === 'restricted') {
+              // Unlink group if bot was removed or admin rights were revoked
+              if (tenant.telegramGroupId === chatId) {
+                tenant.telegramGroupId = null as any;
+                tenant.telegramGroupTitle = null as any;
+                await tenant.save();
+                this.logger.log(`Unlinked Telegram Group ${chatId} from tenant ${tenantId}`);
+              }
+            }
+          }
+        } catch (error) {
+          this.logger.error(`Error handling my_chat_member for tenant ${tenantId}:`, error);
+        }
+      }
+      return { ok: true };
+    }
+
+    // 2. Handle supergroup migration
+    if (update.message?.migrate_to_chat_id) {
+      const newChatId = update.message.migrate_to_chat_id;
+      try {
+        const tenant = await this.tenantModel.findOne({
+          _id: new Types.ObjectId(tenantId),
+          isDeleted: { $ne: true },
+        });
+        if (tenant) {
+          tenant.telegramGroupId = newChatId;
+          await tenant.save();
+          this.logger.log(`Updated group migration to ${newChatId} for tenant ${tenantId}`);
+        }
+      } catch (error) {
+        this.logger.error(`Error handling migrate_to_chat_id for tenant ${tenantId}:`, error);
+      }
+      return { ok: true };
+    }
+
+    if (!update.message) {
       return { ok: true };
     }
 
@@ -35,6 +103,25 @@ export class ClientTelegramWebhookController {
     const chatId = message.chat?.id;
     const text = message.text;
     const contact = message.contact;
+
+    // 3. Handle bot added to group as normal member (prompt for admin)
+    if (message.new_chat_members && Array.isArray(message.new_chat_members)) {
+      const hasBot = message.new_chat_members.some((m: any) => m.is_bot);
+      if (hasBot && chatId) {
+        try {
+          const tenant = await this.tenantModel.findOne({
+            _id: new Types.ObjectId(tenantId),
+            isDeleted: { $ne: true },
+          });
+          if (tenant && tenant.botToken && !tenant.telegramGroupId) {
+            const promptAdminMsg = `👋 <b>Assalomu alaykum!</b>\n\nBuyurtmalar haqidagi bildirishnomalarni ushbu guruhga qabul qilish uchun, iltimos, botga <b>Administrator</b> huquqini bering.`;
+            await this.telegramService.sendOrderNotification(tenant.botToken, chatId, promptAdminMsg);
+          }
+        } catch (error) {
+          this.logger.error(`Error handling new_chat_members for tenant ${tenantId}:`, error);
+        }
+      }
+    }
 
     if (!telegramId || !chatId) {
       return { ok: true };

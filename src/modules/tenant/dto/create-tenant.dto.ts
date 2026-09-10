@@ -213,6 +213,16 @@ export class UpdateTenantDto {
   @IsOptional()
   ownerChatId?: number;
 
+  @ApiProperty({ description: 'Connected Telegram Group Chat ID', example: -1001234567890, required: false })
+  @IsNumber()
+  @IsOptional()
+  telegramGroupId?: number;
+
+  @ApiProperty({ description: 'Connected Telegram Group Title', example: 'Do\'kon Guruhi', required: false })
+  @IsString()
+  @IsOptional()
+  telegramGroupTitle?: string;
+
   @ApiProperty({ description: 'Subscription status', example: 'ACTIVE', required: false })
   @IsString()
   @IsOptional()

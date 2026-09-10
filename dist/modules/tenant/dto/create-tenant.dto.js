@@ -275,6 +275,18 @@ __decorate([
     __metadata("design:type", Number)
 ], UpdateTenantDto.prototype, "ownerChatId", void 0);
 __decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Connected Telegram Group Chat ID', example: -1001234567890, required: false }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], UpdateTenantDto.prototype, "telegramGroupId", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Connected Telegram Group Title', example: 'Do\'kon Guruhi', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateTenantDto.prototype, "telegramGroupTitle", void 0);
+__decorate([
     (0, swagger_1.ApiProperty)({ description: 'Subscription status', example: 'ACTIVE', required: false }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsOptional)(),

@@ -13,8 +13,11 @@ const client_service_1 = require("./client.service");
 const client_storefront_controller_1 = require("./client-storefront.controller");
 const telegram_webhook_controller_1 = require("./telegram-webhook.controller");
 const client_admin_controller_1 = require("./client-admin.controller");
+const client_subscription_controller_1 = require("./client-subscription.controller");
+const client_subscription_service_1 = require("./client-subscription.service");
 const client_schema_1 = require("./schemas/client.schema");
 const bot_session_schema_1 = require("./schemas/bot-session.schema");
+const client_subscription_schema_1 = require("./schemas/client-subscription.schema");
 const product_schema_1 = require("../product/schemas/product.schema");
 const tenant_schema_1 = require("../tenant/schemas/tenant.schema");
 const telegram_module_1 = require("../telegram/telegram.module");
@@ -29,6 +32,7 @@ exports.ClientModule = ClientModule = __decorate([
             mongoose_1.MongooseModule.forFeature([
                 { name: client_schema_1.Client.name, schema: client_schema_1.ClientSchema },
                 { name: bot_session_schema_1.BotSession.name, schema: bot_session_schema_1.BotSessionSchema },
+                { name: client_subscription_schema_1.ClientSubscription.name, schema: client_subscription_schema_1.ClientSubscriptionSchema },
                 { name: product_schema_1.Product.name, schema: product_schema_1.ProductSchema },
                 { name: tenant_schema_1.Tenant.name, schema: tenant_schema_1.TenantSchema },
             ]),
@@ -42,9 +46,10 @@ exports.ClientModule = ClientModule = __decorate([
             client_storefront_controller_1.ClientFavoritesStorefrontController,
             telegram_webhook_controller_1.ClientTelegramWebhookController,
             client_admin_controller_1.ClientAdminController,
+            client_subscription_controller_1.ClientSubscriptionController,
         ],
-        providers: [client_service_1.ClientService],
-        exports: [client_service_1.ClientService],
+        providers: [client_service_1.ClientService, client_subscription_service_1.ClientSubscriptionService],
+        exports: [client_service_1.ClientService, client_subscription_service_1.ClientSubscriptionService],
     })
 ], ClientModule);
 //# sourceMappingURL=client.module.js.map

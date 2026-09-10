@@ -50,6 +50,8 @@ export declare class UpdateTenantDto {
     botToken?: string;
     botUsername?: string;
     ownerChatId?: number;
+    telegramGroupId?: number;
+    telegramGroupTitle?: string;
     subscriptionStatus?: 'ACTIVE' | 'PAUSED' | 'EXPIRED';
     about?: string;
     advantages?: AdvantageDto[];

@@ -58,6 +58,12 @@ export class Tenant {
   @Prop({ type: Number })
   ownerChatId?: number;
 
+  @Prop({ type: Number, required: false, default: null })
+  telegramGroupId?: number;
+
+  @Prop({ type: String, required: false, default: null })
+  telegramGroupTitle?: string;
+
   @Prop({ required: false, default: "Bizning do'konimizga xush kelibsiz! Biz mijozlarimizga eng yaxshi xizmatlarni taqdim etamiz." })
   about?: string;
 

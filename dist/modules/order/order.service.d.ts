@@ -17,6 +17,7 @@ export declare class OrderService {
     private readonly telegramService;
     private readonly tenantService;
     private readonly basketService;
+    private readonly logger;
     constructor(orderModel: Model<OrderDocument>, productModel: Model<ProductDocument>, tenantModel: Model<TenantDocument>, clientModel: Model<ClientDocument>, counterModel: Model<CounterDocument>, telegramService: TelegramService, tenantService: TenantService, basketService: BasketService);
     create(createOrderDto: CreateOrderDto): Promise<OrderDocument>;
     updateStatus(id: string, updateOrderStatusDto: UpdateOrderStatusDto): Promise<OrderDocument>;

@@ -19,11 +19,83 @@ const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
 const product_schema_1 = require("./schemas/product.schema");
 const search_statistic_schema_1 = require("./schemas/search-statistic.schema");
+const tenant_schema_1 = require("../tenant/schemas/tenant.schema");
+const client_schema_1 = require("../client/schemas/client.schema");
+const client_subscription_service_1 = require("../client/client-subscription.service");
 let ProductService = ProductService_1 = class ProductService {
-    constructor(productModel, searchStatisticModel) {
+    constructor(productModel, searchStatisticModel, tenantModel, clientModel, clientSubscriptionService) {
         this.productModel = productModel;
         this.searchStatisticModel = searchStatisticModel;
+        this.tenantModel = tenantModel;
+        this.clientModel = clientModel;
+        this.clientSubscriptionService = clientSubscriptionService;
         this.logger = new common_1.Logger(ProductService_1.name);
+    }
+    async notifySubscribers(tenantId, product, type, oldPrice) {
+        try {
+            const tenant = await this.tenantModel.findOne({ _id: new mongoose_2.Types.ObjectId(tenantId), isDeleted: { $ne: true } }).exec();
+            if (!tenant || !tenant.botToken) {
+                this.logger.warn(`Notification skipped: botToken not configured for tenant ${tenantId}`);
+                return;
+            }
+            const matchingSubs = await this.clientSubscriptionService.getMatchingSubscriptions(tenantId, product);
+            if (matchingSubs.length === 0)
+                return;
+            const botToken = tenant.botToken;
+            const botUsername = tenant.botUsername || '';
+            const appUrl = botUsername
+                ? `https://t.me/${botUsername.replace('@', '')}/app?startapp=product_${product._id.toString()}`
+                : '';
+            const currencyStr = tenant.currency || 'UZS';
+            const formattedPrice = `${product.price.toLocaleString()} ${currencyStr}`;
+            const formattedDiscountPrice = product.discount_price && product.discount_price > 0
+                ? `${product.discount_price.toLocaleString()} ${currencyStr}`
+                : '';
+            for (const sub of matchingSubs) {
+                const client = sub.clientId;
+                if (!client || !client.telegramId || !client.isActive)
+                    continue;
+                let message = '';
+                if (type === 'new') {
+                    message = `🆕 <b>Yangi mahsulot!</b>\n\nTanlagan filtrlaringizga mos yangi mahsulot qo'shildi:\n\n`;
+                    message += `🛍 <b>Nomi:</b> ${product.title}\n`;
+                    if (formattedDiscountPrice) {
+                        message += `💵 <b>Narxi:</b> ~${formattedPrice}~ <b>${formattedDiscountPrice}</b>\n`;
+                    }
+                    else {
+                        message += `💵 <b>Narxi:</b> ${formattedPrice}\n`;
+                    }
+                }
+                else if (type === 'discount') {
+                    const oldPriceStr = oldPrice ? `${oldPrice.toLocaleString()} ${currencyStr}` : formattedPrice;
+                    message = `🔥 <b>Chegirma!</b>\n\nSiz qiziqqan filtrlardagi mahsulot arzonlashdi:\n\n`;
+                    message += `🛍 <b>Nomi:</b> ${product.title}\n`;
+                    message += `💵 <b>Eski narx:</b> ~${oldPriceStr}~\n`;
+                    message += `💸 <b>Yangi narx:</b> ${formattedDiscountPrice || formattedPrice}\n`;
+                }
+                if (product.text) {
+                    message += `📝 <b>Batafsil:</b> ${product.text.substring(0, 100)}${product.text.length > 100 ? '...' : ''}\n`;
+                }
+                const replyMarkup = appUrl ? {
+                    inline_keyboard: [[
+                            { text: "📲 Mahsulotni ko'rish", url: appUrl }
+                        ]]
+                } : undefined;
+                fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: client.telegramId,
+                        text: message,
+                        parse_mode: 'HTML',
+                        reply_markup: replyMarkup,
+                    })
+                }).catch(err => this.logger.error(`Failed to send Telegram message to client ${client._id}: ${err.message}`));
+            }
+        }
+        catch (error) {
+            this.logger.error(`Error notifying subscribers for product ${product._id}:`, error);
+        }
     }
     async create(createProductDto) {
         const normalizedDto = this.normalizeProductPrices({ ...createProductDto });
@@ -36,6 +108,7 @@ let ProductService = ProductService_1 = class ProductService {
             variants: variants || [],
         });
         const saved = await product.save();
+        this.notifySubscribers(tenantId, saved, 'new').catch(err => this.logger.error(`Failed to trigger notifications for new product ${saved._id}`, err));
         return saved.populate('imageIds', 'url name storedName');
     }
     async update(id, updateProductDto) {
@@ -43,6 +116,9 @@ let ProductService = ProductService_1 = class ProductService {
         if (!existing) {
             throw new common_1.NotFoundException(`Product with ID "${id}" not found`);
         }
+        const oldPrice = existing.discount_price && existing.discount_price > 0
+            ? existing.discount_price
+            : existing.price;
         const merged = {
             hasVariantPricing: updateProductDto.hasVariantPricing !== undefined ? updateProductDto.hasVariantPricing : existing.hasVariantPricing,
             variants: updateProductDto.variants !== undefined ? updateProductDto.variants : existing.variants,
@@ -71,6 +147,12 @@ let ProductService = ProductService_1 = class ProductService {
         const product = await this.productModel.findByIdAndUpdate(id, { $set: updateData }, { new: true })
             .populate('imageIds', 'url name storedName')
             .exec();
+        const newPrice = product.discount_price && product.discount_price > 0
+            ? product.discount_price
+            : product.price;
+        if (product.discount_price && product.discount_price > 0 && newPrice < oldPrice) {
+            this.notifySubscribers(product.tenantId.toString(), product, 'discount', oldPrice).catch(err => this.logger.error(`Failed to trigger notifications for discount product ${product._id}`, err));
+        }
         return product;
     }
     async findOne(id) {
@@ -441,7 +523,12 @@ exports.ProductService = ProductService = ProductService_1 = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, mongoose_1.InjectModel)(product_schema_1.Product.name)),
     __param(1, (0, mongoose_1.InjectModel)(search_statistic_schema_1.SearchStatistic.name)),
+    __param(2, (0, mongoose_1.InjectModel)(tenant_schema_1.Tenant.name)),
+    __param(3, (0, mongoose_1.InjectModel)(client_schema_1.Client.name)),
     __metadata("design:paramtypes", [mongoose_2.Model,
-        mongoose_2.Model])
+        mongoose_2.Model,
+        mongoose_2.Model,
+        mongoose_2.Model,
+        client_subscription_service_1.ClientSubscriptionService])
 ], ProductService);
 //# sourceMappingURL=product.service.js.map

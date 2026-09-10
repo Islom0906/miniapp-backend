@@ -52,6 +52,8 @@ export declare class Tenant {
     subscriptionStatus: 'ACTIVE' | 'PAUSED' | 'EXPIRED';
     ownerName: string;
     ownerChatId?: number;
+    telegramGroupId?: number;
+    telegramGroupTitle?: string;
     about?: string;
     advantages?: Advantage[];
     phone?: string;
@@ -155,6 +157,24 @@ export declare const TenantSchema: mongoose.Schema<Tenant, mongoose.Model<Tenant
         id: string;
     }>>;
     ownerChatId?: mongoose.SchemaDefinitionProperty<number, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    telegramGroupId?: mongoose.SchemaDefinitionProperty<number, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    telegramGroupTitle?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
         id: string;
     }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
         _id: Types.ObjectId;

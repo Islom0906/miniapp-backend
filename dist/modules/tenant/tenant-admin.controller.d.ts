@@ -94,6 +94,13 @@ export declare class TenantAdminController {
     } & {
         id: string;
     }>;
+    getSettings(req: any): Promise<import("mongoose").Document<unknown, {}, import("./schemas/tenant.schema").Tenant, {}, import("mongoose").DefaultSchemaOptions> & import("./schemas/tenant.schema").Tenant & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    } & {
+        id: string;
+    }>;
     updateSettings(req: any, dto: UpdateTenantDto): Promise<import("mongoose").Document<unknown, {}, import("./schemas/tenant.schema").Tenant, {}, import("mongoose").DefaultSchemaOptions> & import("./schemas/tenant.schema").Tenant & {
         _id: import("mongoose").Types.ObjectId;
     } & {
