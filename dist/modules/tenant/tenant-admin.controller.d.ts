@@ -108,6 +108,23 @@ export declare class TenantAdminController {
     } & {
         id: string;
     }>;
+    syncTelegramGroup(req: any): Promise<{
+        ok: boolean;
+        connected: boolean;
+        telegramGroupId: number;
+        telegramGroupTitle: string;
+        botUsername: string;
+        message: string;
+    }>;
+    unlinkTelegramGroup(req: any): Promise<{
+        ok: boolean;
+        message: string;
+    }>;
+    testTelegramNotification(req: any): Promise<{
+        ok: boolean;
+        results: any;
+        message: string;
+    }>;
     createCurrencyRate(req: any, dto: CreateCurrencyRateDto): Promise<import("mongoose").Document<unknown, {}, import("./schemas/currency-rate.schema").CurrencyRate, {}, import("mongoose").DefaultSchemaOptions> & import("./schemas/currency-rate.schema").CurrencyRate & {
         _id: import("mongoose").Types.ObjectId;
     } & {

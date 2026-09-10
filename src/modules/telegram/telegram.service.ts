@@ -168,4 +168,69 @@ export class TelegramService {
       return false;
     }
   }
+
+  /**
+   * Fetches bot information from Telegram.
+   */
+  async getMe(botToken: string): Promise<{ ok: boolean; result?: any; description?: string }> {
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${botToken}/getMe`);
+      return (await res.json()) as any;
+    } catch (err: any) {
+      this.logger.error('Error in getMe:', err);
+      return { ok: false, description: err.message };
+    }
+  }
+
+  /**
+   * Fetches chat information from Telegram.
+   */
+  async getChat(botToken: string, chatId: number | string): Promise<{ ok: boolean; result?: any; description?: string }> {
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${botToken}/getChat?chat_id=${chatId}`);
+      return (await res.json()) as any;
+    } catch (err: any) {
+      this.logger.error(`Error in getChat for ${chatId}:`, err);
+      return { ok: false, description: err.message };
+    }
+  }
+
+  /**
+   * Tries to discover group ID by polling pending updates and re-attaching webhook.
+   */
+  async discoverGroupFromUpdates(tenantId: string, botToken: string): Promise<{ id: number; title: string } | null> {
+    try {
+      // 1. Temporarily delete webhook without dropping pending updates
+      await fetch(`https://api.telegram.org/bot${botToken}/deleteWebhook?drop_pending_updates=false`);
+
+      // 2. Fetch recent updates
+      const res = await fetch(`https://api.telegram.org/bot${botToken}/getUpdates?limit=100&allowed_updates=["message","my_chat_member","chat_member"]`);
+      const data = (await res.json()) as any;
+
+      let detectedGroup: { id: number; title: string } | null = null;
+
+      if (data.ok && Array.isArray(data.result)) {
+        for (const update of data.result.reverse()) {
+          const chat = update.my_chat_member?.chat || update.chat_member?.chat || update.message?.chat;
+          if (chat && (chat.type === 'group' || chat.type === 'supergroup')) {
+            detectedGroup = {
+              id: chat.id,
+              title: chat.title || 'Telegram Guruhi',
+            };
+            break;
+          }
+        }
+      }
+
+      // 3. Re-enable webhook
+      await this.setBotWebhook(tenantId, botToken);
+
+      return detectedGroup;
+    } catch (err) {
+      this.logger.error('Error in discoverGroupFromUpdates:', err);
+      // Ensure webhook is restored
+      await this.setBotWebhook(tenantId, botToken);
+      return null;
+    }
+  }
 }

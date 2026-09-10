@@ -144,7 +144,7 @@ let OrderService = OrderService_1 = class OrderService {
             client.lng = createOrderDto.lng;
         }
         await client.save();
-        if (tenant.ownerChatId && tenant.botToken) {
+        if (tenant.botToken) {
             const itemsDescription = itemsDetailsForNotification
                 .map((item, index) => `${index + 1}. <b>${item.title}</b> x ${item.quantity} - $${item.price * item.quantity}`)
                 .join('\n');
@@ -173,12 +173,20 @@ let OrderService = OrderService_1 = class OrderService {
                 `<b>Jami summa:</b> ${totalPrice.toLocaleString('ru-RU')} sum\n\n` +
                 `<b>Mahsulotlar:</b>\n${itemsDescription}\n\n` +
                 `<b>Holati:</b> 🟡 ${order_schema_1.OrderStatus.NEW}`;
-            if (tenant.telegramGroupId && tenant.botToken) {
+            if (tenant.telegramGroupId) {
                 try {
                     await this.telegramService.sendOrderNotification(tenant.botToken, tenant.telegramGroupId, notificationText);
                 }
                 catch (err) {
                     this.logger.error(`Failed to send new order notification to telegram group ${tenant.telegramGroupId}:`, err);
+                }
+            }
+            if (tenant.ownerChatId) {
+                try {
+                    await this.telegramService.sendOrderNotification(tenant.botToken, Number(tenant.ownerChatId), notificationText);
+                }
+                catch (err) {
+                    this.logger.error(`Failed to send new order notification to telegram ownerChatId ${tenant.ownerChatId}:`, err);
                 }
             }
         }
@@ -194,7 +202,7 @@ let OrderService = OrderService_1 = class OrderService {
             throw new common_1.NotFoundException(`Order with ID "${id}" not found`);
         }
         const tenant = await this.tenantModel.findById(order.tenantId).exec();
-        if (tenant && tenant.telegramGroupId && tenant.botToken) {
+        if (tenant && tenant.botToken && (tenant.telegramGroupId || tenant.ownerChatId)) {
             try {
                 const populatedOrder = await this.orderModel.findById(order._id)
                     .populate('clientId')
@@ -237,11 +245,16 @@ let OrderService = OrderService_1 = class OrderService {
                     if (order.deliveryLink) {
                         statusText += `\n<b>Kuryer/Kuzatish havolasi:</b> <a href="${order.deliveryLink}">Kuzatish (Track)</a>`;
                     }
-                    await this.telegramService.sendOrderNotification(tenant.botToken, tenant.telegramGroupId, statusText);
+                    if (tenant.telegramGroupId) {
+                        await this.telegramService.sendOrderNotification(tenant.botToken, tenant.telegramGroupId, statusText);
+                    }
+                    if (tenant.ownerChatId) {
+                        await this.telegramService.sendOrderNotification(tenant.botToken, Number(tenant.ownerChatId), statusText);
+                    }
                 }
             }
             catch (err) {
-                this.logger.error(`Failed to send order status notification to telegram group ${tenant.telegramGroupId}:`, err);
+                this.logger.error(`Failed to send order status notification for tenant ${tenant._id}:`, err);
             }
         }
         return order;
@@ -322,7 +335,7 @@ let OrderService = OrderService_1 = class OrderService {
         order.status = order_schema_1.OrderStatus.CANCELLED;
         const savedOrder = await order.save();
         const tenant = await this.tenantModel.findById(order.tenantId).exec();
-        if (tenant && tenant.telegramGroupId && tenant.botToken) {
+        if (tenant && tenant.botToken && (tenant.telegramGroupId || tenant.ownerChatId)) {
             const client = await this.clientModel.findById(clientId).exec();
             const clientName = client ? (client.fullName || 'Mijoz') : 'Mijoz';
             const statusText = `⚠️ <b>Buyurtma bekor qilindi (Mijoz tomonidan)</b>\n` +
@@ -332,10 +345,15 @@ let OrderService = OrderService_1 = class OrderService {
                 `<b>Holati:</b> ❌ <b>Bekor qilindi (CANCELLED)</b>\n` +
                 `<b>Jami summa:</b> ${order.totalPrice?.toLocaleString('ru-RU')} sum`;
             try {
-                await this.telegramService.sendOrderNotification(tenant.botToken, tenant.telegramGroupId, statusText);
+                if (tenant.telegramGroupId) {
+                    await this.telegramService.sendOrderNotification(tenant.botToken, tenant.telegramGroupId, statusText);
+                }
+                if (tenant.ownerChatId) {
+                    await this.telegramService.sendOrderNotification(tenant.botToken, Number(tenant.ownerChatId), statusText);
+                }
             }
             catch (err) {
-                this.logger.error(`Failed to send cancel order notification to telegram group ${tenant.telegramGroupId}:`, err);
+                this.logger.error(`Failed to send cancel order notification for tenant ${tenant._id}:`, err);
             }
         }
         return this.orderModel.findById(savedOrder._id)
@@ -460,7 +478,7 @@ let OrderService = OrderService_1 = class OrderService {
         }
         const savedOrder = await order.save();
         const tenant = await this.tenantModel.findById(order.tenantId).exec();
-        if (tenant && tenant.telegramGroupId && tenant.botToken) {
+        if (tenant && tenant.botToken && (tenant.telegramGroupId || tenant.ownerChatId)) {
             const client = await this.clientModel.findById(clientId).exec();
             const clientName = client ? (client.fullName || 'Mijoz') : 'Mijoz';
             const product = await this.productModel.findById(productId).exec();
@@ -472,10 +490,15 @@ let OrderService = OrderService_1 = class OrderService {
                 `<b>O'chirilgan tovar:</b> <code>${productTitle}</code>\n` +
                 `<b>Yangi umumiy summa:</b> <b>${order.totalPrice?.toLocaleString('ru-RU')} sum</b>`;
             try {
-                await this.telegramService.sendOrderNotification(tenant.botToken, tenant.telegramGroupId, statusText);
+                if (tenant.telegramGroupId) {
+                    await this.telegramService.sendOrderNotification(tenant.botToken, tenant.telegramGroupId, statusText);
+                }
+                if (tenant.ownerChatId) {
+                    await this.telegramService.sendOrderNotification(tenant.botToken, Number(tenant.ownerChatId), statusText);
+                }
             }
             catch (err) {
-                this.logger.error(`Failed to send cancel order item notification to telegram group ${tenant.telegramGroupId}:`, err);
+                this.logger.error(`Failed to send cancel order item notification for tenant ${tenant._id}:`, err);
             }
         }
         return this.orderModel.findById(savedOrder._id)

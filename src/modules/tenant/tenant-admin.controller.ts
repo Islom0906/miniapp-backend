@@ -160,6 +160,30 @@ export class TenantAdminController {
     return this.tenantService.update(tenantId.toString(), dto);
   }
 
+  @Post('settings/telegram/sync-group')
+  @ApiTags('Tenant Admin - Settings')
+  @ApiOperation({ summary: 'Sync and discover Telegram group, refresh webhook and connection' })
+  async syncTelegramGroup(@Req() req: any) {
+    const tenantId = req.user.tenantId;
+    return this.tenantService.syncTelegramGroup(tenantId.toString());
+  }
+
+  @Delete('settings/telegram/group')
+  @ApiTags('Tenant Admin - Settings')
+  @ApiOperation({ summary: 'Unlink Telegram group from store' })
+  async unlinkTelegramGroup(@Req() req: any) {
+    const tenantId = req.user.tenantId;
+    return this.tenantService.unlinkTelegramGroup(tenantId.toString());
+  }
+
+  @Post('settings/telegram/test')
+  @ApiTags('Tenant Admin - Settings')
+  @ApiOperation({ summary: 'Send a test notification to connected Telegram group and owner' })
+  async testTelegramNotification(@Req() req: any) {
+    const tenantId = req.user.tenantId;
+    return this.tenantService.testTelegramNotification(tenantId.toString());
+  }
+
   // 5. Currency Rates Settings
   @Post('settings/currency-rates')
   @ApiTags('Tenant Admin - Settings')

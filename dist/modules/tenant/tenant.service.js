@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
+var TenantService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.TenantService = void 0;
 const common_1 = require("@nestjs/common");
@@ -24,7 +25,7 @@ const order_schema_1 = require("../order/schemas/order.schema");
 const client_schema_1 = require("../client/schemas/client.schema");
 const dashboard_service_1 = require("../dashboard/dashboard.service");
 const currency_rate_schema_1 = require("./schemas/currency-rate.schema");
-let TenantService = class TenantService {
+let TenantService = TenantService_1 = class TenantService {
     constructor(tenantModel, userModel, orderModel, clientModel, currencyRateModel, telegramService, dashboardService) {
         this.tenantModel = tenantModel;
         this.userModel = userModel;
@@ -33,6 +34,24 @@ let TenantService = class TenantService {
         this.currencyRateModel = currencyRateModel;
         this.telegramService = telegramService;
         this.dashboardService = dashboardService;
+        this.logger = new common_1.Logger(TenantService_1.name);
+    }
+    async onApplicationBootstrap() {
+        try {
+            const tenants = await this.tenantModel.find({
+                botToken: { $exists: true, $ne: null },
+                subscriptionStatus: 'ACTIVE',
+                isDeleted: { $ne: true },
+            });
+            for (const tenant of tenants) {
+                if (tenant.botToken) {
+                    await this.telegramService.setBotWebhook(tenant._id.toString(), tenant.botToken);
+                }
+            }
+        }
+        catch (err) {
+            this.logger.error('Error auto-syncing Telegram webhooks on startup:', err);
+        }
     }
     async create(createTenantDto) {
         const user = await this.userModel.findOne({ _id: createTenantDto.ownerId, isDeleted: { $ne: true } });
@@ -389,9 +408,116 @@ let TenantService = class TenantService {
             .sort({ createdAt: -1 })
             .exec();
     }
+    async syncTelegramGroup(tenantId) {
+        const tenant = await this.tenantModel.findOne({ _id: tenantId, isDeleted: { $ne: true } });
+        if (!tenant) {
+            throw new common_1.NotFoundException('Do\'kon topilmadi');
+        }
+        if (!tenant.botToken) {
+            throw new common_1.BadRequestException('Bot token kiritilmagan');
+        }
+        const botInfo = await this.telegramService.getMe(tenant.botToken);
+        if (!botInfo.ok) {
+            throw new common_1.BadRequestException(`Bot token noto'g'ri yoki yaroqsiz: ${botInfo.description || 'Noma\'lum xatolik'}`);
+        }
+        if (botInfo.result?.username && tenant.botUsername !== botInfo.result.username) {
+            tenant.botUsername = botInfo.result.username;
+        }
+        await this.telegramService.setBotMenuButton(tenant._id.toString(), tenant.botToken);
+        await this.telegramService.setBotWebhook(tenant._id.toString(), tenant.botToken);
+        if (tenant.telegramGroupId) {
+            const chatInfo = await this.telegramService.getChat(tenant.botToken, tenant.telegramGroupId);
+            if (chatInfo.ok && chatInfo.result?.title) {
+                tenant.telegramGroupTitle = chatInfo.result.title;
+            }
+            await tenant.save();
+            const syncMsg = `🔄 <b>Guruh sinxronizatsiya qilindi!</b>\n\nUshbu guruh <b>${tenant.name}</b> do'koni bilan muvaffaqiyatli bog'langan.`;
+            await this.telegramService.sendOrderNotification(tenant.botToken, tenant.telegramGroupId, syncMsg);
+            return {
+                ok: true,
+                connected: true,
+                telegramGroupId: tenant.telegramGroupId,
+                telegramGroupTitle: tenant.telegramGroupTitle,
+                botUsername: tenant.botUsername,
+                message: `Guruh (${tenant.telegramGroupTitle || tenant.telegramGroupId}) muvaffaqiyatli sinxronizatsiya qilindi.`,
+            };
+        }
+        const discovered = await this.telegramService.discoverGroupFromUpdates(tenant._id.toString(), tenant.botToken);
+        if (discovered) {
+            tenant.telegramGroupId = discovered.id;
+            tenant.telegramGroupTitle = discovered.title;
+            await tenant.save();
+            const welcomeMsg = `✅ <b>Guruh muvaffaqiyatli bog'landi!</b>\n\nUshbu guruh <b>${tenant.name}</b> do'koniga biriktirildi. Yangi buyurtmalar to'g'ridan-to'g'ri shu yerga yuboriladi.`;
+            await this.telegramService.sendOrderNotification(tenant.botToken, discovered.id, welcomeMsg);
+            return {
+                ok: true,
+                connected: true,
+                telegramGroupId: tenant.telegramGroupId,
+                telegramGroupTitle: tenant.telegramGroupTitle,
+                botUsername: tenant.botUsername,
+                message: `Guruh muvaffaqiyatli aniqlandi va ulandi: ${discovered.title} (${discovered.id})`,
+            };
+        }
+        await tenant.save();
+        return {
+            ok: true,
+            connected: false,
+            telegramGroupId: null,
+            telegramGroupTitle: null,
+            botUsername: tenant.botUsername,
+            message: "Webhook yangilandi. Guruhni ulash uchun, botni guruhga Admin qilib qo'shing yoki guruhda /connect buyrug'ini yuboring.",
+        };
+    }
+    async unlinkTelegramGroup(tenantId) {
+        const tenant = await this.tenantModel.findOne({ _id: tenantId, isDeleted: { $ne: true } });
+        if (!tenant) {
+            throw new common_1.NotFoundException('Do\'kon topilmadi');
+        }
+        tenant.telegramGroupId = null;
+        tenant.telegramGroupTitle = null;
+        await tenant.save();
+        return {
+            ok: true,
+            message: 'Telegram guruh muvaffaqiyatli uzildi',
+        };
+    }
+    async testTelegramNotification(tenantId) {
+        const tenant = await this.tenantModel.findOne({ _id: tenantId, isDeleted: { $ne: true } });
+        if (!tenant) {
+            throw new common_1.NotFoundException('Do\'kon topilmadi');
+        }
+        if (!tenant.botToken) {
+            throw new common_1.BadRequestException('Bot token mavjud emas');
+        }
+        if (!tenant.telegramGroupId && !tenant.ownerChatId) {
+            throw new common_1.BadRequestException('Hech qanday Telegram guruh yoki egasining Chat ID si ulanmagan');
+        }
+        const results = {};
+        const testMsg = `🧪 <b>Test Bildirishnomasi</b>\n\n<b>${tenant.name}</b> do'koni bot xabarnomasi tizimi soz va to'g'ri ishlamoqda! ✅`;
+        if (tenant.telegramGroupId) {
+            const success = await this.telegramService.sendOrderNotification(tenant.botToken, tenant.telegramGroupId, testMsg);
+            results.group = {
+                chatId: tenant.telegramGroupId,
+                title: tenant.telegramGroupTitle,
+                sent: success,
+            };
+        }
+        if (tenant.ownerChatId) {
+            const success = await this.telegramService.sendOrderNotification(tenant.botToken, Number(tenant.ownerChatId), testMsg);
+            results.ownerChat = {
+                chatId: tenant.ownerChatId,
+                sent: success,
+            };
+        }
+        return {
+            ok: true,
+            results,
+            message: 'Test bildirishnomasi yuborildi',
+        };
+    }
 };
 exports.TenantService = TenantService;
-exports.TenantService = TenantService = __decorate([
+exports.TenantService = TenantService = TenantService_1 = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, mongoose_1.InjectModel)(tenant_schema_1.Tenant.name)),
     __param(1, (0, mongoose_1.InjectModel)(user_model_1.User.name)),

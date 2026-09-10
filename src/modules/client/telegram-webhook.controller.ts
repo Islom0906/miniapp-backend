@@ -30,15 +30,16 @@ export class ClientTelegramWebhookController {
       return { ok: true };
     }
 
-    // 1. Handle bot group membership/admin status changes (my_chat_member)
-    if (update.my_chat_member) {
-      const myChatMember = update.my_chat_member;
-      const chat = myChatMember.chat;
-      const newStatus = myChatMember.new_chat_member?.status;
+    // 1. Handle bot group membership/admin status changes (my_chat_member or chat_member)
+    const chatMemberUpdate = update.my_chat_member || update.chat_member;
+    if (chatMemberUpdate) {
+      const chat = chatMemberUpdate.chat;
+      const newStatus = chatMemberUpdate.new_chat_member?.status;
       const chatId = chat?.id;
       const chatTitle = chat?.title || 'Telegram Guruhi';
+      const isBot = chatMemberUpdate.new_chat_member?.user?.is_bot;
 
-      if (chatId) {
+      if (chatId && (update.my_chat_member || isBot)) {
         try {
           const tenant = await this.tenantModel.findOne({
             _id: new Types.ObjectId(tenantId),
@@ -69,7 +70,7 @@ export class ClientTelegramWebhookController {
             }
           }
         } catch (error) {
-          this.logger.error(`Error handling my_chat_member for tenant ${tenantId}:`, error);
+          this.logger.error(`Error handling chat member update for tenant ${tenantId}:`, error);
         }
       }
       return { ok: true };
@@ -101,6 +102,7 @@ export class ClientTelegramWebhookController {
     const { message } = update;
     const telegramId = message.from?.id;
     const chatId = message.chat?.id;
+    const chatType = message.chat?.type; // 'private' | 'group' | 'supergroup' | 'channel'
     const text = message.text;
     const contact = message.contact;
 
@@ -127,7 +129,36 @@ export class ClientTelegramWebhookController {
       return { ok: true };
     }
 
-    // A. Check if the user shared their contact
+    // 4. Handle Group messages and commands (e.g. /connect, /start in group)
+    if (chatType === 'group' || chatType === 'supergroup') {
+      const chatTitle = message.chat?.title || 'Telegram Guruhi';
+
+      if (text && (text.startsWith('/connect') || text.startsWith('/start') || text.startsWith('/bind') || text.startsWith('/link') || text.startsWith('/status'))) {
+        try {
+          const tenant = await this.tenantModel.findOne({
+            _id: new Types.ObjectId(tenantId),
+            isDeleted: { $ne: true },
+          });
+          if (tenant) {
+            tenant.telegramGroupId = chatId;
+            tenant.telegramGroupTitle = chatTitle;
+            await tenant.save();
+
+            this.logger.log(`Explicitly linked Telegram Group ${chatId} (${chatTitle}) to tenant ${tenantId}`);
+
+            if (tenant.botToken) {
+              const welcomeGroupMsg = `✅ <b>Guruh muvaffaqiyatli bog'landi!</b>\n\nUshbu guruh <b>${tenant.name}</b> do'koniga biriktirildi. Yangi buyurtmalar va status o'zgarishlari to'g'ridan-to'g'ri shu yerga yuboriladi.`;
+              await this.telegramService.sendOrderNotification(tenant.botToken, chatId, welcomeGroupMsg);
+            }
+          }
+        } catch (error) {
+          this.logger.error(`Error connecting group ${chatId} for tenant ${tenantId}:`, error);
+        }
+      }
+      return { ok: true };
+    }
+
+    // A. Check if the user shared their contact (Private Chat)
     if (contact) {
       // Security: ensure the contact is actually from the sender
       if (contact.user_id && contact.user_id !== telegramId) {
@@ -164,7 +195,7 @@ export class ClientTelegramWebhookController {
       return { ok: true };
     }
 
-    // B. Check if the command is start
+    // B. Check if the command is start (Private Chat)
     if (text && text.startsWith('/start')) {
       try {
         const tenant = await this.tenantModel.findOne({ _id: new Types.ObjectId(tenantId), isDeleted: { $ne: true } });

@@ -144,6 +144,53 @@ let TelegramService = TelegramService_1 = class TelegramService {
             return false;
         }
     }
+    async getMe(botToken) {
+        try {
+            const res = await fetch(`https://api.telegram.org/bot${botToken}/getMe`);
+            return (await res.json());
+        }
+        catch (err) {
+            this.logger.error('Error in getMe:', err);
+            return { ok: false, description: err.message };
+        }
+    }
+    async getChat(botToken, chatId) {
+        try {
+            const res = await fetch(`https://api.telegram.org/bot${botToken}/getChat?chat_id=${chatId}`);
+            return (await res.json());
+        }
+        catch (err) {
+            this.logger.error(`Error in getChat for ${chatId}:`, err);
+            return { ok: false, description: err.message };
+        }
+    }
+    async discoverGroupFromUpdates(tenantId, botToken) {
+        try {
+            await fetch(`https://api.telegram.org/bot${botToken}/deleteWebhook?drop_pending_updates=false`);
+            const res = await fetch(`https://api.telegram.org/bot${botToken}/getUpdates?limit=100&allowed_updates=["message","my_chat_member","chat_member"]`);
+            const data = (await res.json());
+            let detectedGroup = null;
+            if (data.ok && Array.isArray(data.result)) {
+                for (const update of data.result.reverse()) {
+                    const chat = update.my_chat_member?.chat || update.chat_member?.chat || update.message?.chat;
+                    if (chat && (chat.type === 'group' || chat.type === 'supergroup')) {
+                        detectedGroup = {
+                            id: chat.id,
+                            title: chat.title || 'Telegram Guruhi',
+                        };
+                        break;
+                    }
+                }
+            }
+            await this.setBotWebhook(tenantId, botToken);
+            return detectedGroup;
+        }
+        catch (err) {
+            this.logger.error('Error in discoverGroupFromUpdates:', err);
+            await this.setBotWebhook(tenantId, botToken);
+            return null;
+        }
+    }
 };
 exports.TelegramService = TelegramService;
 exports.TelegramService = TelegramService = TelegramService_1 = __decorate([

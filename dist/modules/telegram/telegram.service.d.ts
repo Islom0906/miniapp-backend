@@ -7,4 +7,18 @@ export declare class TelegramService {
     setBotWebhook(tenantId: string, botToken: string): Promise<boolean>;
     validateInitData(initData: string, botToken: string): boolean;
     sendOrderNotification(botToken: string, chatId: number, text: string): Promise<boolean>;
+    getMe(botToken: string): Promise<{
+        ok: boolean;
+        result?: any;
+        description?: string;
+    }>;
+    getChat(botToken: string, chatId: number | string): Promise<{
+        ok: boolean;
+        result?: any;
+        description?: string;
+    }>;
+    discoverGroupFromUpdates(tenantId: string, botToken: string): Promise<{
+        id: number;
+        title: string;
+    } | null>;
 }

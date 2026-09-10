@@ -33,13 +33,14 @@ let ClientTelegramWebhookController = ClientTelegramWebhookController_1 = class 
         if (!update) {
             return { ok: true };
         }
-        if (update.my_chat_member) {
-            const myChatMember = update.my_chat_member;
-            const chat = myChatMember.chat;
-            const newStatus = myChatMember.new_chat_member?.status;
+        const chatMemberUpdate = update.my_chat_member || update.chat_member;
+        if (chatMemberUpdate) {
+            const chat = chatMemberUpdate.chat;
+            const newStatus = chatMemberUpdate.new_chat_member?.status;
             const chatId = chat?.id;
             const chatTitle = chat?.title || 'Telegram Guruhi';
-            if (chatId) {
+            const isBot = chatMemberUpdate.new_chat_member?.user?.is_bot;
+            if (chatId && (update.my_chat_member || isBot)) {
                 try {
                     const tenant = await this.tenantModel.findOne({
                         _id: new mongoose_2.Types.ObjectId(tenantId),
@@ -67,7 +68,7 @@ let ClientTelegramWebhookController = ClientTelegramWebhookController_1 = class 
                     }
                 }
                 catch (error) {
-                    this.logger.error(`Error handling my_chat_member for tenant ${tenantId}:`, error);
+                    this.logger.error(`Error handling chat member update for tenant ${tenantId}:`, error);
                 }
             }
             return { ok: true };
@@ -96,6 +97,7 @@ let ClientTelegramWebhookController = ClientTelegramWebhookController_1 = class 
         const { message } = update;
         const telegramId = message.from?.id;
         const chatId = message.chat?.id;
+        const chatType = message.chat?.type;
         const text = message.text;
         const contact = message.contact;
         if (message.new_chat_members && Array.isArray(message.new_chat_members)) {
@@ -117,6 +119,31 @@ let ClientTelegramWebhookController = ClientTelegramWebhookController_1 = class 
             }
         }
         if (!telegramId || !chatId) {
+            return { ok: true };
+        }
+        if (chatType === 'group' || chatType === 'supergroup') {
+            const chatTitle = message.chat?.title || 'Telegram Guruhi';
+            if (text && (text.startsWith('/connect') || text.startsWith('/start') || text.startsWith('/bind') || text.startsWith('/link') || text.startsWith('/status'))) {
+                try {
+                    const tenant = await this.tenantModel.findOne({
+                        _id: new mongoose_2.Types.ObjectId(tenantId),
+                        isDeleted: { $ne: true },
+                    });
+                    if (tenant) {
+                        tenant.telegramGroupId = chatId;
+                        tenant.telegramGroupTitle = chatTitle;
+                        await tenant.save();
+                        this.logger.log(`Explicitly linked Telegram Group ${chatId} (${chatTitle}) to tenant ${tenantId}`);
+                        if (tenant.botToken) {
+                            const welcomeGroupMsg = `✅ <b>Guruh muvaffaqiyatli bog'landi!</b>\n\nUshbu guruh <b>${tenant.name}</b> do'koniga biriktirildi. Yangi buyurtmalar va status o'zgarishlari to'g'ridan-to'g'ri shu yerga yuboriladi.`;
+                            await this.telegramService.sendOrderNotification(tenant.botToken, chatId, welcomeGroupMsg);
+                        }
+                    }
+                }
+                catch (error) {
+                    this.logger.error(`Error connecting group ${chatId} for tenant ${tenantId}:`, error);
+                }
+            }
             return { ok: true };
         }
         if (contact) {

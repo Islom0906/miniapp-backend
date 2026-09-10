@@ -88,6 +88,18 @@ let TenantAdminController = class TenantAdminController {
         const tenantId = req.user.tenantId;
         return this.tenantService.update(tenantId.toString(), dto);
     }
+    async syncTelegramGroup(req) {
+        const tenantId = req.user.tenantId;
+        return this.tenantService.syncTelegramGroup(tenantId.toString());
+    }
+    async unlinkTelegramGroup(req) {
+        const tenantId = req.user.tenantId;
+        return this.tenantService.unlinkTelegramGroup(tenantId.toString());
+    }
+    async testTelegramNotification(req) {
+        const tenantId = req.user.tenantId;
+        return this.tenantService.testTelegramNotification(tenantId.toString());
+    }
     async createCurrencyRate(req, dto) {
         const tenantId = req.user.tenantId;
         return this.tenantService.createCurrencyRate(tenantId.toString(), dto.rate);
@@ -258,6 +270,33 @@ __decorate([
     __metadata("design:paramtypes", [Object, create_tenant_dto_1.UpdateTenantDto]),
     __metadata("design:returntype", Promise)
 ], TenantAdminController.prototype, "updateSettings", null);
+__decorate([
+    (0, common_1.Post)('settings/telegram/sync-group'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Settings'),
+    (0, swagger_1.ApiOperation)({ summary: 'Sync and discover Telegram group, refresh webhook and connection' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], TenantAdminController.prototype, "syncTelegramGroup", null);
+__decorate([
+    (0, common_1.Delete)('settings/telegram/group'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Settings'),
+    (0, swagger_1.ApiOperation)({ summary: 'Unlink Telegram group from store' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], TenantAdminController.prototype, "unlinkTelegramGroup", null);
+__decorate([
+    (0, common_1.Post)('settings/telegram/test'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Settings'),
+    (0, swagger_1.ApiOperation)({ summary: 'Send a test notification to connected Telegram group and owner' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], TenantAdminController.prototype, "testTelegramNotification", null);
 __decorate([
     (0, common_1.Post)('settings/currency-rates'),
     (0, swagger_1.ApiTags)('Tenant Admin - Settings'),

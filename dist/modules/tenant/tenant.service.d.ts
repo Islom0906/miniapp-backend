@@ -1,3 +1,4 @@
+import { OnApplicationBootstrap } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
 import { TenantDocument } from './schemas/tenant.schema';
 import { UserDocument } from '../../user/user.model';
@@ -7,7 +8,7 @@ import { OrderDocument } from '../order/schemas/order.schema';
 import { ClientDocument } from '../client/schemas/client.schema';
 import { DashboardService } from '../dashboard/dashboard.service';
 import { CurrencyRateDocument } from './schemas/currency-rate.schema';
-export declare class TenantService {
+export declare class TenantService implements OnApplicationBootstrap {
     private readonly tenantModel;
     private readonly userModel;
     private readonly orderModel;
@@ -15,7 +16,9 @@ export declare class TenantService {
     private readonly currencyRateModel;
     private readonly telegramService;
     private readonly dashboardService;
+    private readonly logger;
     constructor(tenantModel: Model<TenantDocument>, userModel: Model<UserDocument>, orderModel: Model<OrderDocument>, clientModel: Model<ClientDocument>, currencyRateModel: Model<CurrencyRateDocument>, telegramService: TelegramService, dashboardService: DashboardService);
+    onApplicationBootstrap(): Promise<void>;
     create(createTenantDto: CreateTenantDto): Promise<TenantDocument>;
     createWithAdmin(dto: CreateTenantWithAdminDto): Promise<TenantDocument>;
     updateWithAdmin(id: string, dto: UpdateTenantWithAdminDto): Promise<TenantDocument>;
@@ -110,4 +113,21 @@ export declare class TenantService {
     getActiveRate(tenantId: string): Promise<number>;
     createCurrencyRate(tenantId: string, rate: number): Promise<CurrencyRateDocument>;
     getCurrencyRateHistory(tenantId: string): Promise<CurrencyRateDocument[]>;
+    syncTelegramGroup(tenantId: string): Promise<{
+        ok: boolean;
+        connected: boolean;
+        telegramGroupId: number;
+        telegramGroupTitle: string;
+        botUsername: string;
+        message: string;
+    }>;
+    unlinkTelegramGroup(tenantId: string): Promise<{
+        ok: boolean;
+        message: string;
+    }>;
+    testTelegramNotification(tenantId: string): Promise<{
+        ok: boolean;
+        results: any;
+        message: string;
+    }>;
 }
