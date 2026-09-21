@@ -809,10 +809,6 @@ export class ProductService {
       throw new BadRequestException("Excel fayl topilmadi yoki bo'sh");
     }
 
-    if (!defaultTenantId || !Types.ObjectId.isValid(defaultTenantId)) {
-      throw new BadRequestException("Tenant ID aniqlanmadi. Iltimos, qayta tizimga kiring.");
-    }
-
     const workbook = new ExcelJS.Workbook();
     try {
       await workbook.xlsx.load(fileBuffer as any);
@@ -825,21 +821,59 @@ export class ProductService {
       throw new BadRequestException('Excel faylda sahifa topilmadi');
     }
 
+    // Step 1: Detect Tenant ID from metadata/header if defaultTenantId not provided
+    let detectedTenantId = defaultTenantId && Types.ObjectId.isValid(defaultTenantId) ? defaultTenantId : '';
+
+    if (!detectedTenantId) {
+      // Check top 3 rows for any 24-hex ObjectId string
+      for (let r = 1; r <= Math.min(worksheet.rowCount, 3); r++) {
+        const row = worksheet.getRow(r);
+        row.eachCell((cell) => {
+          const val = (cell.text || '').trim();
+          if (Types.ObjectId.isValid(val) && val.length === 24) {
+            detectedTenantId = val;
+          }
+        });
+        if (detectedTenantId) break;
+      }
+    }
+
+    if (!detectedTenantId || !Types.ObjectId.isValid(detectedTenantId)) {
+      throw new BadRequestException("Tenant ID aniqlanmadi. Iltimos, qayta tizimga kiring.");
+    }
+
+    const tenantObjectId = new Types.ObjectId(detectedTenantId);
     const errors: string[] = [];
-    let createdCount = 0;
-    let updatedCount = 0;
 
     // Cache categories map for fast lookup and creation
     // Key: categoryName.toLowerCase(), Value: CategoryDocument
     const categoryCache = new Map<string, CategoryDocument>();
 
     const existingCategories = await this.categoryModel
-      .find({ tenantId: new Types.ObjectId(defaultTenantId), isDeleted: { $ne: true } })
+      .find({ tenantId: tenantObjectId, isDeleted: { $ne: true } })
       .exec();
 
     for (const cat of existingCategories) {
       categoryCache.set(cat.name.toLowerCase().trim(), cat);
     }
+
+    // Preload existing products for fast lookup (Key: lowercase trimmed title, Value: ObjectId)
+    const existingProducts = await this.productModel
+      .find({ tenantId: tenantObjectId, isDeleted: { $ne: true } })
+      .select('_id title')
+      .lean()
+      .exec();
+
+    const productTitleToIdMap = new Map<string, Types.ObjectId>();
+    for (const p of existingProducts) {
+      if (p.title) {
+        productTitleToIdMap.set(p.title.toLowerCase().trim(), p._id as Types.ObjectId);
+      }
+    }
+
+    const bulkOperations: any[] = [];
+    let createdCount = 0;
+    let updatedCount = 0;
 
     for (let rowNumber = 1; rowNumber <= worksheet.rowCount; rowNumber++) {
       const row = worksheet.getRow(rowNumber);
@@ -856,7 +890,7 @@ export class ProductService {
       const cell9 = (row.getCell(9).text || '').trim(); // Characteristics (Характеристики)
       const cell10 = (row.getCell(10).text || '').trim(); // Variants & Options (Варианты и опции)
 
-      // Skip header row
+      // Skip header row or empty title
       if (
         !cell1 ||
         cell1.toLowerCase().includes('mahsulot nomi') ||
@@ -869,19 +903,19 @@ export class ProductService {
 
       const title = cell1;
       const categoryName = cell2 || 'Umumiy';
-      const cleanPriceStr = cell3.replace(/[^\d.]/g, '');
-      const price = parseFloat(cleanPriceStr);
 
-      if (isNaN(price) || price <= 0) {
-        errors.push(`Qator ${rowNumber}: "${title}" uchun narx noto'g'ri kiritilgan ("${cell3}")`);
-        continue;
-      }
+      // Parse price gracefully (default to 0 if missing or "По заказу")
+      const cleanPriceStr = cell3.replace(/[^\d.]/g, '');
+      const parsedPrice = cleanPriceStr ? parseFloat(cleanPriceStr) : 0;
+      let price = !isNaN(parsedPrice) && parsedPrice >= 0 ? parsedPrice : 0;
 
       const cleanDiscountStr = cell4.replace(/[^\d.]/g, '');
-      const discount_price = cleanDiscountStr ? parseFloat(cleanDiscountStr) : 0;
+      const parsedDiscount = cleanDiscountStr ? parseFloat(cleanDiscountStr) : 0;
+      let discount_price = !isNaN(parsedDiscount) && parsedDiscount >= 0 ? parsedDiscount : 0;
 
       const cleanCostStr = cell5.replace(/[^\d.]/g, '');
-      const cost_price = cleanCostStr ? parseFloat(cleanCostStr) : 0;
+      const parsedCost = cleanCostStr ? parseFloat(cleanCostStr) : 0;
+      let cost_price = !isNaN(parsedCost) && parsedCost >= 0 ? parsedCost : 0;
 
       const inStockLower = cell6.toLowerCase();
       const inStock = !(
@@ -931,13 +965,11 @@ export class ProductService {
       }
 
       // 3. Parse Variants & Options (Варианты товара)
-      // Format: [Rangi: Qora, Xotira: 128GB, Narxi: 1200000, Chegirma: 1100000, Tannarx: 900000] | [Rangi: Oq, Xotira: 256GB, Narxi: 1400000]
       const parsedVariants: any[] = [];
       const optionsMap = new Map<string, Set<string>>();
       let hasVariantPricing = false;
 
       if (cell10) {
-        // Match items inside brackets [...] or separated by |
         const rawVariantBlocks = cell10.match(/\[([^\]]+)\]/g) || cell10.split('|').filter(Boolean);
 
         for (const block of rawVariantBlocks) {
@@ -950,7 +982,6 @@ export class ProductService {
           let variantCostPrice: number | undefined = undefined;
           let variantInStock: boolean = true;
 
-          // Split key-values inside variant (e.g. Rangi: Qora, Xotira: 128GB, Narxi: 1200000)
           const parts = cleanBlock.split(/[,;\n\r]+/).map((p) => p.trim()).filter(Boolean);
           for (const part of parts) {
             const colonIdx = part.indexOf(':');
@@ -993,7 +1024,6 @@ export class ProductService {
                   vInStockLower === 'false'
                 );
               } else {
-                // It is a variant option attribute (e.g. Rangi: Qora, Xotira: 128GB)
                 variantAttrs[key] = val;
                 if (!optionsMap.has(key)) {
                   optionsMap.set(key, new Set());
@@ -1029,7 +1059,7 @@ export class ProductService {
         if (!category) {
           // Auto-create category if missing
           const newCat = new this.categoryModel({
-            tenantId: new Types.ObjectId(defaultTenantId),
+            tenantId: tenantObjectId,
             name: categoryName,
             filters: newCategoryFilters,
           });
@@ -1075,70 +1105,83 @@ export class ProductService {
           }
         }
 
-        // Check if product already exists
-        const escapedTitle = title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const existingProduct = await this.productModel
-          .findOne({
-            tenantId: new Types.ObjectId(defaultTenantId),
-            title: { $regex: new RegExp(`^${escapedTitle}$`, 'i') },
-            isDeleted: { $ne: true },
-          })
-          .exec();
-
-        if (existingProduct) {
-          existingProduct.price = price;
-          if (discount_price !== undefined) existingProduct.discount_price = discount_price;
-          if (cost_price !== undefined) existingProduct.cost_price = cost_price;
-          existingProduct.inStock = inStock;
-          if (text) existingProduct.text = text;
-          existingProduct.categoryId = category._id as Types.ObjectId;
-
-          // Merge Category Filters / Attributes
-          if (Object.keys(attributesRecord).length > 0) {
-            const existingAttr = existingProduct.attributes
-              ? existingProduct.attributes instanceof Map
-                ? Object.fromEntries(existingProduct.attributes)
-                : existingProduct.attributes
-              : {};
-            existingProduct.attributes = new Map(Object.entries({ ...existingAttr, ...attributesRecord }));
+        // Normalize prices if variant pricing is used
+        if (hasVariantPricing && parsedVariants.length > 0) {
+          const variantPrices = parsedVariants.map((v) => v.price).filter((p): p is number => p !== undefined && p > 0);
+          if (variantPrices.length > 0) {
+            price = Math.min(...variantPrices);
           }
+        }
 
-          // Characteristics (Характеристики)
-          if (characteristicsList.length > 0) {
-            existingProduct.characteristics = characteristicsList;
-          }
+        const titleKey = title.toLowerCase().trim();
+        const existingProductId = productTitleToIdMap.get(titleKey);
 
-          // Options & Variants
-          if (parsedVariants.length > 0) {
-            existingProduct.options = parsedOptions;
-            existingProduct.variants = parsedVariants;
-            existingProduct.hasVariantPricing = hasVariantPricing;
-          }
-
-          await existingProduct.save();
+        if (existingProductId) {
+          bulkOperations.push({
+            updateOne: {
+              filter: { _id: existingProductId },
+              update: {
+                $set: {
+                  categoryId: category._id,
+                  title,
+                  price,
+                  discount_price: discount_price > 0 ? discount_price : 0,
+                  cost_price: cost_price > 0 ? cost_price : 0,
+                  inStock,
+                  text: text || '',
+                  attributes: attributesRecord,
+                  characteristics: characteristicsList,
+                  options: parsedOptions,
+                  variants: parsedVariants,
+                  hasVariantPricing,
+                },
+              },
+            },
+          });
           updatedCount++;
         } else {
-          const newProduct = new this.productModel({
-            tenantId: new Types.ObjectId(defaultTenantId),
-            categoryId: category._id,
-            title,
-            price,
-            discount_price: discount_price > 0 ? discount_price : 0,
-            cost_price: cost_price > 0 ? cost_price : 0,
-            inStock,
-            text: text || '',
-            attributes: attributesRecord,
-            characteristics: characteristicsList,
-            options: parsedOptions,
-            variants: parsedVariants,
-            hasVariantPricing,
+          const newId = new Types.ObjectId();
+          bulkOperations.push({
+            insertOne: {
+              document: {
+                _id: newId,
+                tenantId: tenantObjectId,
+                categoryId: category._id,
+                title,
+                price,
+                discount_price: discount_price > 0 ? discount_price : 0,
+                cost_price: cost_price > 0 ? cost_price : 0,
+                inStock,
+                text: text || '',
+                attributes: attributesRecord,
+                characteristics: characteristicsList,
+                options: parsedOptions,
+                variants: parsedVariants,
+                hasVariantPricing,
+                viewsCount: 0,
+                rating: 0,
+                reviewsCount: 0,
+                isDeleted: false,
+              },
+            },
           });
-
-          await newProduct.save();
+          productTitleToIdMap.set(titleKey, newId);
           createdCount++;
         }
       } catch (err: any) {
-        errors.push(`Qator ${rowNumber} ("${title}"): Saqlashda xatolik - ${err.message}`);
+        errors.push(`Qator ${rowNumber} ("${title}"): Tayyorlashda xatolik - ${err.message}`);
+      }
+    }
+
+    // Execute bulk operations in high-speed batches
+    const BATCH_SIZE = 1000;
+    for (let i = 0; i < bulkOperations.length; i += BATCH_SIZE) {
+      const batch = bulkOperations.slice(i, i + BATCH_SIZE);
+      try {
+        await this.productModel.bulkWrite(batch, { ordered: false });
+      } catch (err: any) {
+        this.logger.error(`Bulk write error in batch [${i} - ${i + batch.length}]:`, err);
+        errors.push(`Batch [${i + 1}-${i + batch.length}] yozishda xatolik: ${err.message}`);
       }
     }
 

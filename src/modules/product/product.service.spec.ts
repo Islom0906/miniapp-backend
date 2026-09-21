@@ -51,6 +51,12 @@ describe('ProductService Unit Tests', () => {
           useValue: {},
         },
         {
+          provide: getModelToken('Category'),
+          useValue: {
+            find: jest.fn().mockReturnValue({ exec: jest.fn().mockResolvedValue([]) }),
+          },
+        },
+        {
           provide: ClientSubscriptionService,
           useValue: {
             getMatchingSubscriptions: jest.fn().mockResolvedValue([]),
