@@ -1,5 +1,7 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, Req } from '@nestjs/common';
-import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, Req, Res, UploadedFile, UseInterceptors, BadRequestException } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiConsumes, ApiBody } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { Response } from 'express';
 import { TenantService } from './tenant.service';
 import { CategoryService } from '../category/category.service';
 import { ProductService } from '../product/product.service';
@@ -25,12 +27,59 @@ export class TenantAdminController {
     private readonly orderService: OrderService,
   ) {}
 
-  // 1. Categories CRUD
+  // 1. Categories CRUD & Excel Tools
   @Get('categories')
   @ApiTags('Tenant Admin - Categories')
   @ApiOperation({ summary: 'Get all categories for the scoped tenant' })
   async getCategories(@Query('tenantId') tenantId: string) {
     return this.categoryService.findAllByTenant(tenantId);
+  }
+
+  @Get('categories/export-template')
+  @ApiTags('Tenant Admin - Categories')
+  @ApiOperation({ summary: 'Download categories Excel import template with tenant scope' })
+  async downloadCategoryTemplate(
+    @Query('tenantId') tenantId: string,
+    @Res() res: Response,
+    @Req() req: any,
+  ) {
+    const effectiveTenantId = tenantId || req.user?.tenantId?.toString();
+    const buffer = await this.categoryService.generateExcelTemplate(effectiveTenantId);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="categories_template.xlsx"');
+    return res.end(buffer);
+  }
+
+  @Post('categories/import-excel')
+  @ApiTags('Tenant Admin - Categories')
+  @ApiOperation({ summary: 'Bulk import categories from Excel file' })
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+        },
+        tenantId: {
+          type: 'string',
+        },
+      },
+    },
+  })
+  async importCategoriesExcel(
+    @UploadedFile() file: Express.Multer.File,
+    @Query('tenantId') queryTenantId: string,
+    @Body('tenantId') bodyTenantId: string,
+    @Req() req: any,
+  ) {
+    if (!file || !file.buffer) {
+      throw new BadRequestException('Excel fayl yuklanmadi');
+    }
+    const effectiveTenantId = queryTenantId || bodyTenantId || req.user?.tenantId?.toString();
+    return this.categoryService.importFromExcel(file.buffer, effectiveTenantId);
   }
 
   @Post('categories')
@@ -54,12 +103,59 @@ export class TenantAdminController {
     return this.categoryService.remove(id);
   }
 
-  // 2. Products CRUD
+  // 2. Products CRUD & Excel Tools
   @Get('products')
   @ApiTags('Tenant Admin - Products')
   @ApiOperation({ summary: 'Get all products for the scoped tenant' })
   async getProducts(@Query('tenantId') tenantId: string) {
     return this.productService.findAllByTenant(tenantId);
+  }
+
+  @Get('products/export-template')
+  @ApiTags('Tenant Admin - Products')
+  @ApiOperation({ summary: 'Download products Excel import template' })
+  async downloadProductTemplate(
+    @Query('tenantId') tenantId: string,
+    @Res() res: Response,
+    @Req() req: any,
+  ) {
+    const effectiveTenantId = tenantId || req.user?.tenantId?.toString();
+    const buffer = await this.productService.generateProductExcelTemplate(effectiveTenantId);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="products_template.xlsx"');
+    return res.end(buffer);
+  }
+
+  @Post('products/import-excel')
+  @ApiTags('Tenant Admin - Products')
+  @ApiOperation({ summary: 'Bulk import products from Excel file' })
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+        },
+        tenantId: {
+          type: 'string',
+        },
+      },
+    },
+  })
+  async importProductsExcel(
+    @UploadedFile() file: Express.Multer.File,
+    @Query('tenantId') queryTenantId: string,
+    @Body('tenantId') bodyTenantId: string,
+    @Req() req: any,
+  ) {
+    if (!file || !file.buffer) {
+      throw new BadRequestException('Excel fayl yuklanmadi');
+    }
+    const effectiveTenantId = queryTenantId || bodyTenantId || req.user?.tenantId?.toString();
+    return this.productService.importProductsFromExcel(file.buffer, effectiveTenantId);
   }
 
   @Post('products')

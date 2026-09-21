@@ -13,13 +13,17 @@ const category_public_controller_1 = require("./category-public.controller");
 const category_service_1 = require("./category.service");
 const category_schema_1 = require("./schemas/category.schema");
 const product_module_1 = require("../product/product.module");
+const tenant_schema_1 = require("../tenant/schemas/tenant.schema");
 let CategoryModule = class CategoryModule {
 };
 exports.CategoryModule = CategoryModule;
 exports.CategoryModule = CategoryModule = __decorate([
     (0, common_1.Module)({
         imports: [
-            mongoose_1.MongooseModule.forFeature([{ name: category_schema_1.Category.name, schema: category_schema_1.CategorySchema }]),
+            mongoose_1.MongooseModule.forFeature([
+                { name: category_schema_1.Category.name, schema: category_schema_1.CategorySchema },
+                { name: tenant_schema_1.Tenant.name, schema: tenant_schema_1.TenantSchema },
+            ]),
             product_module_1.ProductModule,
         ],
         controllers: [category_public_controller_1.CategoryPublicController],

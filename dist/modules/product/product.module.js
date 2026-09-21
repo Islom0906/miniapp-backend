@@ -17,6 +17,7 @@ const tenant_schema_1 = require("../tenant/schemas/tenant.schema");
 const client_schema_1 = require("../client/schemas/client.schema");
 const client_module_1 = require("../client/client.module");
 const telegram_module_1 = require("../telegram/telegram.module");
+const category_schema_1 = require("../category/schemas/category.schema");
 let ProductModule = class ProductModule {
 };
 exports.ProductModule = ProductModule;
@@ -28,6 +29,7 @@ exports.ProductModule = ProductModule = __decorate([
                 { name: search_statistic_schema_1.SearchStatistic.name, schema: search_statistic_schema_1.SearchStatisticSchema },
                 { name: tenant_schema_1.Tenant.name, schema: tenant_schema_1.TenantSchema },
                 { name: client_schema_1.Client.name, schema: client_schema_1.ClientSchema },
+                { name: category_schema_1.Category.name, schema: category_schema_1.CategorySchema },
             ]),
             client_module_1.ClientModule,
             telegram_module_1.TelegramModule,

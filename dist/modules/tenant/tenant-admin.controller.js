@@ -15,6 +15,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.TenantAdminController = void 0;
 const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
+const platform_express_1 = require("@nestjs/platform-express");
 const tenant_service_1 = require("./tenant.service");
 const category_service_1 = require("../category/category.service");
 const product_service_1 = require("../product/product.service");
@@ -38,6 +39,20 @@ let TenantAdminController = class TenantAdminController {
     async getCategories(tenantId) {
         return this.categoryService.findAllByTenant(tenantId);
     }
+    async downloadCategoryTemplate(tenantId, res, req) {
+        const effectiveTenantId = tenantId || req.user?.tenantId?.toString();
+        const buffer = await this.categoryService.generateExcelTemplate(effectiveTenantId);
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', 'attachment; filename="categories_template.xlsx"');
+        return res.end(buffer);
+    }
+    async importCategoriesExcel(file, queryTenantId, bodyTenantId, req) {
+        if (!file || !file.buffer) {
+            throw new common_1.BadRequestException('Excel fayl yuklanmadi');
+        }
+        const effectiveTenantId = queryTenantId || bodyTenantId || req.user?.tenantId?.toString();
+        return this.categoryService.importFromExcel(file.buffer, effectiveTenantId);
+    }
     async createCategory(dto) {
         return this.categoryService.create(dto);
     }
@@ -49,6 +64,20 @@ let TenantAdminController = class TenantAdminController {
     }
     async getProducts(tenantId) {
         return this.productService.findAllByTenant(tenantId);
+    }
+    async downloadProductTemplate(tenantId, res, req) {
+        const effectiveTenantId = tenantId || req.user?.tenantId?.toString();
+        const buffer = await this.productService.generateProductExcelTemplate(effectiveTenantId);
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', 'attachment; filename="products_template.xlsx"');
+        return res.end(buffer);
+    }
+    async importProductsExcel(file, queryTenantId, bodyTenantId, req) {
+        if (!file || !file.buffer) {
+            throw new common_1.BadRequestException('Excel fayl yuklanmadi');
+        }
+        const effectiveTenantId = queryTenantId || bodyTenantId || req.user?.tenantId?.toString();
+        return this.productService.importProductsFromExcel(file.buffer, effectiveTenantId);
     }
     async createProduct(dto) {
         return this.productService.create(dto);
@@ -120,6 +149,45 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], TenantAdminController.prototype, "getCategories", null);
 __decorate([
+    (0, common_1.Get)('categories/export-template'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Categories'),
+    (0, swagger_1.ApiOperation)({ summary: 'Download categories Excel import template with tenant scope' }),
+    __param(0, (0, common_1.Query)('tenantId')),
+    __param(1, (0, common_1.Res)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", Promise)
+], TenantAdminController.prototype, "downloadCategoryTemplate", null);
+__decorate([
+    (0, common_1.Post)('categories/import-excel'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Categories'),
+    (0, swagger_1.ApiOperation)({ summary: 'Bulk import categories from Excel file' }),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiBody)({
+        schema: {
+            type: 'object',
+            properties: {
+                file: {
+                    type: 'string',
+                    format: 'binary',
+                },
+                tenantId: {
+                    type: 'string',
+                },
+            },
+        },
+    }),
+    __param(0, (0, common_1.UploadedFile)()),
+    __param(1, (0, common_1.Query)('tenantId')),
+    __param(2, (0, common_1.Body)('tenantId')),
+    __param(3, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String, String, Object]),
+    __metadata("design:returntype", Promise)
+], TenantAdminController.prototype, "importCategoriesExcel", null);
+__decorate([
     (0, common_1.Post)('categories'),
     (0, swagger_1.ApiTags)('Tenant Admin - Categories'),
     (0, swagger_1.ApiOperation)({ summary: 'Create a category' }),
@@ -156,6 +224,45 @@ __decorate([
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", Promise)
 ], TenantAdminController.prototype, "getProducts", null);
+__decorate([
+    (0, common_1.Get)('products/export-template'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Products'),
+    (0, swagger_1.ApiOperation)({ summary: 'Download products Excel import template' }),
+    __param(0, (0, common_1.Query)('tenantId')),
+    __param(1, (0, common_1.Res)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", Promise)
+], TenantAdminController.prototype, "downloadProductTemplate", null);
+__decorate([
+    (0, common_1.Post)('products/import-excel'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Products'),
+    (0, swagger_1.ApiOperation)({ summary: 'Bulk import products from Excel file' }),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiBody)({
+        schema: {
+            type: 'object',
+            properties: {
+                file: {
+                    type: 'string',
+                    format: 'binary',
+                },
+                tenantId: {
+                    type: 'string',
+                },
+            },
+        },
+    }),
+    __param(0, (0, common_1.UploadedFile)()),
+    __param(1, (0, common_1.Query)('tenantId')),
+    __param(2, (0, common_1.Body)('tenantId')),
+    __param(3, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String, String, Object]),
+    __metadata("design:returntype", Promise)
+], TenantAdminController.prototype, "importProductsExcel", null);
 __decorate([
     (0, common_1.Post)('products'),
     (0, swagger_1.ApiTags)('Tenant Admin - Products'),

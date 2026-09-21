@@ -9,6 +9,8 @@ import { Client, ClientSchema } from '../client/schemas/client.schema';
 import { ClientModule } from '../client/client.module';
 import { TelegramModule } from '../telegram/telegram.module';
 
+import { Category, CategorySchema } from '../category/schemas/category.schema';
+
 @Module({
   imports: [
     MongooseModule.forFeature([
@@ -16,6 +18,7 @@ import { TelegramModule } from '../telegram/telegram.module';
       { name: SearchStatistic.name, schema: SearchStatisticSchema },
       { name: Tenant.name, schema: TenantSchema },
       { name: Client.name, schema: ClientSchema },
+      { name: Category.name, schema: CategorySchema },
     ]),
     ClientModule,
     TelegramModule,

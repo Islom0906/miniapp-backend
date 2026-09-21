@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, Logger } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Product, ProductDocument } from './schemas/product.schema';
@@ -6,7 +6,9 @@ import { CreateProductDto, UpdateProductDto } from './dto/create-product.dto';
 import { SearchStatistic, SearchStatisticDocument } from './schemas/search-statistic.schema';
 import { Tenant, TenantDocument } from '../tenant/schemas/tenant.schema';
 import { Client, ClientDocument } from '../client/schemas/client.schema';
+import { Category, CategoryDocument } from '../category/schemas/category.schema';
 import { ClientSubscriptionService } from '../client/client-subscription.service';
+import * as ExcelJS from 'exceljs';
 
 @Injectable()
 export class ProductService {
@@ -17,6 +19,7 @@ export class ProductService {
     @InjectModel(SearchStatistic.name) private readonly searchStatisticModel: Model<SearchStatisticDocument>,
     @InjectModel(Tenant.name) private readonly tenantModel: Model<TenantDocument>,
     @InjectModel(Client.name) private readonly clientModel: Model<ClientDocument>,
+    @InjectModel(Category.name) private readonly categoryModel: Model<CategoryDocument>,
     private readonly clientSubscriptionService: ClientSubscriptionService,
   ) {}
 
@@ -617,5 +620,543 @@ export class ProductService {
       }
     }
     return productData;
+  }
+
+  async generateProductExcelTemplate(tenantId?: string): Promise<Buffer> {
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = 'MiniApp Admin';
+    workbook.created = new Date();
+
+    // Sheet 1: Mahsulotlar
+    const worksheet = workbook.addWorksheet('Mahsulotlar', {
+      views: [{ showGridLines: true }],
+    });
+
+    // Setup Columns (Clean 10 columns clearly separated)
+    worksheet.columns = [
+      { key: 'title', width: 32 },
+      { key: 'categoryName', width: 26 },
+      { key: 'price', width: 20 },
+      { key: 'discount_price', width: 20 },
+      { key: 'cost_price', width: 18 },
+      { key: 'inStock', width: 22 },
+      { key: 'text', width: 40 },
+      { key: 'categoryFilters', width: 50 },
+      { key: 'characteristics', width: 50 },
+      { key: 'variants', width: 65 },
+    ];
+
+    // Row 1: Table Header (Starts directly at row 1)
+    const headerRow = worksheet.addRow([
+      'Mahsulot Nomi *',
+      'Kategoriya Nomi *',
+      'Narxi *',
+      'Chegirma Narxi',
+      'Tannarxi',
+      "Mavjudligi (Ha / Yo'q)",
+      'Tavsif / Izoh',
+      'Kategoriya Filtrlari (Brend: Apple | RAM: 8GB)',
+      'Mahsulot Xususiyatlari (Vazni: 220g | Kafolat: 1 yil)',
+      'Variantlar / Kombinatsiyalar ( [Rangi: Qora, Xotira: 128GB, Narxi: 1200000] | [Rangi: Oq, Xotira: 256GB, Narxi: 1400000] )',
+    ]);
+    headerRow.height = 32;
+    headerRow.eachCell((cell) => {
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FF4F46E5' }, // Indigo 600
+      };
+      cell.font = {
+        bold: true,
+        color: { argb: 'FFFFFFFF' },
+        size: 11,
+      };
+      cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+      cell.border = {
+        top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        bottom: { style: 'medium', color: { argb: 'FF3730A3' } },
+        right: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+      };
+    });
+
+    // Sample data rows
+    const sampleRows = [
+      [
+        'iPhone 15 Pro Max',
+        'Smartfonlar',
+        15000000,
+        14200000,
+        12000000,
+        'Ha',
+        'Original Apple flagmani, yangi titan korpus',
+        'Brend: Apple | Model: iPhone 15 Pro Max',
+        'Kafolat: 1 yil | Ogirligi: 221g | Material: Titan | Ekran: 6.7 OLED 120Hz',
+        '[Rangi: Qora, Xotira: 256GB, Narxi: 14200000, Chegirma: 13500000] | [Rangi: Natural Titan, Xotira: 512GB, Narxi: 16500000, Chegirma: 15800000]',
+      ],
+      [
+        'Samsung Galaxy S24 Ultra',
+        'Smartfonlar',
+        14500000,
+        13800000,
+        11500000,
+        'Ha',
+        'Snapdragon 8 Gen 3, S-Pen ruchkasi bilan',
+        'Brend: Samsung | Model: Galaxy S24 Ultra',
+        'Kafolat: 1 yil | Ogirligi: 232g | Korpus: Titan | Kamera: 200MP',
+        '[Rangi: Qora, Xotira: 256GB, Narxi: 13800000] | [Rangi: Kulrang, Xotira: 512GB, Narxi: 15500000]',
+      ],
+      [
+        'MacBook Pro 14" M3',
+        'Noutbuklar',
+        22000000,
+        0,
+        19000000,
+        'Ha',
+        'Apple M3 chip, 16GB Unified memory, 512GB SSD',
+        'Brend: Apple | Protsessor: Apple M3 | Xotira: 512GB',
+        'Kafolat: 1 yil | Ekran: 14.2 Liquid Retina XDR | Ogirligi: 1.55kg | Akkumulyator: 70Wh',
+        '[Rangi: Space Gray, RAM: 8GB, Narxi: 22000000] | [Rangi: Silver, RAM: 16GB, Narxi: 25000000]',
+      ],
+      [
+        'AirPods Pro 2 (Type-C)',
+        'Aksessuarlar',
+        2800000,
+        2500000,
+        2000000,
+        'Ha',
+        'Faol shovqin bekor qilish (ANC), MagSafe zaryadlash qutisi',
+        'Brend: Apple | Turi: Quloqchin',
+        'Kafolat: 1 yil | Ulanish: Bluetooth 5.3, Type-C | Avtonomiya: 30 soat',
+        '',
+      ],
+      [
+        'Oversize Hoodie',
+        'Kiyimlar',
+        350000,
+        290000,
+        200000,
+        'Ha',
+        '100% paxta, zamonaviy erkin bichim',
+        'Brend: Local | Jinsi: Erkaklar | Mavsum: Kuz-Qish',
+        'Material: 100% Paxta | Ishlab chiqarilgan: Uzbekiston | Qalinligi: 3 ipli futer',
+        "[Rangi: Qora, O'lcham: L, Narxi: 290000] | [Rangi: Qora, O'lcham: XL, Narxi: 290000] | [Rangi: Moviy, O'lcham: M, Narxi: 290000]",
+      ],
+    ];
+
+    sampleRows.forEach((rowValues) => {
+      const row = worksheet.addRow(rowValues);
+      row.height = 26;
+      row.eachCell((cell, colNumber) => {
+        cell.alignment = { vertical: 'middle', wrapText: true };
+        cell.font = { size: 10, color: { argb: 'FF1E293B' } };
+        cell.border = {
+          top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+          left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+          bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+          right: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+        };
+        if (colNumber === 1) {
+          cell.font = { bold: true, size: 10, color: { argb: 'FF0F172A' } };
+        } else if (colNumber === 3) {
+          cell.font = { bold: true, size: 10, color: { argb: 'FF059669' } }; // Green for price
+        }
+      });
+    });
+
+    // Sheet 2: Qo'llanma (Instructions)
+    const guideSheet = workbook.addWorksheet("Qo'llanma");
+    guideSheet.columns = [{ width: 32 }, { width: 90 }];
+    const titleRow = guideSheet.addRow(["Ustun", "Tushuntirish va to'ldirish qoidasi"]);
+    titleRow.font = { bold: true, size: 12 };
+    guideSheet.addRow([]);
+
+    const instructions = [
+      ["1. Mahsulot Nomi", "Majburiy. Mahsulotning to'liq nomi yoziladi (Masalan: iPhone 15 Pro Max)."],
+      ["2. Kategoriya Nomi", "Majburiy. Mahsulot tegishli bo'lgan kategoriya nomi (Masalan: Smartfonlar). Agar kategoriya bazada yo'q bo'lsa, avtomatik yaratiladi."],
+      ["3. Narxi", "Majburiy. Asosiy sotuv narxi raqamda (Masalan: 15000000). Variantlar mavjud bo'lsa, asosiy boshlang'ich narx."],
+      ["4. Chegirma Narxi", "Ixtiyoriy. Chegirmadagi sotuv narxi raqamda (Masalan: 14200000), bo'lmasa 0 yoki bo'sh qoldiriladi."],
+      ["5. Tannarxi", "Ixtiyoriy. Mahsulot tannarxi raqamda (Masalan: 12000000)."],
+      ["6. Mavjudligi", "Sotuvda mavjud bo'lsa 'Ha' yoki '1', mavjud bo'lmasa 'Yo'q' yoki '0'."],
+      ["7. Tavsif / Izoh", "Ixtiyoriy. Mahsulot haqidagi umumiy tavsif matni."],
+      ["8. Kategoriya Filtrlari", "Kategoriyaning qidiruv va filtrlash mezonlari (Format: Brend: Apple | RAM: 8GB | Xotira: 256GB). Kategoriyaga ham, mahsulot attributlariga ham birikadi."],
+      ["9. Mahsulot Xususiyatlari", "Характеристики - mahsulotning texnik pasport ma'lumotlari (Format: Kafolat: 1 yil | Ogirligi: 220g | Ekran: 6.7 OLED). Faqat mahsulotning 'characteristics' ro'yxatiga yoziladi."],
+      ["10. Variantlar / Kombinatsiyalar", "Варианты товара (Опции и комбинации). Format: [Rangi: Qora, Xotira: 128GB, Narxi: 1200000] | [Rangi: Oq, Xotira: 256GB, Narxi: 1400000, Chegirma: 1350000]. Har bir qavs ichida parametrlar va alohida narxi ko'rsatiladi. Tizim avtomatik options va variants generatsiya qiladi."],
+    ];
+
+    instructions.forEach(([step, desc]) => {
+      const r = guideSheet.addRow([step, desc]);
+      r.font = { size: 10 };
+      r.alignment = { vertical: 'middle', wrapText: true };
+    });
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    return Buffer.from(buffer);
+  }
+
+  async importProductsFromExcel(
+    fileBuffer: Buffer,
+    defaultTenantId?: string,
+  ): Promise<{
+    success: boolean;
+    message: string;
+    totalProcessed: number;
+    createdCount: number;
+    updatedCount: number;
+    errors: string[];
+  }> {
+    if (!fileBuffer || fileBuffer.length === 0) {
+      throw new BadRequestException("Excel fayl topilmadi yoki bo'sh");
+    }
+
+    if (!defaultTenantId || !Types.ObjectId.isValid(defaultTenantId)) {
+      throw new BadRequestException("Tenant ID aniqlanmadi. Iltimos, qayta tizimga kiring.");
+    }
+
+    const workbook = new ExcelJS.Workbook();
+    try {
+      await workbook.xlsx.load(fileBuffer as any);
+    } catch (err) {
+      throw new BadRequestException('Yaroqsiz Excel fayl formati');
+    }
+
+    const worksheet = workbook.getWorksheet('Mahsulotlar') || workbook.worksheets[0];
+    if (!worksheet) {
+      throw new BadRequestException('Excel faylda sahifa topilmadi');
+    }
+
+    const errors: string[] = [];
+    let createdCount = 0;
+    let updatedCount = 0;
+
+    // Cache categories map for fast lookup and creation
+    // Key: categoryName.toLowerCase(), Value: CategoryDocument
+    const categoryCache = new Map<string, CategoryDocument>();
+
+    const existingCategories = await this.categoryModel
+      .find({ tenantId: new Types.ObjectId(defaultTenantId), isDeleted: { $ne: true } })
+      .exec();
+
+    for (const cat of existingCategories) {
+      categoryCache.set(cat.name.toLowerCase().trim(), cat);
+    }
+
+    for (let rowNumber = 1; rowNumber <= worksheet.rowCount; rowNumber++) {
+      const row = worksheet.getRow(rowNumber);
+      if (!row || !row.hasValues) continue;
+
+      const cell1 = (row.getCell(1).text || '').trim(); // Title
+      const cell2 = (row.getCell(2).text || '').trim(); // Category Name
+      const cell3 = (row.getCell(3).text || '').trim(); // Price
+      const cell4 = (row.getCell(4).text || '').trim(); // Discount Price
+      const cell5 = (row.getCell(5).text || '').trim(); // Cost Price
+      const cell6 = (row.getCell(6).text || '').trim(); // inStock
+      const cell7 = (row.getCell(7).text || '').trim(); // Text / Description
+      const cell8 = (row.getCell(8).text || '').trim(); // Category Filters / Attributes
+      const cell9 = (row.getCell(9).text || '').trim(); // Characteristics (Характеристики)
+      const cell10 = (row.getCell(10).text || '').trim(); // Variants & Options (Варианты и опции)
+
+      // Skip header row
+      if (
+        !cell1 ||
+        cell1.toLowerCase().includes('mahsulot nomi') ||
+        cell1.toLowerCase().includes('product title') ||
+        cell1.toLowerCase() === 'nomi' ||
+        cell1.toLowerCase() === 'title'
+      ) {
+        continue;
+      }
+
+      const title = cell1;
+      const categoryName = cell2 || 'Umumiy';
+      const cleanPriceStr = cell3.replace(/[^\d.]/g, '');
+      const price = parseFloat(cleanPriceStr);
+
+      if (isNaN(price) || price <= 0) {
+        errors.push(`Qator ${rowNumber}: "${title}" uchun narx noto'g'ri kiritilgan ("${cell3}")`);
+        continue;
+      }
+
+      const cleanDiscountStr = cell4.replace(/[^\d.]/g, '');
+      const discount_price = cleanDiscountStr ? parseFloat(cleanDiscountStr) : 0;
+
+      const cleanCostStr = cell5.replace(/[^\d.]/g, '');
+      const cost_price = cleanCostStr ? parseFloat(cleanCostStr) : 0;
+
+      const inStockLower = cell6.toLowerCase();
+      const inStock = !(
+        inStockLower === "yo'q" ||
+        inStockLower === 'yoq' ||
+        inStockLower === 'no' ||
+        inStockLower === '0' ||
+        inStockLower === 'false'
+      );
+
+      const text = cell7;
+
+      // 1. Parse Category Filters / Dynamic attributes (Format: Key1: Val1 | Key2: Val2)
+      const attributesRecord: Record<string, string> = {};
+      const newCategoryFilters: { key: string; values: string[] }[] = [];
+
+      if (cell8) {
+        const tokens = cell8.split(/[|;\n\r]+/).map((t) => t.trim()).filter(Boolean);
+        for (const token of tokens) {
+          const colonIdx = token.indexOf(':');
+          if (colonIdx > 0) {
+            const key = token.substring(0, colonIdx).trim();
+            const val = token.substring(colonIdx + 1).trim();
+            if (key && val) {
+              attributesRecord[key] = val;
+              const valuesArray = val.split(',').map((v) => v.trim()).filter(Boolean);
+              newCategoryFilters.push({ key, values: valuesArray });
+            }
+          }
+        }
+      }
+
+      // 2. Parse Product Characteristics (Характеристики) - (Format: Key1: Val1 | Key2: Val2)
+      const characteristicsList: { key: string; value: string }[] = [];
+      if (cell9) {
+        const charTokens = cell9.split(/[|;\n\r]+/).map((t) => t.trim()).filter(Boolean);
+        for (const token of charTokens) {
+          const colonIdx = token.indexOf(':');
+          if (colonIdx > 0) {
+            const key = token.substring(0, colonIdx).trim();
+            const val = token.substring(colonIdx + 1).trim();
+            if (key && val) {
+              characteristicsList.push({ key, value: val });
+            }
+          }
+        }
+      }
+
+      // 3. Parse Variants & Options (Варианты товара)
+      // Format: [Rangi: Qora, Xotira: 128GB, Narxi: 1200000, Chegirma: 1100000, Tannarx: 900000] | [Rangi: Oq, Xotira: 256GB, Narxi: 1400000]
+      const parsedVariants: any[] = [];
+      const optionsMap = new Map<string, Set<string>>();
+      let hasVariantPricing = false;
+
+      if (cell10) {
+        // Match items inside brackets [...] or separated by |
+        const rawVariantBlocks = cell10.match(/\[([^\]]+)\]/g) || cell10.split('|').filter(Boolean);
+
+        for (const block of rawVariantBlocks) {
+          const cleanBlock = block.replace(/[\[\]]/g, '').trim();
+          if (!cleanBlock) continue;
+
+          const variantAttrs: Record<string, string> = {};
+          let variantPrice: number | undefined = undefined;
+          let variantDiscountPrice: number | undefined = undefined;
+          let variantCostPrice: number | undefined = undefined;
+          let variantInStock: boolean = true;
+
+          // Split key-values inside variant (e.g. Rangi: Qora, Xotira: 128GB, Narxi: 1200000)
+          const parts = cleanBlock.split(/[,;\n\r]+/).map((p) => p.trim()).filter(Boolean);
+          for (const part of parts) {
+            const colonIdx = part.indexOf(':');
+            if (colonIdx > 0) {
+              const key = part.substring(0, colonIdx).trim();
+              const val = part.substring(colonIdx + 1).trim();
+              const lowerKey = key.toLowerCase();
+
+              if (lowerKey === 'narxi' || lowerKey === 'narx' || lowerKey === 'price' || lowerKey === 'цена') {
+                const pVal = parseFloat(val.replace(/[^\d.]/g, ''));
+                if (!isNaN(pVal) && pVal > 0) {
+                  variantPrice = pVal;
+                  hasVariantPricing = true;
+                }
+              } else if (
+                lowerKey === 'chegirma' ||
+                lowerKey === 'chegirma narxi' ||
+                lowerKey === 'discount' ||
+                lowerKey === 'discount_price' ||
+                lowerKey === 'скидка'
+              ) {
+                const dpVal = parseFloat(val.replace(/[^\d.]/g, ''));
+                if (!isNaN(dpVal)) variantDiscountPrice = dpVal;
+              } else if (
+                lowerKey === 'tannarx' ||
+                lowerKey === 'tannarxi' ||
+                lowerKey === 'cost' ||
+                lowerKey === 'cost_price' ||
+                lowerKey === 'себестоимость'
+              ) {
+                const cpVal = parseFloat(val.replace(/[^\d.]/g, ''));
+                if (!isNaN(cpVal)) variantCostPrice = cpVal;
+              } else if (lowerKey === 'mavjudligi' || lowerKey === 'instock' || lowerKey === 'в наличии') {
+                const vInStockLower = val.toLowerCase();
+                variantInStock = !(
+                  vInStockLower === "yo'q" ||
+                  vInStockLower === 'yoq' ||
+                  vInStockLower === 'no' ||
+                  vInStockLower === '0' ||
+                  vInStockLower === 'false'
+                );
+              } else {
+                // It is a variant option attribute (e.g. Rangi: Qora, Xotira: 128GB)
+                variantAttrs[key] = val;
+                if (!optionsMap.has(key)) {
+                  optionsMap.set(key, new Set());
+                }
+                optionsMap.get(key)!.add(val);
+              }
+            }
+          }
+
+          if (Object.keys(variantAttrs).length > 0) {
+            parsedVariants.push({
+              price: variantPrice !== undefined ? variantPrice : price,
+              discount_price: variantDiscountPrice !== undefined ? variantDiscountPrice : (discount_price || undefined),
+              cost_price: variantCostPrice !== undefined ? variantCostPrice : (cost_price || undefined),
+              inStock: variantInStock,
+              attributes: variantAttrs,
+            });
+          }
+        }
+      }
+
+      // Build options array from optionsMap
+      const parsedOptions = Array.from(optionsMap.entries()).map(([name, valuesSet]) => ({
+        name,
+        values: Array.from(valuesSet),
+      }));
+
+      try {
+        // Resolve Category
+        const catKey = categoryName.toLowerCase().trim();
+        let category = categoryCache.get(catKey);
+
+        if (!category) {
+          // Auto-create category if missing
+          const newCat = new this.categoryModel({
+            tenantId: new Types.ObjectId(defaultTenantId),
+            name: categoryName,
+            filters: newCategoryFilters,
+          });
+          category = await newCat.save();
+          categoryCache.set(catKey, category);
+        } else if (newCategoryFilters.length > 0) {
+          // Merge any new filters into existing category
+          let categoryUpdated = false;
+          const filterMap = new Map<string, { originalKey: string; values: Set<string> }>();
+
+          for (const f of category.filters || []) {
+            filterMap.set(f.key.toLowerCase(), {
+              originalKey: f.key,
+              values: new Set(f.values || []),
+            });
+          }
+
+          for (const f of newCategoryFilters) {
+            const lower = f.key.toLowerCase();
+            if (!filterMap.has(lower)) {
+              filterMap.set(lower, {
+                originalKey: f.key,
+                values: new Set(f.values),
+              });
+              categoryUpdated = true;
+            } else {
+              const item = filterMap.get(lower)!;
+              f.values.forEach((v) => {
+                if (!item.values.has(v)) {
+                  item.values.add(v);
+                  categoryUpdated = true;
+                }
+              });
+            }
+          }
+
+          if (categoryUpdated) {
+            category.filters = Array.from(filterMap.values()).map((item) => ({
+              key: item.originalKey,
+              values: Array.from(item.values),
+            }));
+            await category.save();
+          }
+        }
+
+        // Check if product already exists
+        const escapedTitle = title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const existingProduct = await this.productModel
+          .findOne({
+            tenantId: new Types.ObjectId(defaultTenantId),
+            title: { $regex: new RegExp(`^${escapedTitle}$`, 'i') },
+            isDeleted: { $ne: true },
+          })
+          .exec();
+
+        if (existingProduct) {
+          existingProduct.price = price;
+          if (discount_price !== undefined) existingProduct.discount_price = discount_price;
+          if (cost_price !== undefined) existingProduct.cost_price = cost_price;
+          existingProduct.inStock = inStock;
+          if (text) existingProduct.text = text;
+          existingProduct.categoryId = category._id as Types.ObjectId;
+
+          // Merge Category Filters / Attributes
+          if (Object.keys(attributesRecord).length > 0) {
+            const existingAttr = existingProduct.attributes
+              ? existingProduct.attributes instanceof Map
+                ? Object.fromEntries(existingProduct.attributes)
+                : existingProduct.attributes
+              : {};
+            existingProduct.attributes = new Map(Object.entries({ ...existingAttr, ...attributesRecord }));
+          }
+
+          // Characteristics (Характеристики)
+          if (characteristicsList.length > 0) {
+            existingProduct.characteristics = characteristicsList;
+          }
+
+          // Options & Variants
+          if (parsedVariants.length > 0) {
+            existingProduct.options = parsedOptions;
+            existingProduct.variants = parsedVariants;
+            existingProduct.hasVariantPricing = hasVariantPricing;
+          }
+
+          await existingProduct.save();
+          updatedCount++;
+        } else {
+          const newProduct = new this.productModel({
+            tenantId: new Types.ObjectId(defaultTenantId),
+            categoryId: category._id,
+            title,
+            price,
+            discount_price: discount_price > 0 ? discount_price : 0,
+            cost_price: cost_price > 0 ? cost_price : 0,
+            inStock,
+            text: text || '',
+            attributes: attributesRecord,
+            characteristics: characteristicsList,
+            options: parsedOptions,
+            variants: parsedVariants,
+            hasVariantPricing,
+          });
+
+          await newProduct.save();
+          createdCount++;
+        }
+      } catch (err: any) {
+        errors.push(`Qator ${rowNumber} ("${title}"): Saqlashda xatolik - ${err.message}`);
+      }
+    }
+
+    const totalProcessed = createdCount + updatedCount;
+    if (totalProcessed === 0 && errors.length > 0) {
+      throw new BadRequestException({
+        message: 'Mahsulotlarni import qilishda xatolik yuz berdi',
+        errors,
+      });
+    }
+
+    return {
+      success: true,
+      message: `Mahsulotlar muvaffaqiyatli import qilindi: ${createdCount} ta yangi qo'shildi, ${updatedCount} ta yangilandi.`,
+      totalProcessed,
+      createdCount,
+      updatedCount,
+      errors,
+    };
   }
 }

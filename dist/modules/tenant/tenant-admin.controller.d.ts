@@ -1,3 +1,4 @@
+import { Response } from 'express';
 import { TenantService } from './tenant.service';
 import { CategoryService } from '../category/category.service';
 import { ProductService } from '../product/product.service';
@@ -14,6 +15,15 @@ export declare class TenantAdminController {
     private readonly orderService;
     constructor(tenantService: TenantService, categoryService: CategoryService, productService: ProductService, orderService: OrderService);
     getCategories(tenantId: string): Promise<any[]>;
+    downloadCategoryTemplate(tenantId: string, res: Response, req: any): Promise<Response<any, Record<string, any>>>;
+    importCategoriesExcel(file: Express.Multer.File, queryTenantId: string, bodyTenantId: string, req: any): Promise<{
+        success: boolean;
+        message: string;
+        totalProcessed: number;
+        createdCount: number;
+        updatedCount: number;
+        errors: string[];
+    }>;
     createCategory(dto: CreateCategoryDto): Promise<import("mongoose").Document<unknown, {}, import("../category/schemas/category.schema").Category, {}, import("mongoose").DefaultSchemaOptions> & import("../category/schemas/category.schema").Category & {
         _id: import("mongoose").Types.ObjectId;
     } & {
@@ -36,6 +46,15 @@ export declare class TenantAdminController {
     } & {
         id: string;
     })[]>;
+    downloadProductTemplate(tenantId: string, res: Response, req: any): Promise<Response<any, Record<string, any>>>;
+    importProductsExcel(file: Express.Multer.File, queryTenantId: string, bodyTenantId: string, req: any): Promise<{
+        success: boolean;
+        message: string;
+        totalProcessed: number;
+        createdCount: number;
+        updatedCount: number;
+        errors: string[];
+    }>;
     createProduct(dto: CreateProductDto): Promise<import("mongoose").Document<unknown, {}, import("../product/schemas/product.schema").Product, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/product.schema").Product & {
         _id: import("mongoose").Types.ObjectId;
     } & {

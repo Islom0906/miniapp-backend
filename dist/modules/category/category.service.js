@@ -18,9 +18,12 @@ const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
 const category_schema_1 = require("./schemas/category.schema");
 const product_service_1 = require("../product/product.service");
+const tenant_schema_1 = require("../tenant/schemas/tenant.schema");
+const ExcelJS = require("exceljs");
 let CategoryService = class CategoryService {
-    constructor(categoryModel, productService) {
+    constructor(categoryModel, tenantModel, productService) {
         this.categoryModel = categoryModel;
+        this.tenantModel = tenantModel;
         this.productService = productService;
     }
     async create(createCategoryDto) {
@@ -78,12 +81,312 @@ let CategoryService = class CategoryService {
             throw new common_1.NotFoundException(`Category with ID "${id}" not found`);
         }
     }
+    async generateExcelTemplate(tenantId) {
+        let tenantName = '';
+        if (tenantId && mongoose_2.Types.ObjectId.isValid(tenantId)) {
+            const tenant = await this.tenantModel.findById(tenantId).exec();
+            if (tenant) {
+                tenantName = tenant.name;
+            }
+        }
+        const workbook = new ExcelJS.Workbook();
+        workbook.creator = 'MiniApp Admin';
+        workbook.created = new Date();
+        const worksheet = workbook.addWorksheet('Kategoriyalar', {
+            views: [{ showGridLines: true }],
+        });
+        worksheet.columns = [
+            { key: 'categoryName', width: 30 },
+            { key: 'filterKey', width: 25 },
+            { key: 'filterValues', width: 50 },
+        ];
+        const headerRow = worksheet.addRow([
+            'Kategoriya Nomi *',
+            'Filtr Nomi',
+            'Filtr Qiymatlari (vergul bilan)',
+        ]);
+        headerRow.height = 28;
+        headerRow.eachCell((cell) => {
+            cell.fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: 'FF4F46E5' },
+            };
+            cell.font = {
+                bold: true,
+                color: { argb: 'FFFFFFFF' },
+                size: 11,
+            };
+            cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+            cell.border = {
+                top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+                left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+                bottom: { style: 'medium', color: { argb: 'FF3730A3' } },
+                right: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            };
+        });
+        const sampleRows = [
+            ['Smartfonlar', 'Brend', 'Apple, Samsung, Xiaomi'],
+            ['Smartfonlar', 'Xotira', '128GB, 256GB, 512GB, 1TB'],
+            ['Smartfonlar', 'Rangi', 'Qora, Oq, Moviy, Yashil'],
+            ['Noutbuklar', 'Brend', 'Apple, ASUS, Lenovo, HP, Dell'],
+            ['Noutbuklar', 'RAM', '8GB, 16GB, 32GB, 64GB'],
+            ['Noutbuklar', 'Protsessor', 'Core i5, Core i7, Core i9, Apple M2, Apple M3'],
+            ['Aksessuarlar', 'Turi', "Quloqchin, G'ilof, Zaryadlovchi, Shisha"],
+            ['Aksessuarlar', 'Ulanish turi', 'Bluetooth, Type-C, Lightning, USB'],
+            ['Kiyimlar', "O'lcham", 'S, M, L, XL, XXL, 3XL'],
+            ['Kiyimlar', 'Rangi', "Qora, Oq, Ko'k, Qizil, Kulrang"],
+        ];
+        sampleRows.forEach((rowValues) => {
+            const row = worksheet.addRow(rowValues);
+            row.height = 24;
+            row.eachCell((cell, colNumber) => {
+                cell.alignment = { vertical: 'middle', wrapText: true };
+                cell.font = { size: 10, color: { argb: 'FF1E293B' } };
+                cell.border = {
+                    top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+                    left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+                    bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+                    right: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+                };
+                if (colNumber === 1) {
+                    cell.font = { bold: true, size: 10, color: { argb: 'FF0F172A' } };
+                }
+                else if (colNumber === 2) {
+                    cell.font = { bold: true, size: 10, color: { argb: 'FF4338CA' } };
+                }
+            });
+        });
+        const guideSheet = workbook.addWorksheet("Qo'llanma");
+        guideSheet.columns = [{ width: 28 }, { width: 85 }];
+        const titleRow = guideSheet.addRow(["Ko'rsatma", "Kategoriyalar va filtrlarni alohida qatorlarda kiritish"]);
+        titleRow.font = { bold: true, size: 12 };
+        guideSheet.addRow([]);
+        const instructions = [
+            ["1. Kategoriya Nomi", "Kategoriya nomi yoziladi (Masalan: Smartfonlar). Bir nechta filtr qo'shish uchun kategoriya nomini har bir qatorda takrorlashingiz mumkin."],
+            ["2. Filtr Nomi", "Har bir qatorda bitta filtr nomi yoziladi (Masalan: Brend yoki Xotira yoki Rangi)."],
+            ["3. Filtr Qiymatlari", "Ushbu filtrga tegishli barcha variantlar vergul (',') bilan ajratib yoziladi (Masalan: Apple, Samsung, Xiaomi)."],
+            ["4. Filtrsiz Kategoriya", "Agar kategoriyada filtr bo'lmasa, faqat Kategoriya Nomi yoziladi, Filtr Nomi va Qiymatlari bo'sh qoldiriladi."],
+            ["5. Ommaviy birlashish", "Bir xil nomli kategoriyaning barcha filtrlari avtomatik tarzda bitta kategoriya ichiga yig'iladi va saqlanadi."],
+        ];
+        instructions.forEach(([step, desc]) => {
+            const r = guideSheet.addRow([step, desc]);
+            r.font = { size: 10 };
+            r.alignment = { vertical: 'middle', wrapText: true };
+        });
+        const buffer = await workbook.xlsx.writeBuffer();
+        return Buffer.from(buffer);
+    }
+    async importFromExcel(fileBuffer, defaultTenantId) {
+        if (!fileBuffer || fileBuffer.length === 0) {
+            throw new common_1.BadRequestException("Excel fayl topilmadi yoki bo'sh");
+        }
+        const workbook = new ExcelJS.Workbook();
+        try {
+            await workbook.xlsx.load(fileBuffer);
+        }
+        catch (err) {
+            throw new common_1.BadRequestException('Yaroqsiz Excel fayl formati');
+        }
+        const worksheet = workbook.getWorksheet('Kategoriyalar') || workbook.worksheets[0];
+        if (!worksheet) {
+            throw new common_1.BadRequestException('Excel faylda sahifa (worksheet) topilmadi');
+        }
+        let detectedTenantId = defaultTenantId && mongoose_2.Types.ObjectId.isValid(defaultTenantId) ? defaultTenantId : '';
+        if (!detectedTenantId) {
+            for (let r = 1; r <= Math.min(worksheet.rowCount, 3); r++) {
+                const row = worksheet.getRow(r);
+                row.eachCell((cell) => {
+                    const val = (cell.text || '').trim();
+                    if (mongoose_2.Types.ObjectId.isValid(val) && val.length === 24) {
+                        detectedTenantId = val;
+                    }
+                });
+                if (detectedTenantId)
+                    break;
+            }
+        }
+        const errors = [];
+        let lastSeenCategoryName = '';
+        let lastSeenTenantId = detectedTenantId;
+        const categoryGroups = new Map();
+        for (let rowNumber = 1; rowNumber <= worksheet.rowCount; rowNumber++) {
+            const row = worksheet.getRow(rowNumber);
+            if (!row || !row.hasValues)
+                continue;
+            const cell1 = (row.getCell(1).text || '').trim();
+            const cell2 = (row.getCell(2).text || '').trim();
+            const cell3 = (row.getCell(3).text || '').trim();
+            const cell4 = (row.getCell(4).text || '').trim();
+            if (cell1.toLowerCase().includes('tenant id') ||
+                cell1.toLowerCase().includes('kategoriya nomi') ||
+                cell1.toLowerCase().includes('category name') ||
+                cell1.toLowerCase() === 'nomi' ||
+                cell1.toLowerCase() === 'name') {
+                continue;
+            }
+            let categoryName = cell1;
+            if (!categoryName && lastSeenCategoryName && (cell2 || cell3)) {
+                categoryName = lastSeenCategoryName;
+            }
+            if (!categoryName)
+                continue;
+            lastSeenCategoryName = categoryName;
+            let rowTenantId = detectedTenantId;
+            if (cell4 && mongoose_2.Types.ObjectId.isValid(cell4) && cell4.length === 24) {
+                rowTenantId = cell4;
+            }
+            else if (cell3 && mongoose_2.Types.ObjectId.isValid(cell3) && cell3.length === 24) {
+                rowTenantId = cell3;
+            }
+            else if (lastSeenTenantId && mongoose_2.Types.ObjectId.isValid(lastSeenTenantId)) {
+                rowTenantId = lastSeenTenantId;
+            }
+            if (!rowTenantId || !mongoose_2.Types.ObjectId.isValid(rowTenantId)) {
+                errors.push(`Qator ${rowNumber}: "${categoryName}" uchun Tenant ID aniqlanmadi`);
+                continue;
+            }
+            lastSeenTenantId = rowTenantId;
+            const groupKey = `${rowTenantId}:::${categoryName.toLowerCase()}`;
+            if (!categoryGroups.has(groupKey)) {
+                categoryGroups.set(groupKey, {
+                    categoryName,
+                    tenantId: rowTenantId,
+                    filtersMap: new Map(),
+                });
+            }
+            const categoryGroup = categoryGroups.get(groupKey);
+            if (cell2 && !cell2.includes('|') && !cell2.includes(';')) {
+                let filterKey = cell2.trim();
+                let valString = cell3;
+                if (filterKey.includes(':')) {
+                    const colonIdx = filterKey.indexOf(':');
+                    valString = filterKey.substring(colonIdx + 1).trim() + (cell3 ? `, ${cell3}` : '');
+                    filterKey = filterKey.substring(0, colonIdx).trim();
+                }
+                if (filterKey) {
+                    const lowerKey = filterKey.toLowerCase();
+                    if (!categoryGroup.filtersMap.has(lowerKey)) {
+                        categoryGroup.filtersMap.set(lowerKey, {
+                            originalKey: filterKey,
+                            values: new Set(),
+                        });
+                    }
+                    if (valString) {
+                        valString
+                            .split(',')
+                            .map((v) => v.trim())
+                            .filter(Boolean)
+                            .forEach((v) => categoryGroup.filtersMap.get(lowerKey).values.add(v));
+                    }
+                }
+            }
+            else if (cell2 && (cell2.includes('|') || cell2.includes(';') || cell2.includes(':'))) {
+                const filterTokens = cell2.split(/[|;\n\r]+/).map((t) => t.trim()).filter(Boolean);
+                for (const token of filterTokens) {
+                    const colonIndex = token.indexOf(':');
+                    if (colonIndex > 0) {
+                        const key = token.substring(0, colonIndex).trim();
+                        const valStr = token.substring(colonIndex + 1).trim();
+                        const lowerKey = key.toLowerCase();
+                        if (!categoryGroup.filtersMap.has(lowerKey)) {
+                            categoryGroup.filtersMap.set(lowerKey, {
+                                originalKey: key,
+                                values: new Set(),
+                            });
+                        }
+                        valStr
+                            .split(',')
+                            .map((v) => v.trim())
+                            .filter(Boolean)
+                            .forEach((v) => categoryGroup.filtersMap.get(lowerKey).values.add(v));
+                    }
+                }
+            }
+        }
+        let createdCount = 0;
+        let updatedCount = 0;
+        for (const group of categoryGroups.values()) {
+            const { categoryName, tenantId: targetTenantId, filtersMap } = group;
+            const parsedFilters = Array.from(filtersMap.values()).map((f) => ({
+                key: f.originalKey,
+                values: Array.from(f.values),
+            }));
+            try {
+                const escapedName = categoryName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const existing = await this.categoryModel
+                    .findOne({
+                    tenantId: new mongoose_2.Types.ObjectId(targetTenantId),
+                    name: { $regex: new RegExp(`^${escapedName}$`, 'i') },
+                    isDeleted: { $ne: true },
+                })
+                    .exec();
+                if (existing) {
+                    const dbFilterMap = new Map();
+                    for (const f of existing.filters || []) {
+                        dbFilterMap.set(f.key.toLowerCase(), {
+                            originalKey: f.key,
+                            values: new Set(f.values || []),
+                        });
+                    }
+                    for (const f of parsedFilters) {
+                        const lower = f.key.toLowerCase();
+                        if (!dbFilterMap.has(lower)) {
+                            dbFilterMap.set(lower, {
+                                originalKey: f.key,
+                                values: new Set(f.values),
+                            });
+                        }
+                        else {
+                            const item = dbFilterMap.get(lower);
+                            f.values.forEach((v) => item.values.add(v));
+                        }
+                    }
+                    existing.filters = Array.from(dbFilterMap.values()).map((item) => ({
+                        key: item.originalKey,
+                        values: Array.from(item.values),
+                    }));
+                    await existing.save();
+                    updatedCount++;
+                }
+                else {
+                    const newCategory = new this.categoryModel({
+                        tenantId: new mongoose_2.Types.ObjectId(targetTenantId),
+                        name: categoryName,
+                        filters: parsedFilters,
+                    });
+                    await newCategory.save();
+                    createdCount++;
+                }
+            }
+            catch (err) {
+                errors.push(`"${categoryName}" kategoriyasini saqlashda xatolik: ${err.message}`);
+            }
+        }
+        const totalProcessed = createdCount + updatedCount;
+        if (totalProcessed === 0 && errors.length > 0) {
+            throw new common_1.BadRequestException({
+                message: 'Kategoriyalarni import qilishda xatolik yuz berdi',
+                errors,
+            });
+        }
+        return {
+            success: true,
+            message: `Import muvaffaqiyatli yakunlandi: ${createdCount} ta yangi kategoriya qo'shildi, ${updatedCount} ta yangilandi.`,
+            totalProcessed,
+            createdCount,
+            updatedCount,
+            errors,
+        };
+    }
 };
 exports.CategoryService = CategoryService;
 exports.CategoryService = CategoryService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, mongoose_1.InjectModel)(category_schema_1.Category.name)),
+    __param(1, (0, mongoose_1.InjectModel)(tenant_schema_1.Tenant.name)),
     __metadata("design:paramtypes", [mongoose_2.Model,
+        mongoose_2.Model,
         product_service_1.ProductService])
 ], CategoryService);
 //# sourceMappingURL=category.service.js.map
