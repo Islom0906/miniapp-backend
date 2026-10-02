@@ -32,66 +32,65 @@ let BannerService = class BannerService {
         const createdBanner = new this.bannerModel(createBannerDto);
         return createdBanner.save();
     }
+    async enrichBanners(banners) {
+        if (!banners || banners.length === 0)
+            return [];
+        const productIds = [];
+        const categoryIds = [];
+        banners.forEach((banner) => {
+            if (banner.linkType === 'product' && banner.linkId && mongoose_2.Types.ObjectId.isValid(banner.linkId)) {
+                productIds.push(new mongoose_2.Types.ObjectId(banner.linkId));
+            }
+            else if (banner.linkType === 'category' && banner.linkId && mongoose_2.Types.ObjectId.isValid(banner.linkId)) {
+                categoryIds.push(new mongoose_2.Types.ObjectId(banner.linkId));
+            }
+        });
+        const [products, categories] = await Promise.all([
+            productIds.length > 0
+                ? this.productModel.find({ _id: { $in: productIds } }).select('title price categoryId').lean().exec()
+                : [],
+            categoryIds.length > 0
+                ? this.categoryModel.find({ _id: { $in: categoryIds } }).select('name').lean().exec()
+                : [],
+        ]);
+        const productMap = new Map(products.map((p) => [p._id.toString(), p]));
+        const categoryMap = new Map(categories.map((c) => [c._id.toString(), c]));
+        return banners.map((banner) => {
+            const enriched = { ...banner };
+            if (banner.linkType === 'product') {
+                enriched.link = `/products/${banner.linkId}`;
+                enriched.linkedProduct = productMap.get(banner.linkId?.toString()) || null;
+            }
+            else if (banner.linkType === 'category') {
+                enriched.link = `/categories/${banner.linkId}`;
+                enriched.linkedCategory = categoryMap.get(banner.linkId?.toString()) || null;
+            }
+            return enriched;
+        });
+    }
     async findAll(tenantId) {
-        console.log('[DEBUG] BannerService.findAll: tenantId =', tenantId, typeof tenantId);
+        if (!mongoose_2.Types.ObjectId.isValid(tenantId)) {
+            throw new common_1.BadRequestException('Invalid tenant ID');
+        }
         const banners = await this.bannerModel
             .find({ tenantId: new mongoose_2.Types.ObjectId(tenantId), isDeleted: { $ne: true } })
             .populate('imageId', 'url name storedName')
             .sort({ displayOrder: 1, createdAt: -1 })
             .lean()
             .exec();
-        return Promise.all(banners.map(async (banner) => {
-            const enriched = { ...banner };
-            if (banner.linkType === 'product') {
-                enriched.link = `/products/${banner.linkId}`;
-                const product = await this.productModel
-                    .findById(banner.linkId)
-                    .select('title price categoryId')
-                    .lean()
-                    .exec();
-                enriched.linkedProduct = product;
-            }
-            else if (banner.linkType === 'category') {
-                enriched.link = `/categories/${banner.linkId}`;
-                const category = await this.categoryModel
-                    .findById(banner.linkId)
-                    .select('name')
-                    .lean()
-                    .exec();
-                enriched.linkedCategory = category;
-            }
-            return enriched;
-        }));
+        return this.enrichBanners(banners);
     }
     async findActive(tenantId) {
+        if (!mongoose_2.Types.ObjectId.isValid(tenantId)) {
+            throw new common_1.BadRequestException('Invalid tenant ID');
+        }
         const banners = await this.bannerModel
             .find({ tenantId: new mongoose_2.Types.ObjectId(tenantId), isActive: true, isDeleted: { $ne: true } })
             .populate('imageId', 'url name storedName')
             .sort({ displayOrder: 1, createdAt: -1 })
             .lean()
             .exec();
-        return Promise.all(banners.map(async (banner) => {
-            const enriched = { ...banner };
-            if (banner.linkType === 'product') {
-                enriched.link = `/products/${banner.linkId}`;
-                const product = await this.productModel
-                    .findById(banner.linkId)
-                    .select('title price categoryId')
-                    .lean()
-                    .exec();
-                enriched.linkedProduct = product;
-            }
-            else if (banner.linkType === 'category') {
-                enriched.link = `/categories/${banner.linkId}`;
-                const category = await this.categoryModel
-                    .findById(banner.linkId)
-                    .select('name')
-                    .lean()
-                    .exec();
-                enriched.linkedCategory = category;
-            }
-            return enriched;
-        }));
+        return this.enrichBanners(banners);
     }
     async findOne(id, tenantId) {
         if (!mongoose_2.Types.ObjectId.isValid(id)) {

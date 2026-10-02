@@ -302,66 +302,192 @@ export class OrderService {
     return order;
   }
 
-  async findOne(id: string): Promise<OrderDocument> {
-    const order = await this.orderModel.findOne({ _id: id, isDeleted: { $ne: true } })
-      .populate('clientId')
-      .populate('items.productId')
-      .populate({
-        path: 'items.productId',
-        populate: { path: 'imageIds', model: 'File' }
-      })
-      .exec();
-    if (!order) {
+  async findOne(id: string): Promise<any> {
+    if (!Types.ObjectId.isValid(id)) {
       throw new NotFoundException(`Order with ID "${id}" not found`);
     }
+
+    const orders = await this.orderModel.aggregate([
+      {
+        $match: {
+          _id: new Types.ObjectId(id),
+          isDeleted: { $ne: true },
+        },
+      },
+      {
+        $lookup: {
+          from: 'clients',
+          localField: 'clientId',
+          foreignField: '_id',
+          as: 'clientId',
+        },
+      },
+      {
+        $unwind: { path: '$clientId', preserveNullAndEmptyArrays: true },
+      },
+      {
+        $lookup: {
+          from: 'products',
+          localField: 'items.productId',
+          foreignField: '_id',
+          as: 'productsData',
+          pipeline: [
+            {
+              $lookup: {
+                from: 'files',
+                localField: 'imageIds',
+                foreignField: '_id',
+                as: 'imageIds',
+                pipeline: [{ $project: { url: 1, name: 1, storedName: 1 } }],
+              },
+            },
+          ],
+        },
+      },
+    ]).exec();
+
+    if (!orders || orders.length === 0) {
+      throw new NotFoundException(`Order with ID "${id}" not found`);
+    }
+
+    const order = orders[0];
+    if (order.items && order.productsData) {
+      const prodMap = new Map(order.productsData.map((p: any) => [p._id.toString(), p]));
+      order.items = order.items.map((item: any) => {
+        const prod = prodMap.get(item.productId?.toString());
+        return {
+          ...item,
+          productId: prod || item.productId,
+        };
+      });
+      delete order.productsData;
+    }
+
     return order;
   }
 
-  async findAllByTenant(tenantId: string, status?: string): Promise<OrderDocument[]> {
+  async findAllByTenant(tenantId: string, status?: string): Promise<any[]> {
     if (!Types.ObjectId.isValid(tenantId)) {
       throw new BadRequestException('Invalid tenant ID');
     }
-    const query: any = { tenantId: new Types.ObjectId(tenantId), isDeleted: { $ne: true } };
+    const matchQuery: any = {
+      tenantId: new Types.ObjectId(tenantId),
+      isDeleted: { $ne: true },
+    };
     if (status) {
-      query.status = status;
+      matchQuery.status = status;
     }
 
-    return this.orderModel.find(query)
-      .populate('clientId')
-      .populate('items.productId')
-      .populate({
-        path: 'items.productId',
-        populate: { path: 'imageIds', model: 'File' }
-      })
-      .sort({ createdAt: -1 })
-      .exec();
+    const orders = await this.orderModel.aggregate([
+      { $match: matchQuery },
+      { $sort: { createdAt: -1 } },
+      {
+        $lookup: {
+          from: 'clients',
+          localField: 'clientId',
+          foreignField: '_id',
+          as: 'clientId',
+        },
+      },
+      {
+        $unwind: { path: '$clientId', preserveNullAndEmptyArrays: true },
+      },
+      {
+        $lookup: {
+          from: 'products',
+          localField: 'items.productId',
+          foreignField: '_id',
+          as: 'productsData',
+          pipeline: [
+            {
+              $lookup: {
+                from: 'files',
+                localField: 'imageIds',
+                foreignField: '_id',
+                as: 'imageIds',
+                pipeline: [{ $project: { url: 1, name: 1, storedName: 1 } }],
+              },
+            },
+          ],
+        },
+      },
+    ]).exec();
+
+    return orders.map((order) => {
+      if (order.items && order.productsData) {
+        const prodMap = new Map(order.productsData.map((p: any) => [p._id.toString(), p]));
+        order.items = order.items.map((item: any) => {
+          const prod = prodMap.get(item.productId?.toString());
+          return {
+            ...item,
+            productId: prod || item.productId,
+          };
+        });
+        delete order.productsData;
+      }
+      return order;
+    });
   }
 
-  async findAllByClient(clientId: string, filters: { tenantId?: string; status?: string }): Promise<OrderDocument[]> {
+  async findAllByClient(clientId: string, filters: { tenantId?: string; status?: string }): Promise<any[]> {
     if (!Types.ObjectId.isValid(clientId)) {
       throw new BadRequestException('Invalid client ID');
     }
-    const query: any = { clientId: new Types.ObjectId(clientId), isDeleted: { $ne: true } };
-    
+    const matchQuery: any = {
+      clientId: new Types.ObjectId(clientId),
+      isDeleted: { $ne: true },
+    };
+
     if (filters.tenantId) {
       if (!Types.ObjectId.isValid(filters.tenantId)) {
         throw new BadRequestException('Invalid tenant ID');
       }
-      query.tenantId = new Types.ObjectId(filters.tenantId);
+      matchQuery.tenantId = new Types.ObjectId(filters.tenantId);
     }
     if (filters.status) {
-      query.status = filters.status;
+      matchQuery.status = filters.status;
     }
 
-    return this.orderModel.find(query)
-      .populate('items.productId')
-      .populate({
-        path: 'items.productId',
-        populate: { path: 'imageIds', model: 'File' }
-      })
-      .sort({ createdAt: -1 })
-      .exec();
+    const orders = await this.orderModel.aggregate([
+      { $match: matchQuery },
+      { $sort: { createdAt: -1 } },
+      {
+        $lookup: {
+          from: 'products',
+          localField: 'items.productId',
+          foreignField: '_id',
+          as: 'productsData',
+          pipeline: [
+            {
+              $lookup: {
+                from: 'files',
+                localField: 'imageIds',
+                foreignField: '_id',
+                as: 'imageIds',
+                pipeline: [{ $project: { url: 1, name: 1, storedName: 1 } }],
+              },
+            },
+          ],
+        },
+      },
+    ]).exec();
+
+    return orders.map((order) => {
+      if (order.items && order.productsData) {
+        const prodMap = new Map(order.productsData.map((p: any) => [p._id.toString(), p]));
+        order.items = order.items.map((item: any) => {
+          const prod = prodMap.get(item.productId?.toString());
+          return {
+            ...item,
+            productId: prod || item.productId,
+          };
+        });
+        delete order.productsData;
+      }
+      return order;
+    });
   }
+
 
   async cancelOrder(orderId: string, clientId: string): Promise<OrderDocument> {
     if (!Types.ObjectId.isValid(orderId)) {

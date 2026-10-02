@@ -23,7 +23,7 @@ export declare class SuperAdminController {
             activeTenants: number;
             pausedTenants: number;
             expiredTenants: number;
-            totalRevenue: any;
+            totalRevenue: number;
             totalOrders: number;
             totalClients: number;
         };
@@ -35,7 +35,7 @@ export declare class SuperAdminController {
             subscriptionStatus: "ACTIVE" | "PAUSED" | "EXPIRED";
             createdAt: Date;
             stats: {
-                totalRevenue: any;
+                totalRevenue: number;
                 totalOrders: number;
                 totalClients: number;
                 pendingOrders: number;
@@ -68,13 +68,7 @@ export declare class SuperAdminController {
             }[];
             topProducts: any[];
             topClients: any[];
-            popularSearches: (import("mongoose").Document<unknown, {}, import("mongoose").Document<unknown, {}, import("../product/schemas/search-statistic.schema").SearchStatistic, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/search-statistic.schema").SearchStatistic & {
-                _id: import("mongoose").Types.ObjectId;
-            } & {
-                __v: number;
-            } & {
-                id: string;
-            }, {}, import("mongoose").DefaultSchemaOptions> & import("mongoose").Document<unknown, {}, import("../product/schemas/search-statistic.schema").SearchStatistic, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/search-statistic.schema").SearchStatistic & {
+            popularSearches: (import("mongoose").Document<unknown, {}, import("../product/schemas/search-statistic.schema").SearchStatistic, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/search-statistic.schema").SearchStatistic & {
                 _id: import("mongoose").Types.ObjectId;
             } & {
                 __v: number;
@@ -83,13 +77,7 @@ export declare class SuperAdminController {
             } & Required<{
                 _id: import("mongoose").Types.ObjectId;
             }>)[];
-            popularProducts: (import("mongoose").Document<unknown, {}, import("mongoose").Document<unknown, {}, import("../product/schemas/product.schema").Product, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/product.schema").Product & {
-                _id: import("mongoose").Types.ObjectId;
-            } & {
-                __v: number;
-            } & {
-                id: string;
-            }, {}, import("mongoose").DefaultSchemaOptions> & import("mongoose").Document<unknown, {}, import("../product/schemas/product.schema").Product, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/product.schema").Product & {
+            popularProducts: (import("mongoose").Document<unknown, {}, import("../product/schemas/product.schema").Product, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/product.schema").Product & {
                 _id: import("mongoose").Types.ObjectId;
             } & {
                 __v: number;

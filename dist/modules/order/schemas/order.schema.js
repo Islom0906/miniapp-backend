@@ -138,4 +138,8 @@ exports.Order = Order = __decorate([
 ], Order);
 exports.OrderSchema = mongoose_1.SchemaFactory.createForClass(Order);
 exports.OrderSchema.index({ tenantId: 1, orderId: 1 }, { unique: true });
+exports.OrderSchema.index({ tenantId: 1, isDeleted: 1, createdAt: -1 });
+exports.OrderSchema.index({ tenantId: 1, isDeleted: 1, status: 1, createdAt: -1 });
+exports.OrderSchema.index({ clientId: 1, isDeleted: 1, createdAt: -1 });
+exports.OrderSchema.index({ 'items.productId': 1 });
 //# sourceMappingURL=order.schema.js.map

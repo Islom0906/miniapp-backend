@@ -43,3 +43,6 @@ export class Category {
 }
 
 export const CategorySchema = SchemaFactory.createForClass(Category);
+
+CategorySchema.index({ tenantId: 1, isDeleted: 1, createdAt: -1 });
+CategorySchema.index({ image: 1 });

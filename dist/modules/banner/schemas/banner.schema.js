@@ -113,5 +113,7 @@ exports.Banner = Banner = __decorate([
 ], Banner);
 exports.BannerSchema = mongoose_1.SchemaFactory.createForClass(Banner);
 exports.BannerSchema.index({ tenantId: 1, isActive: 1, displayOrder: 1 });
+exports.BannerSchema.index({ tenantId: 1, isDeleted: 1, isActive: 1, displayOrder: 1 });
 exports.BannerSchema.index({ tenantId: 1, linkType: 1, linkId: 1 });
+exports.BannerSchema.index({ imageId: 1 });
 //# sourceMappingURL=banner.schema.js.map

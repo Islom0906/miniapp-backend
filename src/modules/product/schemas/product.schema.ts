@@ -141,8 +141,12 @@ export class Product {
 
 export const ProductSchema = SchemaFactory.createForClass(Product);
 
-// Ensure compound index on tenantId and categoryId
+// Ensure compound indexes for tenant-isolated high performance read queries
+ProductSchema.index({ tenantId: 1, isDeleted: 1, createdAt: -1 });
+ProductSchema.index({ tenantId: 1, isDeleted: 1, categoryId: 1, inStock: 1, price: 1 });
+ProductSchema.index({ tenantId: 1, isDeleted: 1, title: 1 });
 ProductSchema.index({ tenantId: 1, categoryId: 1 });
+ProductSchema.index({ imageIds: 1 });
 
 // Ensure wildcard index on dynamic attributes for high-performance key-value matching
 ProductSchema.index({ 'attributes.$**': 1 });

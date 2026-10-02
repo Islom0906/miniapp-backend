@@ -3,7 +3,7 @@ export declare class ProductPublicController {
     private readonly productService;
     constructor(productService: ProductService);
     findAll(tenantId: string, categoryId?: string, minPrice?: string, maxPrice?: string, search?: string, page?: string, limit?: string, allQueries?: Record<string, string>): Promise<{
-        data: import("./schemas/product.schema").ProductDocument[];
+        data: any[];
         pagination: {
             total: number;
             page: number;
@@ -19,11 +19,5 @@ export declare class ProductPublicController {
         value: string;
         count: number;
     }[]>>;
-    findOne(id: string): Promise<import("mongoose").Document<unknown, {}, import("./schemas/product.schema").Product, {}, import("mongoose").DefaultSchemaOptions> & import("./schemas/product.schema").Product & {
-        _id: import("mongoose").Types.ObjectId;
-    } & {
-        __v: number;
-    } & {
-        id: string;
-    }>;
+    findOne(id: string): Promise<any>;
 }

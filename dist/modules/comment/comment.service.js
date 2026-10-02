@@ -74,12 +74,13 @@ let CommentService = class CommentService {
             this.commentModel
                 .find(query)
                 .populate('clientId', 'fullName')
-                .populate('imageIds')
+                .populate('imageIds', 'url name storedName')
                 .sort({ createdAt: -1 })
                 .skip(skip)
                 .limit(limit)
+                .lean()
                 .exec(),
-            this.commentModel.countDocuments(query),
+            this.commentModel.countDocuments(query).exec(),
         ]);
         return {
             data: comments,
@@ -91,7 +92,7 @@ let CommentService = class CommentService {
     async findAllByTenant(tenantId, page = 1, limit = 10, productId, isVerifiedBuyer) {
         const skip = (page - 1) * limit;
         const query = { tenantId: new mongoose_2.Types.ObjectId(tenantId) };
-        if (productId) {
+        if (productId && mongoose_2.Types.ObjectId.isValid(productId)) {
             query.productId = new mongoose_2.Types.ObjectId(productId);
         }
         if (isVerifiedBuyer !== undefined) {
@@ -101,13 +102,14 @@ let CommentService = class CommentService {
             this.commentModel
                 .find(query)
                 .populate('clientId', 'fullName phone')
-                .populate('productId', 'title')
-                .populate('imageIds')
+                .populate('productId', 'title price')
+                .populate('imageIds', 'url name storedName')
                 .sort({ createdAt: -1 })
                 .skip(skip)
                 .limit(limit)
+                .lean()
                 .exec(),
-            this.commentModel.countDocuments(query),
+            this.commentModel.countDocuments(query).exec(),
         ]);
         return {
             data: comments,

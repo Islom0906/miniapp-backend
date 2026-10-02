@@ -58,13 +58,7 @@ export declare class StorefrontOrdersController {
     } & {
         id: string;
     }>;
-    findClientOrders(req: any, status?: string): Promise<(import("mongoose").Document<unknown, {}, import("../order/schemas/order.schema").Order, {}, import("mongoose").DefaultSchemaOptions> & import("../order/schemas/order.schema").Order & {
-        _id: import("mongoose").Types.ObjectId;
-    } & {
-        __v: number;
-    } & {
-        id: string;
-    })[]>;
+    findClientOrders(req: any, status?: string): Promise<any[]>;
     cancelOrder(id: string, req: any): Promise<import("mongoose").Document<unknown, {}, import("../order/schemas/order.schema").Order, {}, import("mongoose").DefaultSchemaOptions> & import("../order/schemas/order.schema").Order & {
         _id: import("mongoose").Types.ObjectId;
     } & {

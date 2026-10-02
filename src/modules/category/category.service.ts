@@ -27,9 +27,36 @@ export class CategoryService {
   }
 
   async findAllByTenant(tenantId: string, includeProductCount = false): Promise<any[]> {
-    const categories = await this.categoryModel.find({ tenantId: new Types.ObjectId(tenantId), isDeleted: { $ne: true } })
-      .populate('image')
-      .exec();
+    if (!Types.ObjectId.isValid(tenantId)) {
+      throw new BadRequestException('Invalid tenant ID');
+    }
+
+    const tId = new Types.ObjectId(tenantId);
+    const categories = await this.categoryModel.aggregate([
+      {
+        $match: {
+          tenantId: tId,
+          isDeleted: { $ne: true },
+        },
+      },
+      { $sort: { createdAt: 1 } },
+      {
+        $lookup: {
+          from: 'files',
+          localField: 'image',
+          foreignField: '_id',
+          as: 'image',
+        },
+      },
+      {
+        $unwind: { path: '$image', preserveNullAndEmptyArrays: true },
+      },
+      {
+        $addFields: {
+          id: { $toString: '$_id' },
+        },
+      },
+    ]).exec();
 
     if (!includeProductCount) {
       return categories;
@@ -37,21 +64,48 @@ export class CategoryService {
 
     const countsMap = await this.productService.getProductCountsByCategory(tenantId);
     return categories.map(cat => {
-      const plain = cat.toObject() as any;
-      plain.productCount = countsMap[plain._id.toString()] || 0;
-      return plain;
+      cat.productCount = countsMap[cat._id.toString()] || 0;
+      return cat;
     });
   }
 
-  async findOne(id: string): Promise<CategoryDocument> {
-    const category = await this.categoryModel.findOne({ _id: id, isDeleted: { $ne: true } })
-      .populate('image')
-      .exec();
-    if (!category) {
+  async findOne(id: string): Promise<any> {
+    if (!Types.ObjectId.isValid(id)) {
       throw new NotFoundException(`Category with ID "${id}" not found`);
     }
-    return category;
+
+    const results = await this.categoryModel.aggregate([
+      {
+        $match: {
+          _id: new Types.ObjectId(id),
+          isDeleted: { $ne: true },
+        },
+      },
+      {
+        $lookup: {
+          from: 'files',
+          localField: 'image',
+          foreignField: '_id',
+          as: 'image',
+        },
+      },
+      {
+        $unwind: { path: '$image', preserveNullAndEmptyArrays: true },
+      },
+      {
+        $addFields: {
+          id: { $toString: '$_id' },
+        },
+      },
+    ]).exec();
+
+    if (!results || results.length === 0) {
+      throw new NotFoundException(`Category with ID "${id}" not found`);
+    }
+
+    return results[0];
   }
+
 
   async update(id: string, updateCategoryDto: UpdateCategoryDto): Promise<CategoryDocument> {
     const updateData: any = { ...updateCategoryDto };

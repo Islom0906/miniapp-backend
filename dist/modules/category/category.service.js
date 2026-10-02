@@ -37,27 +37,76 @@ let CategoryService = class CategoryService {
         return saved.populate('image');
     }
     async findAllByTenant(tenantId, includeProductCount = false) {
-        const categories = await this.categoryModel.find({ tenantId: new mongoose_2.Types.ObjectId(tenantId), isDeleted: { $ne: true } })
-            .populate('image')
-            .exec();
+        if (!mongoose_2.Types.ObjectId.isValid(tenantId)) {
+            throw new common_1.BadRequestException('Invalid tenant ID');
+        }
+        const tId = new mongoose_2.Types.ObjectId(tenantId);
+        const categories = await this.categoryModel.aggregate([
+            {
+                $match: {
+                    tenantId: tId,
+                    isDeleted: { $ne: true },
+                },
+            },
+            { $sort: { createdAt: 1 } },
+            {
+                $lookup: {
+                    from: 'files',
+                    localField: 'image',
+                    foreignField: '_id',
+                    as: 'image',
+                },
+            },
+            {
+                $unwind: { path: '$image', preserveNullAndEmptyArrays: true },
+            },
+            {
+                $addFields: {
+                    id: { $toString: '$_id' },
+                },
+            },
+        ]).exec();
         if (!includeProductCount) {
             return categories;
         }
         const countsMap = await this.productService.getProductCountsByCategory(tenantId);
         return categories.map(cat => {
-            const plain = cat.toObject();
-            plain.productCount = countsMap[plain._id.toString()] || 0;
-            return plain;
+            cat.productCount = countsMap[cat._id.toString()] || 0;
+            return cat;
         });
     }
     async findOne(id) {
-        const category = await this.categoryModel.findOne({ _id: id, isDeleted: { $ne: true } })
-            .populate('image')
-            .exec();
-        if (!category) {
+        if (!mongoose_2.Types.ObjectId.isValid(id)) {
             throw new common_1.NotFoundException(`Category with ID "${id}" not found`);
         }
-        return category;
+        const results = await this.categoryModel.aggregate([
+            {
+                $match: {
+                    _id: new mongoose_2.Types.ObjectId(id),
+                    isDeleted: { $ne: true },
+                },
+            },
+            {
+                $lookup: {
+                    from: 'files',
+                    localField: 'image',
+                    foreignField: '_id',
+                    as: 'image',
+                },
+            },
+            {
+                $unwind: { path: '$image', preserveNullAndEmptyArrays: true },
+            },
+            {
+                $addFields: {
+                    id: { $toString: '$_id' },
+                },
+            },
+        ]).exec();
+        if (!results || results.length === 0) {
+            throw new common_1.NotFoundException(`Category with ID "${id}" not found`);
+        }
+        return results[0];
     }
     async update(id, updateCategoryDto) {
         const updateData = { ...updateCategoryDto };

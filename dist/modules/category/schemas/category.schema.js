@@ -65,4 +65,6 @@ exports.Category = Category = __decorate([
     })
 ], Category);
 exports.CategorySchema = mongoose_1.SchemaFactory.createForClass(Category);
+exports.CategorySchema.index({ tenantId: 1, isDeleted: 1, createdAt: -1 });
+exports.CategorySchema.index({ image: 1 });
 //# sourceMappingURL=category.schema.js.map

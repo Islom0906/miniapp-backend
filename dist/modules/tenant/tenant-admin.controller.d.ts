@@ -39,13 +39,7 @@ export declare class TenantAdminController {
         id: string;
     }>;
     deleteCategory(id: string): Promise<void>;
-    getProducts(tenantId: string): Promise<(import("mongoose").Document<unknown, {}, import("../product/schemas/product.schema").Product, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/product.schema").Product & {
-        _id: import("mongoose").Types.ObjectId;
-    } & {
-        __v: number;
-    } & {
-        id: string;
-    })[]>;
+    getProducts(tenantId: string): Promise<any[]>;
     downloadProductTemplate(tenantId: string, res: Response, req: any): Promise<Response<any, Record<string, any>>>;
     importProductsExcel(file: Express.Multer.File, queryTenantId: string, bodyTenantId: string, req: any): Promise<{
         success: boolean;
@@ -70,13 +64,7 @@ export declare class TenantAdminController {
         success: boolean;
         modifiedCount: number;
     }>;
-    getProduct(id: string): Promise<import("mongoose").Document<unknown, {}, import("../product/schemas/product.schema").Product, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/product.schema").Product & {
-        _id: import("mongoose").Types.ObjectId;
-    } & {
-        __v: number;
-    } & {
-        id: string;
-    }>;
+    getProduct(id: string): Promise<any>;
     updateProduct(id: string, dto: UpdateProductDto): Promise<import("mongoose").Document<unknown, {}, import("../product/schemas/product.schema").Product, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/product.schema").Product & {
         _id: import("mongoose").Types.ObjectId;
     } & {
@@ -85,20 +73,8 @@ export declare class TenantAdminController {
         id: string;
     }>;
     deleteProduct(id: string): Promise<void>;
-    getOrders(tenantId: string, status?: string): Promise<(import("mongoose").Document<unknown, {}, import("../order/schemas/order.schema").Order, {}, import("mongoose").DefaultSchemaOptions> & import("../order/schemas/order.schema").Order & {
-        _id: import("mongoose").Types.ObjectId;
-    } & {
-        __v: number;
-    } & {
-        id: string;
-    })[]>;
-    getOrder(id: string): Promise<import("mongoose").Document<unknown, {}, import("../order/schemas/order.schema").Order, {}, import("mongoose").DefaultSchemaOptions> & import("../order/schemas/order.schema").Order & {
-        _id: import("mongoose").Types.ObjectId;
-    } & {
-        __v: number;
-    } & {
-        id: string;
-    }>;
+    getOrders(tenantId: string, status?: string): Promise<any[]>;
+    getOrder(id: string): Promise<any>;
     updateOrderStatus(id: string, dto: UpdateOrderStatusDto): Promise<import("mongoose").Document<unknown, {}, import("../order/schemas/order.schema").Order, {}, import("mongoose").DefaultSchemaOptions> & import("../order/schemas/order.schema").Order & {
         _id: import("mongoose").Types.ObjectId;
     } & {

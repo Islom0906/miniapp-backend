@@ -255,21 +255,37 @@ export class ClientService {
   }
 
   // Admin panel actions
-  async findAllByTenant(tenantId: string): Promise<ClientDocument[]> {
-    return this.clientModel.find({ tenantId: new Types.ObjectId(tenantId), isActive: true }).exec();
+  async findAllByTenant(tenantId: string): Promise<any[]> {
+    if (!Types.ObjectId.isValid(tenantId)) {
+      throw new BadRequestException('Invalid tenant ID');
+    }
+    return this.clientModel
+      .find({ tenantId: new Types.ObjectId(tenantId), isActive: true, isDeleted: { $ne: true } })
+      .sort({ createdAt: -1 })
+      .lean()
+      .exec();
   }
 
-  async findOneByTenant(tenantId: string, clientId: string): Promise<ClientDocument> {
-    const client = await this.clientModel.findOne({
-      _id: new Types.ObjectId(clientId),
-      tenantId: new Types.ObjectId(tenantId),
-    }).populate('favorites');
+  async findOneByTenant(tenantId: string, clientId: string): Promise<any> {
+    if (!Types.ObjectId.isValid(tenantId) || !Types.ObjectId.isValid(clientId)) {
+      throw new BadRequestException('Invalid ID format');
+    }
+    const client = await this.clientModel
+      .findOne({
+        _id: new Types.ObjectId(clientId),
+        tenantId: new Types.ObjectId(tenantId),
+        isDeleted: { $ne: true },
+      })
+      .populate('favorites')
+      .lean()
+      .exec();
 
     if (!client) {
       throw new NotFoundException('Mijoz topilmadi');
     }
     return client;
   }
+
 
   async toggleBlock(tenantId: string, clientId: string, isBlocked: boolean): Promise<ClientDocument> {
     const client = await this.clientModel.findOne({

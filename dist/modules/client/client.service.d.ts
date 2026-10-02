@@ -33,8 +33,8 @@ export declare class ClientService {
     toggleFavorite(clientId: string, productId: string): Promise<ClientDocument>;
     getFavorites(clientId: string): Promise<any[]>;
     findOrCreateFromTelegramStart(tenantId: string, telegramId: number): Promise<ClientDocument>;
-    findAllByTenant(tenantId: string): Promise<ClientDocument[]>;
-    findOneByTenant(tenantId: string, clientId: string): Promise<ClientDocument>;
+    findAllByTenant(tenantId: string): Promise<any[]>;
+    findOneByTenant(tenantId: string, clientId: string): Promise<any>;
     toggleBlock(tenantId: string, clientId: string, isBlocked: boolean): Promise<ClientDocument>;
     forgotPassword(dto: ForgotPasswordDto): Promise<void>;
     resetPassword(dto: ResetPasswordDto): Promise<void>;

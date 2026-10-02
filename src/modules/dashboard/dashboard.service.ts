@@ -48,85 +48,212 @@ export class DashboardService {
       createdAt: { $gte: fromDate, $lte: toDate },
     };
 
-    // 1. KPI Cards data
-    // Total Revenue (Only count non-cancelled and non-new orders as revenue in the selected date range)
-    const revenueResult = await this.orderModel.aggregate([
-      {
-        $match: {
+    // Concurrently run all dashboard aggregations and queries
+    const [
+      revenueResult,
+      totalOrders,
+      totalClients,
+      pendingOrdersCount,
+      revenueTrend,
+      statusDistributionResult,
+      topProducts,
+      topClientsResult,
+      popularSearches,
+      popularProducts,
+    ] = await Promise.all([
+      // 1. Revenue & Cost KPI
+      this.orderModel.aggregate([
+        {
+          $match: {
+            tenantId: tenantObjectId,
+            isDeleted: { $ne: true },
+            status: { $in: ['CONFIRMED', 'SHIPPING', 'DELIVERED'] },
+            ...dateRangeFilter,
+          },
+        },
+        {
+          $group: {
+            _id: null,
+            totalRevenue: { $sum: '$totalPrice' },
+            totalCost: {
+              $sum: {
+                $reduce: {
+                  input: '$items',
+                  initialValue: 0,
+                  in: { $add: ['$$value', { $multiply: [{ $ifNull: ['$$this.cost_price', 0] }, '$$this.quantity'] }] },
+                },
+              },
+            },
+          },
+        },
+      ]),
+
+      // 2. Total Orders
+      this.orderModel.countDocuments({
+        tenantId: tenantObjectId,
+        isDeleted: { $ne: true },
+        ...dateRangeFilter,
+      }),
+
+      // 3. Active Clients
+      this.clientModel.countDocuments({
+        tenantId: tenantObjectId,
+        isActive: true,
+      }),
+
+      // 4. Pending Orders
+      this.orderModel.countDocuments({
+        tenantId: tenantObjectId,
+        status: OrderStatus.NEW,
+        isDeleted: { $ne: true },
+        ...dateRangeFilter,
+      }),
+
+      // 5. Revenue Trend
+      this.orderModel.aggregate([
+        {
+          $match: {
+            tenantId: tenantObjectId,
+            isDeleted: { $ne: true },
+            status: { $in: ['CONFIRMED', 'SHIPPING', 'DELIVERED'] },
+            ...dateRangeFilter,
+          },
+        },
+        {
+          $group: {
+            _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+            revenue: { $sum: '$totalPrice' },
+            ordersCount: { $sum: 1 },
+          },
+        },
+        { $sort: { _id: 1 } },
+      ]),
+
+      // 6. Status Distribution
+      this.orderModel.aggregate([
+        {
+          $match: {
+            tenantId: tenantObjectId,
+            isDeleted: { $ne: true },
+            ...dateRangeFilter,
+          },
+        },
+        {
+          $group: {
+            _id: '$status',
+            count: { $sum: 1 },
+          },
+        },
+      ]),
+
+      // 7. Top 5 Best Selling Products
+      this.orderModel.aggregate([
+        {
+          $match: {
+            tenantId: tenantObjectId,
+            isDeleted: { $ne: true },
+            status: { $in: ['CONFIRMED', 'SHIPPING', 'DELIVERED'] },
+            ...dateRangeFilter,
+          },
+        },
+        { $unwind: '$items' },
+        {
+          $group: {
+            _id: '$items.productId',
+            totalSold: { $sum: '$items.quantity' },
+            revenue: { $sum: { $multiply: ['$items.quantity', '$items.price'] } },
+          },
+        },
+        { $sort: { totalSold: -1 } },
+        { $limit: 5 },
+        {
+          $lookup: {
+            from: 'products',
+            localField: '_id',
+            foreignField: '_id',
+            as: 'productInfo',
+          },
+        },
+        { $unwind: '$productInfo' },
+        {
+          $project: {
+            _id: 1,
+            title: '$productInfo.title',
+            totalSold: 1,
+            revenue: 1,
+          },
+        },
+      ]),
+
+      // 8. Top 5 Spending Clients
+      this.orderModel.aggregate([
+        {
+          $match: {
+            tenantId: tenantObjectId,
+            isDeleted: { $ne: true },
+            status: { $in: ['CONFIRMED', 'SHIPPING', 'DELIVERED'] },
+            ...dateRangeFilter,
+          },
+        },
+        {
+          $group: {
+            _id: '$clientId',
+            ordersCount: { $sum: 1 },
+            totalSpent: { $sum: '$totalPrice' },
+          },
+        },
+        { $sort: { totalSpent: -1 } },
+        { $limit: 5 },
+        {
+          $lookup: {
+            from: 'clients',
+            localField: '_id',
+            foreignField: '_id',
+            as: 'clientInfo',
+          },
+        },
+        { $unwind: '$clientInfo' },
+        {
+          $project: {
+            _id: 1,
+            fullName: '$clientInfo.fullName',
+            phone: '$clientInfo.phone',
+            ordersCount: 1,
+            totalSpent: 1,
+          },
+        },
+      ]),
+
+      // 9. Popular Searches
+      this.searchStatisticModel
+        .find({ tenantId: tenantObjectId })
+        .sort({ count: -1 })
+        .limit(5)
+        .lean()
+        .exec(),
+
+      // 10. Most Viewed Products
+      this.productModel
+        .find({
           tenantId: tenantObjectId,
           isDeleted: { $ne: true },
-          status: { $in: ['CONFIRMED', 'SHIPPING', 'DELIVERED'] },
-          ...dateRangeFilter,
-        },
-      },
-      {
-        $group: {
-          _id: null,
-          totalRevenue: { $sum: '$totalPrice' },
-          totalCost: {
-            $sum: {
-              $reduce: {
-                input: '$items',
-                initialValue: 0,
-                in: { $add: ['$$value', { $multiply: [{ $ifNull: ['$$this.cost_price', 0] }, '$$this.quantity'] }] }
-              }
-            }
-          }
-        },
-      },
+          viewsCount: { $gt: 0 },
+        })
+        .sort({ viewsCount: -1 })
+        .limit(5)
+        .populate('imageIds', 'url name storedName')
+        .lean()
+        .exec(),
     ]);
+
     const totalRevenue = revenueResult[0]?.totalRevenue || 0;
     const totalCost = revenueResult[0]?.totalCost || 0;
     const netProfit = totalRevenue - totalCost;
-
-    // Total Orders Count in selected range
-    const totalOrders = await this.orderModel.countDocuments({
-      tenantId: tenantObjectId,
-      isDeleted: { $ne: true },
-      ...dateRangeFilter,
-    });
-
-    // Average Order Value in selected range
     const averageOrderValue = totalOrders > 0 ? parseFloat((totalRevenue / totalOrders).toFixed(2)) : 0;
-
-    // Total Active Clients (Global lifetime stat)
-    const totalClients = await this.clientModel.countDocuments({
-      tenantId: tenantObjectId,
-      isActive: true,
-    });
-
-    // Pending/New Orders Count created in the range
-    const pendingOrdersCount = await this.orderModel.countDocuments({
-      tenantId: tenantObjectId,
-      status: OrderStatus.NEW,
-      isDeleted: { $ne: true },
-      ...dateRangeFilter,
-    });
-
-    // 2. Revenue Trend (Selected Range)
-    const revenueTrend = await this.orderModel.aggregate([
-      {
-        $match: {
-          tenantId: tenantObjectId,
-          isDeleted: { $ne: true },
-          status: { $in: ['CONFIRMED', 'SHIPPING', 'DELIVERED'] },
-          ...dateRangeFilter,
-        },
-      },
-      {
-        $group: {
-          _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
-          revenue: { $sum: '$totalPrice' },
-          ordersCount: { $sum: 1 },
-        },
-      },
-      { $sort: { _id: 1 } },
-    ]);
 
     // Fill missing dates in trend
     const diffTime = Math.abs(toDate.getTime() - fromDate.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    // Limit diffDays to max 365 to avoid excessive loops
     const safeDiffDays = Math.min(diffDays, 365);
 
     const trendMap = new Map(revenueTrend.map(item => [item._id, item]));
@@ -143,123 +270,10 @@ export class DashboardService {
       });
     }
 
-    // 3. Order Status Distribution in selected range
-    const statusDistributionResult = await this.orderModel.aggregate([
-      {
-        $match: {
-          tenantId: tenantObjectId,
-          isDeleted: { $ne: true },
-          ...dateRangeFilter,
-        },
-      },
-      {
-        $group: {
-          _id: '$status',
-          count: { $sum: 1 },
-        },
-      },
-    ]);
     const statusDistribution = statusDistributionResult.map(item => ({
       status: item._id,
       count: item.count,
     }));
-
-    // 4. Top 5 Best Selling Products in selected range
-    const topProducts = await this.orderModel.aggregate([
-      {
-        $match: {
-          tenantId: tenantObjectId,
-          isDeleted: { $ne: true },
-          status: { $in: ['CONFIRMED', 'SHIPPING', 'DELIVERED'] },
-          ...dateRangeFilter,
-        },
-      },
-      { $unwind: '$items' },
-      {
-        $group: {
-          _id: '$items.productId',
-          totalSold: { $sum: '$items.quantity' },
-          revenue: { $sum: { $multiply: ['$items.quantity', '$items.price'] } },
-        },
-      },
-      { $sort: { totalSold: -1 } },
-      { $limit: 5 },
-      {
-        $lookup: {
-          from: 'products',
-          localField: '_id',
-          foreignField: '_id',
-          as: 'productInfo',
-        },
-      },
-      { $unwind: '$productInfo' },
-      {
-        $project: {
-          _id: 1,
-          title: '$productInfo.title',
-          totalSold: 1,
-          revenue: 1,
-        },
-      },
-    ]);
-
-    // 5. Top 5 Spending Clients in selected range (aggregated from orders in this range)
-    const topClientsResult = await this.orderModel.aggregate([
-      {
-        $match: {
-          tenantId: tenantObjectId,
-          isDeleted: { $ne: true },
-          status: { $in: ['CONFIRMED', 'SHIPPING', 'DELIVERED'] },
-          ...dateRangeFilter,
-        },
-      },
-      {
-        $group: {
-          _id: '$clientId',
-          ordersCount: { $sum: 1 },
-          totalSpent: { $sum: '$totalPrice' },
-        },
-      },
-      { $sort: { totalSpent: -1 } },
-      { $limit: 5 },
-      {
-        $lookup: {
-          from: 'clients',
-          localField: '_id',
-          foreignField: '_id',
-          as: 'clientInfo',
-        },
-      },
-      { $unwind: '$clientInfo' },
-      {
-        $project: {
-          _id: 1,
-          fullName: '$clientInfo.fullName',
-          phone: '$clientInfo.phone',
-          ordersCount: 1,
-          totalSpent: 1,
-        },
-      },
-    ]);
-
-    // 6. Popular Search Queries (Top 5)
-    const popularSearches = await this.searchStatisticModel
-      .find({ tenantId: tenantObjectId })
-      .sort({ count: -1 })
-      .limit(5)
-      .exec();
-
-    // 7. Most Viewed Products (Top 5)
-    const popularProducts = await this.productModel
-      .find({
-        tenantId: tenantObjectId,
-        isDeleted: { $ne: true },
-        viewsCount: { $gt: 0 },
-      })
-      .sort({ viewsCount: -1 })
-      .limit(5)
-      .populate('imageIds', 'url name storedName')
-      .exec();
 
     return {
       kpis: {
@@ -280,15 +294,16 @@ export class DashboardService {
     };
   }
 
-  async getPopularSearches(tenantId: string, limit = 10): Promise<SearchStatistic[]> {
+  async getPopularSearches(tenantId: string, limit = 10): Promise<any[]> {
     return this.searchStatisticModel
       .find({ tenantId: new Types.ObjectId(tenantId) })
       .sort({ count: -1 })
       .limit(limit)
+      .lean()
       .exec();
   }
 
-  async getPopularProducts(tenantId: string, limit = 10): Promise<Product[]> {
+  async getPopularProducts(tenantId: string, limit = 10): Promise<any[]> {
     return this.productModel
       .find({
         tenantId: new Types.ObjectId(tenantId),
@@ -298,8 +313,10 @@ export class DashboardService {
       .sort({ viewsCount: -1 })
       .limit(limit)
       .populate('imageIds', 'url name storedName')
+      .lean()
       .exec();
   }
+
 
   async togglePopularSearch(id: string, tenantId: string): Promise<SearchStatistic> {
     if (!Types.ObjectId.isValid(id)) {

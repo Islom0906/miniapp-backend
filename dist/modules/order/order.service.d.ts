@@ -25,12 +25,12 @@ export declare class OrderService {
     constructor(orderModel: Model<OrderDocument>, productModel: Model<ProductDocument>, tenantModel: Model<TenantDocument>, clientModel: Model<ClientDocument>, counterModel: Model<CounterDocument>, telegramService: TelegramService, tenantService: TenantService, basketService: BasketService);
     create(createOrderDto: CreateOrderDto): Promise<OrderDocument>;
     updateStatus(id: string, updateOrderStatusDto: UpdateOrderStatusDto): Promise<OrderDocument>;
-    findOne(id: string): Promise<OrderDocument>;
-    findAllByTenant(tenantId: string, status?: string): Promise<OrderDocument[]>;
+    findOne(id: string): Promise<any>;
+    findAllByTenant(tenantId: string, status?: string): Promise<any[]>;
     findAllByClient(clientId: string, filters: {
         tenantId?: string;
         status?: string;
-    }): Promise<OrderDocument[]>;
+    }): Promise<any[]>;
     cancelOrder(orderId: string, clientId: string): Promise<OrderDocument>;
     updateOrderItemStatus(orderId: string, productId: string, status: OrderItemStatus): Promise<OrderDocument>;
     cancelOrderItem(orderId: string, productId: string, clientId: string): Promise<OrderDocument>;

@@ -44,4 +44,7 @@ export class Comment {
 export const CommentSchema = SchemaFactory.createForClass(Comment);
 
 CommentSchema.index({ productId: 1, isApproved: 1, isVerifiedBuyer: 1, createdAt: -1 });
+CommentSchema.index({ tenantId: 1, productId: 1, isApproved: 1, createdAt: -1 });
 CommentSchema.index({ tenantId: 1, createdAt: -1 });
+CommentSchema.index({ imageIds: 1 });
+

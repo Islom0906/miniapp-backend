@@ -93,4 +93,6 @@ exports.Client = Client = __decorate([
 exports.ClientSchema = mongoose_1.SchemaFactory.createForClass(Client);
 exports.ClientSchema.index({ tenantId: 1, telegramId: 1 }, { unique: true, sparse: true });
 exports.ClientSchema.index({ tenantId: 1, phone: 1 }, { unique: true, sparse: true });
+exports.ClientSchema.index({ tenantId: 1, isActive: 1, isBlocked: 1, createdAt: -1 });
+exports.ClientSchema.index({ favorites: 1 });
 //# sourceMappingURL=client.schema.js.map

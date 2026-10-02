@@ -104,3 +104,8 @@ export class Order {
 export const OrderSchema = SchemaFactory.createForClass(Order);
 
 OrderSchema.index({ tenantId: 1, orderId: 1 }, { unique: true });
+OrderSchema.index({ tenantId: 1, isDeleted: 1, createdAt: -1 });
+OrderSchema.index({ tenantId: 1, isDeleted: 1, status: 1, createdAt: -1 });
+OrderSchema.index({ clientId: 1, isDeleted: 1, createdAt: -1 });
+OrderSchema.index({ 'items.productId': 1 });
+

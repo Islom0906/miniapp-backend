@@ -92,4 +92,7 @@ export const BannerSchema = SchemaFactory.createForClass(Banner);
 
 // Compound indexes for efficient querying
 BannerSchema.index({ tenantId: 1, isActive: 1, displayOrder: 1 });
+BannerSchema.index({ tenantId: 1, isDeleted: 1, isActive: 1, displayOrder: 1 });
 BannerSchema.index({ tenantId: 1, linkType: 1, linkId: 1 });
+BannerSchema.index({ imageId: 1 });
+

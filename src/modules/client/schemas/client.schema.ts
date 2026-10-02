@@ -69,3 +69,7 @@ export const ClientSchema = SchemaFactory.createForClass(Client);
 ClientSchema.index({ tenantId: 1, telegramId: 1 }, { unique: true, sparse: true });
 // Compound index for finding client by phone inside a store (where phone is not null)
 ClientSchema.index({ tenantId: 1, phone: 1 }, { unique: true, sparse: true });
+// Compound index for admin client lists
+ClientSchema.index({ tenantId: 1, isActive: 1, isBlocked: 1, createdAt: -1 });
+ClientSchema.index({ favorites: 1 });
+

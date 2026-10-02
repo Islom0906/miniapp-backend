@@ -184,6 +184,10 @@ exports.Product = Product = __decorate([
     })
 ], Product);
 exports.ProductSchema = mongoose_1.SchemaFactory.createForClass(Product);
+exports.ProductSchema.index({ tenantId: 1, isDeleted: 1, createdAt: -1 });
+exports.ProductSchema.index({ tenantId: 1, isDeleted: 1, categoryId: 1, inStock: 1, price: 1 });
+exports.ProductSchema.index({ tenantId: 1, isDeleted: 1, title: 1 });
 exports.ProductSchema.index({ tenantId: 1, categoryId: 1 });
+exports.ProductSchema.index({ imageIds: 1 });
 exports.ProductSchema.index({ 'attributes.$**': 1 });
 //# sourceMappingURL=product.schema.js.map

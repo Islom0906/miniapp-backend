@@ -12,13 +12,7 @@ export declare class CommentService {
     constructor(commentModel: Model<CommentDocument>, productModel: Model<ProductDocument>, orderModel: Model<OrderDocument>, fileService: FileService);
     create(clientId: string, tenantId: string, dto: CreateCommentDto, images?: Array<Express.Multer.File>): Promise<Comment>;
     findByProduct(productId: string, page?: number, limit?: number, isVerifiedBuyer?: boolean): Promise<{
-        data: (import("mongoose").Document<unknown, {}, import("mongoose").Document<unknown, {}, Comment, {}, import("mongoose").DefaultSchemaOptions> & Comment & {
-            _id: Types.ObjectId;
-        } & {
-            __v: number;
-        } & {
-            id: string;
-        }, {}, import("mongoose").DefaultSchemaOptions> & import("mongoose").Document<unknown, {}, Comment, {}, import("mongoose").DefaultSchemaOptions> & Comment & {
+        data: (import("mongoose").Document<unknown, {}, Comment, {}, import("mongoose").DefaultSchemaOptions> & Comment & {
             _id: Types.ObjectId;
         } & {
             __v: number;
@@ -32,13 +26,7 @@ export declare class CommentService {
         limit: number;
     }>;
     findAllByTenant(tenantId: string, page?: number, limit?: number, productId?: string, isVerifiedBuyer?: boolean): Promise<{
-        data: (import("mongoose").Document<unknown, {}, import("mongoose").Document<unknown, {}, Comment, {}, import("mongoose").DefaultSchemaOptions> & Comment & {
-            _id: Types.ObjectId;
-        } & {
-            __v: number;
-        } & {
-            id: string;
-        }, {}, import("mongoose").DefaultSchemaOptions> & import("mongoose").Document<unknown, {}, Comment, {}, import("mongoose").DefaultSchemaOptions> & Comment & {
+        data: (import("mongoose").Document<unknown, {}, Comment, {}, import("mongoose").DefaultSchemaOptions> & Comment & {
             _id: Types.ObjectId;
         } & {
             __v: number;

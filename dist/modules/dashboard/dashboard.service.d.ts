@@ -26,13 +26,7 @@ export declare class DashboardService {
         }[];
         topProducts: any[];
         topClients: any[];
-        popularSearches: (import("mongoose").Document<unknown, {}, import("mongoose").Document<unknown, {}, SearchStatistic, {}, import("mongoose").DefaultSchemaOptions> & SearchStatistic & {
-            _id: Types.ObjectId;
-        } & {
-            __v: number;
-        } & {
-            id: string;
-        }, {}, import("mongoose").DefaultSchemaOptions> & import("mongoose").Document<unknown, {}, SearchStatistic, {}, import("mongoose").DefaultSchemaOptions> & SearchStatistic & {
+        popularSearches: (import("mongoose").Document<unknown, {}, SearchStatistic, {}, import("mongoose").DefaultSchemaOptions> & SearchStatistic & {
             _id: Types.ObjectId;
         } & {
             __v: number;
@@ -41,13 +35,7 @@ export declare class DashboardService {
         } & Required<{
             _id: Types.ObjectId;
         }>)[];
-        popularProducts: (import("mongoose").Document<unknown, {}, import("mongoose").Document<unknown, {}, Product, {}, import("mongoose").DefaultSchemaOptions> & Product & {
-            _id: Types.ObjectId;
-        } & {
-            __v: number;
-        } & {
-            id: string;
-        }, {}, import("mongoose").DefaultSchemaOptions> & import("mongoose").Document<unknown, {}, Product, {}, import("mongoose").DefaultSchemaOptions> & Product & {
+        popularProducts: (import("mongoose").Document<unknown, {}, Product, {}, import("mongoose").DefaultSchemaOptions> & Product & {
             _id: Types.ObjectId;
         } & {
             __v: number;
@@ -57,8 +45,8 @@ export declare class DashboardService {
             _id: Types.ObjectId;
         }>)[];
     }>;
-    getPopularSearches(tenantId: string, limit?: number): Promise<SearchStatistic[]>;
-    getPopularProducts(tenantId: string, limit?: number): Promise<Product[]>;
+    getPopularSearches(tenantId: string, limit?: number): Promise<any[]>;
+    getPopularProducts(tenantId: string, limit?: number): Promise<any[]>;
     togglePopularSearch(id: string, tenantId: string): Promise<SearchStatistic>;
     updatePopularSearch(id: string, tenantId: string, isActive: boolean): Promise<SearchStatistic>;
 }

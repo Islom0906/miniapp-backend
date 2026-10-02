@@ -159,15 +159,46 @@ let ProductService = ProductService_1 = class ProductService {
         return product;
     }
     async findOne(id) {
-        const product = await this.productModel.findOne({ _id: id, isDeleted: { $ne: true } })
-            .populate('imageIds', 'url name storedName')
-            .exec();
-        if (!product) {
+        if (!mongoose_2.Types.ObjectId.isValid(id)) {
             throw new common_1.NotFoundException(`Product with ID "${id}" not found`);
         }
-        await this.productModel.findByIdAndUpdate(id, { $inc: { viewsCount: 1 } }).exec()
+        const results = await this.productModel.aggregate([
+            {
+                $match: {
+                    _id: new mongoose_2.Types.ObjectId(id),
+                    isDeleted: { $ne: true },
+                },
+            },
+            {
+                $lookup: {
+                    from: 'files',
+                    localField: 'imageIds',
+                    foreignField: '_id',
+                    as: 'imageIds',
+                    pipeline: [{ $project: { url: 1, name: 1, storedName: 1 } }],
+                },
+            },
+            {
+                $lookup: {
+                    from: 'categories',
+                    localField: 'categoryId',
+                    foreignField: '_id',
+                    as: 'categoryId',
+                    pipeline: [{ $project: { name: 1, _id: 1 } }],
+                },
+            },
+            {
+                $unwind: { path: '$categoryId', preserveNullAndEmptyArrays: true },
+            },
+        ]).exec();
+        if (!results || results.length === 0) {
+            throw new common_1.NotFoundException(`Product with ID "${id}" not found`);
+        }
+        const product = results[0];
+        this.productModel.updateOne({ _id: new mongoose_2.Types.ObjectId(id) }, { $inc: { viewsCount: 1 } }).exec()
             .catch(err => this.logger.error(`Failed to increment viewsCount for product ${id}`, err));
         product.viewsCount = (product.viewsCount || 0) + 1;
+        product.id = product._id ? product._id.toString() : '';
         return product;
     }
     async remove(id) {
@@ -180,15 +211,15 @@ let ProductService = ProductService_1 = class ProductService {
         const pageNum = page ? Number(page) : 1;
         const limitNum = limit ? Number(limit) : 10;
         const skip = (pageNum - 1) * limitNum;
-        const query = {
+        const matchQuery = {
             tenantId: new mongoose_2.Types.ObjectId(tenantId),
             isDeleted: { $ne: true }
         };
         if (onlyInStock) {
-            query.inStock = { $ne: false };
+            matchQuery.inStock = { $ne: false };
         }
         if (search) {
-            query.title = { $regex: search, $options: 'i' };
+            matchQuery.title = { $regex: search, $options: 'i' };
             const trimmedSearch = search.trim();
             if (trimmedSearch.length >= 2) {
                 const normalized = trimmedSearch.toLowerCase();
@@ -199,16 +230,16 @@ let ProductService = ProductService_1 = class ProductService {
                 }, { upsert: true }).exec().catch(err => this.logger.error(`Failed to log search query "${normalized}" for tenant ${tenantId}`, err));
             }
         }
-        if (categoryId) {
-            query.categoryId = new mongoose_2.Types.ObjectId(categoryId);
+        if (categoryId && mongoose_2.Types.ObjectId.isValid(categoryId)) {
+            matchQuery.categoryId = new mongoose_2.Types.ObjectId(categoryId);
         }
         if (minPrice !== undefined || maxPrice !== undefined) {
-            query.price = {};
+            matchQuery.price = {};
             if (minPrice !== undefined) {
-                query.price.$gte = minPrice;
+                matchQuery.price.$gte = minPrice;
             }
             if (maxPrice !== undefined) {
-                query.price.$lte = maxPrice;
+                matchQuery.price.$lte = maxPrice;
             }
         }
         if (filters) {
@@ -221,38 +252,81 @@ let ProductService = ProductService_1 = class ProductService {
                     key !== 'page' &&
                     key !== 'limit') {
                     if (Array.isArray(value)) {
-                        query[`attributes.${key}`] = { $in: value };
+                        matchQuery[`attributes.${key}`] = { $in: value };
                     }
                     else {
-                        query[`attributes.${key}`] = value;
+                        matchQuery[`attributes.${key}`] = value;
                     }
                 }
             }
         }
-        const [data, total] = await Promise.all([
-            this.productModel
-                .find(query)
-                .select('-variants -options -characteristics -hasVariantPricing -inStock -categoryId -tenantId')
-                .skip(skip)
-                .limit(limitNum)
-                .populate('imageIds', 'url name storedName')
-                .exec(),
-            this.productModel.countDocuments(query).exec(),
-        ]);
+        const result = await this.productModel.aggregate([
+            { $match: matchQuery },
+            {
+                $facet: {
+                    data: [
+                        { $sort: { createdAt: -1 } },
+                        { $skip: skip },
+                        { $limit: limitNum },
+                        {
+                            $lookup: {
+                                from: 'files',
+                                localField: 'imageIds',
+                                foreignField: '_id',
+                                as: 'imageIds',
+                                pipeline: [{ $project: { url: 1, name: 1, storedName: 1 } }],
+                            },
+                        },
+                        {
+                            $project: {
+                                variants: 0,
+                                options: 0,
+                                characteristics: 0,
+                                hasVariantPricing: 0,
+                                inStock: 0,
+                                categoryId: 0,
+                                tenantId: 0,
+                            },
+                        },
+                    ],
+                    totalCount: [{ $count: 'total' }],
+                },
+            },
+        ]).exec();
+        const data = result[0]?.data || [];
+        const total = result[0]?.totalCount[0]?.total || 0;
         return {
             data,
             pagination: {
                 page: pageNum,
                 limit: limitNum,
                 total,
-                totalPages: Math.ceil(total / limitNum),
+                totalPages: Math.ceil(total / limitNum) || 0,
             },
         };
     }
     async findAllByTenant(tenantId) {
-        return this.productModel.find({ tenantId: new mongoose_2.Types.ObjectId(tenantId), isDeleted: { $ne: true } })
-            .populate('imageIds', 'url name storedName')
-            .exec();
+        if (!mongoose_2.Types.ObjectId.isValid(tenantId)) {
+            throw new common_1.BadRequestException('Invalid tenant ID');
+        }
+        return this.productModel.aggregate([
+            {
+                $match: {
+                    tenantId: new mongoose_2.Types.ObjectId(tenantId),
+                    isDeleted: { $ne: true },
+                },
+            },
+            { $sort: { createdAt: -1 } },
+            {
+                $lookup: {
+                    from: 'files',
+                    localField: 'imageIds',
+                    foreignField: '_id',
+                    as: 'imageIds',
+                    pipeline: [{ $project: { url: 1, name: 1, storedName: 1 } }],
+                },
+            },
+        ]).exec();
     }
     async getPriceRange(tenantId, categoryId) {
         const match = {

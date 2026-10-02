@@ -18,10 +18,10 @@ export declare class ProductService {
     private notifySubscribers;
     create(createProductDto: CreateProductDto): Promise<ProductDocument>;
     update(id: string, updateProductDto: UpdateProductDto): Promise<ProductDocument>;
-    findOne(id: string): Promise<ProductDocument>;
+    findOne(id: string): Promise<any>;
     remove(id: string): Promise<void>;
     search(tenantId: string, categoryId?: string, filters?: Record<string, string>, minPrice?: number, maxPrice?: number, search?: string, page?: number, limit?: number, onlyInStock?: boolean): Promise<{
-        data: ProductDocument[];
+        data: any[];
         pagination: {
             total: number;
             page: number;
@@ -29,7 +29,7 @@ export declare class ProductService {
             totalPages: number;
         };
     }>;
-    findAllByTenant(tenantId: string): Promise<ProductDocument[]>;
+    findAllByTenant(tenantId: string): Promise<any[]>;
     getPriceRange(tenantId: string, categoryId?: string): Promise<{
         minPrice: number;
         maxPrice: number;

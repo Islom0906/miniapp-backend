@@ -225,13 +225,28 @@ let ClientService = class ClientService {
         return client;
     }
     async findAllByTenant(tenantId) {
-        return this.clientModel.find({ tenantId: new mongoose_2.Types.ObjectId(tenantId), isActive: true }).exec();
+        if (!mongoose_2.Types.ObjectId.isValid(tenantId)) {
+            throw new common_1.BadRequestException('Invalid tenant ID');
+        }
+        return this.clientModel
+            .find({ tenantId: new mongoose_2.Types.ObjectId(tenantId), isActive: true, isDeleted: { $ne: true } })
+            .sort({ createdAt: -1 })
+            .lean()
+            .exec();
     }
     async findOneByTenant(tenantId, clientId) {
-        const client = await this.clientModel.findOne({
+        if (!mongoose_2.Types.ObjectId.isValid(tenantId) || !mongoose_2.Types.ObjectId.isValid(clientId)) {
+            throw new common_1.BadRequestException('Invalid ID format');
+        }
+        const client = await this.clientModel
+            .findOne({
             _id: new mongoose_2.Types.ObjectId(clientId),
             tenantId: new mongoose_2.Types.ObjectId(tenantId),
-        }).populate('favorites');
+            isDeleted: { $ne: true },
+        })
+            .populate('favorites')
+            .lean()
+            .exec();
         if (!client) {
             throw new common_1.NotFoundException('Mijoz topilmadi');
         }

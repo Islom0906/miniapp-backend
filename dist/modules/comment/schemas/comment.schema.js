@@ -63,5 +63,7 @@ exports.Comment = Comment = __decorate([
 ], Comment);
 exports.CommentSchema = mongoose_1.SchemaFactory.createForClass(Comment);
 exports.CommentSchema.index({ productId: 1, isApproved: 1, isVerifiedBuyer: 1, createdAt: -1 });
+exports.CommentSchema.index({ tenantId: 1, productId: 1, isApproved: 1, createdAt: -1 });
 exports.CommentSchema.index({ tenantId: 1, createdAt: -1 });
+exports.CommentSchema.index({ imageIds: 1 });
 //# sourceMappingURL=comment.schema.js.map

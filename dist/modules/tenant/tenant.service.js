@@ -263,13 +263,25 @@ let TenantService = TenantService_1 = class TenantService {
         return updatedTenant;
     }
     async findAll() {
-        return this.tenantModel.find({ isDeleted: { $ne: true } }).populate('advantages.icon').populate('logo').populate('ownerId').exec();
+        return this.tenantModel
+            .find({ isDeleted: { $ne: true } })
+            .populate('advantages.icon')
+            .populate('logo')
+            .populate('ownerId')
+            .lean()
+            .exec();
     }
     async findOne(id) {
         if (!mongoose_2.Types.ObjectId.isValid(id)) {
             throw new common_1.BadRequestException('Invalid Tenant ID format');
         }
-        const tenant = await this.tenantModel.findOne({ _id: id, isDeleted: { $ne: true } }).populate('advantages.icon').populate('logo').populate('ownerId').exec();
+        const tenant = await this.tenantModel
+            .findOne({ _id: new mongoose_2.Types.ObjectId(id), isDeleted: { $ne: true } })
+            .populate('advantages.icon')
+            .populate('logo')
+            .populate('ownerId')
+            .lean()
+            .exec();
         if (!tenant) {
             throw new common_1.NotFoundException(`Tenant with ID "${id}" not found`);
         }
@@ -279,29 +291,26 @@ let TenantService = TenantService_1 = class TenantService {
         if (!mongoose_2.Types.ObjectId.isValid(id)) {
             throw new common_1.BadRequestException('Invalid Tenant ID format');
         }
-        const result = await this.tenantModel.updateOne({ _id: id, isDeleted: { $ne: true } }, { $set: { isDeleted: true } }).exec();
+        const result = await this.tenantModel.updateOne({ _id: new mongoose_2.Types.ObjectId(id), isDeleted: { $ne: true } }, { $set: { isDeleted: true } }).exec();
         if (result.matchedCount === 0) {
             throw new common_1.NotFoundException(`Tenant with ID "${id}" not found`);
         }
     }
     async getTenantsWithStats() {
-        const tenants = await this.tenantModel
-            .find({ isDeleted: { $ne: true } })
-            .select('name subscriptionStatus createdAt ownerName botUsername')
-            .lean()
-            .exec();
-        const tenantsWithStats = await Promise.all(tenants.map(async (tenant) => {
-            const tenantId = tenant._id.toString();
-            const tenantObjectId = new mongoose_2.Types.ObjectId(tenantId);
-            const thirtyDaysAgo = new Date();
-            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-            thirtyDaysAgo.setHours(0, 0, 0, 0);
-            const now = new Date();
-            now.setHours(23, 59, 59, 999);
-            const revenueResult = await this.orderModel.aggregate([
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        thirtyDaysAgo.setHours(0, 0, 0, 0);
+        const now = new Date();
+        now.setHours(23, 59, 59, 999);
+        const [tenants, orderStats, pendingStats, clientStats] = await Promise.all([
+            this.tenantModel
+                .find({ isDeleted: { $ne: true } })
+                .select('name subscriptionStatus createdAt ownerName botUsername')
+                .lean()
+                .exec(),
+            this.orderModel.aggregate([
                 {
                     $match: {
-                        tenantId: tenantObjectId,
                         isDeleted: { $ne: true },
                         status: { $in: ['CONFIRMED', 'SHIPPING', 'DELIVERED'] },
                         createdAt: { $gte: thirtyDaysAgo, $lte: now },
@@ -309,26 +318,66 @@ let TenantService = TenantService_1 = class TenantService {
                 },
                 {
                     $group: {
-                        _id: null,
+                        _id: '$tenantId',
                         totalRevenue: { $sum: '$totalPrice' },
+                        totalOrders: { $sum: 1 },
                     },
                 },
-            ]);
-            const totalRevenue = revenueResult[0]?.totalRevenue || 0;
-            const totalOrders = await this.orderModel.countDocuments({
-                tenantId: tenantObjectId,
-                isDeleted: { $ne: true },
-                createdAt: { $gte: thirtyDaysAgo, $lte: now },
-            });
-            const totalClients = await this.clientModel.countDocuments({
-                tenantId: tenantObjectId,
-                isActive: true,
-            });
-            const pendingOrders = await this.orderModel.countDocuments({
-                tenantId: tenantObjectId,
-                status: order_schema_1.OrderStatus.NEW,
-                isDeleted: { $ne: true },
-            });
+            ]),
+            this.orderModel.aggregate([
+                {
+                    $match: {
+                        isDeleted: { $ne: true },
+                        status: order_schema_1.OrderStatus.NEW,
+                    },
+                },
+                {
+                    $group: {
+                        _id: '$tenantId',
+                        pendingOrders: { $sum: 1 },
+                    },
+                },
+            ]),
+            this.clientModel.aggregate([
+                {
+                    $match: {
+                        isActive: true,
+                    },
+                },
+                {
+                    $group: {
+                        _id: '$tenantId',
+                        totalClients: { $sum: 1 },
+                    },
+                },
+            ]),
+        ]);
+        const orderStatsMap = new Map();
+        orderStats.forEach((stat) => {
+            if (stat._id) {
+                orderStatsMap.set(stat._id.toString(), {
+                    totalRevenue: stat.totalRevenue || 0,
+                    totalOrders: stat.totalOrders || 0,
+                });
+            }
+        });
+        const pendingStatsMap = new Map();
+        pendingStats.forEach((stat) => {
+            if (stat._id) {
+                pendingStatsMap.set(stat._id.toString(), stat.pendingOrders || 0);
+            }
+        });
+        const clientStatsMap = new Map();
+        clientStats.forEach((stat) => {
+            if (stat._id) {
+                clientStatsMap.set(stat._id.toString(), stat.totalClients || 0);
+            }
+        });
+        const tenantsWithStats = tenants.map((tenant) => {
+            const tenantId = tenant._id.toString();
+            const oStats = orderStatsMap.get(tenantId) || { totalRevenue: 0, totalOrders: 0 };
+            const pendingOrders = pendingStatsMap.get(tenantId) || 0;
+            const totalClients = clientStatsMap.get(tenantId) || 0;
             return {
                 id: tenantId,
                 name: tenant.name,
@@ -337,19 +386,19 @@ let TenantService = TenantService_1 = class TenantService {
                 subscriptionStatus: tenant.subscriptionStatus,
                 createdAt: tenant.createdAt,
                 stats: {
-                    totalRevenue,
-                    totalOrders,
+                    totalRevenue: oStats.totalRevenue,
+                    totalOrders: oStats.totalOrders,
                     totalClients,
                     pendingOrders,
                 },
             };
-        }));
+        });
         tenantsWithStats.sort((a, b) => b.stats.totalRevenue - a.stats.totalRevenue);
         const platformStats = {
             totalTenants: tenantsWithStats.length,
-            activeTenants: tenantsWithStats.filter(t => t.subscriptionStatus === 'ACTIVE').length,
-            pausedTenants: tenantsWithStats.filter(t => t.subscriptionStatus === 'PAUSED').length,
-            expiredTenants: tenantsWithStats.filter(t => t.subscriptionStatus === 'EXPIRED').length,
+            activeTenants: tenantsWithStats.filter((t) => t.subscriptionStatus === 'ACTIVE').length,
+            pausedTenants: tenantsWithStats.filter((t) => t.subscriptionStatus === 'PAUSED').length,
+            expiredTenants: tenantsWithStats.filter((t) => t.subscriptionStatus === 'EXPIRED').length,
             totalRevenue: tenantsWithStats.reduce((sum, t) => sum + t.stats.totalRevenue, 0),
             totalOrders: tenantsWithStats.reduce((sum, t) => sum + t.stats.totalOrders, 0),
             totalClients: tenantsWithStats.reduce((sum, t) => sum + t.stats.totalClients, 0),

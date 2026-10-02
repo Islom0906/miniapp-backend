@@ -258,16 +258,61 @@ let OrderService = OrderService_1 = class OrderService {
         return order;
     }
     async findOne(id) {
-        const order = await this.orderModel.findOne({ _id: id, isDeleted: { $ne: true } })
-            .populate('clientId')
-            .populate('items.productId')
-            .populate({
-            path: 'items.productId',
-            populate: { path: 'imageIds', model: 'File' }
-        })
-            .exec();
-        if (!order) {
+        if (!mongoose_2.Types.ObjectId.isValid(id)) {
             throw new common_1.NotFoundException(`Order with ID "${id}" not found`);
+        }
+        const orders = await this.orderModel.aggregate([
+            {
+                $match: {
+                    _id: new mongoose_2.Types.ObjectId(id),
+                    isDeleted: { $ne: true },
+                },
+            },
+            {
+                $lookup: {
+                    from: 'clients',
+                    localField: 'clientId',
+                    foreignField: '_id',
+                    as: 'clientId',
+                },
+            },
+            {
+                $unwind: { path: '$clientId', preserveNullAndEmptyArrays: true },
+            },
+            {
+                $lookup: {
+                    from: 'products',
+                    localField: 'items.productId',
+                    foreignField: '_id',
+                    as: 'productsData',
+                    pipeline: [
+                        {
+                            $lookup: {
+                                from: 'files',
+                                localField: 'imageIds',
+                                foreignField: '_id',
+                                as: 'imageIds',
+                                pipeline: [{ $project: { url: 1, name: 1, storedName: 1 } }],
+                            },
+                        },
+                    ],
+                },
+            },
+        ]).exec();
+        if (!orders || orders.length === 0) {
+            throw new common_1.NotFoundException(`Order with ID "${id}" not found`);
+        }
+        const order = orders[0];
+        if (order.items && order.productsData) {
+            const prodMap = new Map(order.productsData.map((p) => [p._id.toString(), p]));
+            order.items = order.items.map((item) => {
+                const prod = prodMap.get(item.productId?.toString());
+                return {
+                    ...item,
+                    productId: prod || item.productId,
+                };
+            });
+            delete order.productsData;
         }
         return order;
     }
@@ -275,42 +320,116 @@ let OrderService = OrderService_1 = class OrderService {
         if (!mongoose_2.Types.ObjectId.isValid(tenantId)) {
             throw new common_1.BadRequestException('Invalid tenant ID');
         }
-        const query = { tenantId: new mongoose_2.Types.ObjectId(tenantId), isDeleted: { $ne: true } };
+        const matchQuery = {
+            tenantId: new mongoose_2.Types.ObjectId(tenantId),
+            isDeleted: { $ne: true },
+        };
         if (status) {
-            query.status = status;
+            matchQuery.status = status;
         }
-        return this.orderModel.find(query)
-            .populate('clientId')
-            .populate('items.productId')
-            .populate({
-            path: 'items.productId',
-            populate: { path: 'imageIds', model: 'File' }
-        })
-            .sort({ createdAt: -1 })
-            .exec();
+        const orders = await this.orderModel.aggregate([
+            { $match: matchQuery },
+            { $sort: { createdAt: -1 } },
+            {
+                $lookup: {
+                    from: 'clients',
+                    localField: 'clientId',
+                    foreignField: '_id',
+                    as: 'clientId',
+                },
+            },
+            {
+                $unwind: { path: '$clientId', preserveNullAndEmptyArrays: true },
+            },
+            {
+                $lookup: {
+                    from: 'products',
+                    localField: 'items.productId',
+                    foreignField: '_id',
+                    as: 'productsData',
+                    pipeline: [
+                        {
+                            $lookup: {
+                                from: 'files',
+                                localField: 'imageIds',
+                                foreignField: '_id',
+                                as: 'imageIds',
+                                pipeline: [{ $project: { url: 1, name: 1, storedName: 1 } }],
+                            },
+                        },
+                    ],
+                },
+            },
+        ]).exec();
+        return orders.map((order) => {
+            if (order.items && order.productsData) {
+                const prodMap = new Map(order.productsData.map((p) => [p._id.toString(), p]));
+                order.items = order.items.map((item) => {
+                    const prod = prodMap.get(item.productId?.toString());
+                    return {
+                        ...item,
+                        productId: prod || item.productId,
+                    };
+                });
+                delete order.productsData;
+            }
+            return order;
+        });
     }
     async findAllByClient(clientId, filters) {
         if (!mongoose_2.Types.ObjectId.isValid(clientId)) {
             throw new common_1.BadRequestException('Invalid client ID');
         }
-        const query = { clientId: new mongoose_2.Types.ObjectId(clientId), isDeleted: { $ne: true } };
+        const matchQuery = {
+            clientId: new mongoose_2.Types.ObjectId(clientId),
+            isDeleted: { $ne: true },
+        };
         if (filters.tenantId) {
             if (!mongoose_2.Types.ObjectId.isValid(filters.tenantId)) {
                 throw new common_1.BadRequestException('Invalid tenant ID');
             }
-            query.tenantId = new mongoose_2.Types.ObjectId(filters.tenantId);
+            matchQuery.tenantId = new mongoose_2.Types.ObjectId(filters.tenantId);
         }
         if (filters.status) {
-            query.status = filters.status;
+            matchQuery.status = filters.status;
         }
-        return this.orderModel.find(query)
-            .populate('items.productId')
-            .populate({
-            path: 'items.productId',
-            populate: { path: 'imageIds', model: 'File' }
-        })
-            .sort({ createdAt: -1 })
-            .exec();
+        const orders = await this.orderModel.aggregate([
+            { $match: matchQuery },
+            { $sort: { createdAt: -1 } },
+            {
+                $lookup: {
+                    from: 'products',
+                    localField: 'items.productId',
+                    foreignField: '_id',
+                    as: 'productsData',
+                    pipeline: [
+                        {
+                            $lookup: {
+                                from: 'files',
+                                localField: 'imageIds',
+                                foreignField: '_id',
+                                as: 'imageIds',
+                                pipeline: [{ $project: { url: 1, name: 1, storedName: 1 } }],
+                            },
+                        },
+                    ],
+                },
+            },
+        ]).exec();
+        return orders.map((order) => {
+            if (order.items && order.productsData) {
+                const prodMap = new Map(order.productsData.map((p) => [p._id.toString(), p]));
+                order.items = order.items.map((item) => {
+                    const prod = prodMap.get(item.productId?.toString());
+                    return {
+                        ...item,
+                        productId: prod || item.productId,
+                    };
+                });
+                delete order.productsData;
+            }
+            return order;
+        });
     }
     async cancelOrder(orderId, clientId) {
         if (!mongoose_2.Types.ObjectId.isValid(orderId)) {

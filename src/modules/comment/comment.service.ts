@@ -78,12 +78,13 @@ export class CommentService {
       this.commentModel
         .find(query)
         .populate('clientId', 'fullName')
-        .populate('imageIds')
+        .populate('imageIds', 'url name storedName')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
+        .lean()
         .exec(),
-      this.commentModel.countDocuments(query),
+      this.commentModel.countDocuments(query).exec(),
     ]);
 
     return {
@@ -97,7 +98,7 @@ export class CommentService {
   async findAllByTenant(tenantId: string, page = 1, limit = 10, productId?: string, isVerifiedBuyer?: boolean) {
     const skip = (page - 1) * limit;
     const query: any = { tenantId: new Types.ObjectId(tenantId) };
-    if (productId) {
+    if (productId && Types.ObjectId.isValid(productId)) {
       query.productId = new Types.ObjectId(productId);
     }
     if (isVerifiedBuyer !== undefined) {
@@ -108,13 +109,14 @@ export class CommentService {
       this.commentModel
         .find(query)
         .populate('clientId', 'fullName phone')
-        .populate('productId', 'title')
-        .populate('imageIds')
+        .populate('productId', 'title price')
+        .populate('imageIds', 'url name storedName')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
+        .lean()
         .exec(),
-      this.commentModel.countDocuments(query),
+      this.commentModel.countDocuments(query).exec(),
     ]);
 
     return {
@@ -124,6 +126,7 @@ export class CommentService {
       limit,
     };
   }
+
 
   async toggleApproval(commentId: string, tenantId: string, isApproved: boolean): Promise<Comment> {
     const comment = await this.commentModel.findOne({

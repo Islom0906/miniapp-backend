@@ -9,6 +9,7 @@ export declare class BannerService {
     private categoryModel;
     constructor(bannerModel: Model<BannerDocument>, productModel: Model<Product>, categoryModel: Model<Category>);
     create(createBannerDto: CreateBannerDto): Promise<Banner>;
+    private enrichBanners;
     findAll(tenantId: string): Promise<any[]>;
     findActive(tenantId: string): Promise<any[]>;
     findOne(id: string, tenantId?: string): Promise<Banner>;
