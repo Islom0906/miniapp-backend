@@ -24,6 +24,7 @@ export declare class TenantAdminController {
         updatedCount: number;
         errors: string[];
     }>;
+    getCategory(id: string): Promise<any>;
     createCategory(dto: CreateCategoryDto): Promise<import("mongoose").Document<unknown, {}, import("../category/schemas/category.schema").Category, {}, import("mongoose").DefaultSchemaOptions> & import("../category/schemas/category.schema").Category & {
         _id: import("mongoose").Types.ObjectId;
     } & {
@@ -47,6 +48,7 @@ export declare class TenantAdminController {
         totalProcessed: number;
         createdCount: number;
         updatedCount: number;
+        uploadedImagesCount: number;
         errors: string[];
     }>;
     createProduct(dto: CreateProductDto): Promise<import("mongoose").Document<unknown, {}, import("../product/schemas/product.schema").Product, {}, import("mongoose").DefaultSchemaOptions> & import("../product/schemas/product.schema").Product & {
@@ -83,6 +85,13 @@ export declare class TenantAdminController {
         id: string;
     }>;
     updateOrderItemStatus(id: string, productId: string, status: OrderItemStatus): Promise<import("mongoose").Document<unknown, {}, import("../order/schemas/order.schema").Order, {}, import("mongoose").DefaultSchemaOptions> & import("../order/schemas/order.schema").Order & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    } & {
+        id: string;
+    }>;
+    getTenantProfile(req: any): Promise<import("mongoose").Document<unknown, {}, import("./schemas/tenant.schema").Tenant, {}, import("mongoose").DefaultSchemaOptions> & import("./schemas/tenant.schema").Tenant & {
         _id: import("mongoose").Types.ObjectId;
     } & {
         __v: number;

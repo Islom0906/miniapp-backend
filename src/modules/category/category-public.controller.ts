@@ -11,20 +11,23 @@ export class CategoryPublicController {
   @ApiOperation({ summary: 'Retrieve all categories by Tenant ID (Storefront)' })
   @ApiQuery({ name: 'tenantId', required: true, description: 'Tenant ID' })
   @ApiQuery({ name: 'includeProductCount', required: false, type: Boolean, description: 'Include product count in each category' })
+  @ApiQuery({ name: 'lang', required: false, enum: ['uz', 'ru', 'en'], description: 'Optional language code (default: uz)' })
   async findAll(
     @Query('tenantId') tenantId: string,
     @Query('includeProductCount') includeProductCount?: string,
+    @Query('lang') lang?: string,
   ) {
     if (!tenantId) {
       throw new BadRequestException('tenantId query parameter is required');
     }
     const withCount = includeProductCount === 'true';
-    return this.categoryService.findAllByTenant(tenantId, withCount);
+    return this.categoryService.findAllByTenant(tenantId, withCount, lang);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Retrieve a category by ID (including its filters) (Storefront)' })
-  async findOne(@Param('id') id: string) {
-    return this.categoryService.findOne(id);
+  @ApiQuery({ name: 'lang', required: false, enum: ['uz', 'ru', 'en'], description: 'Optional language code (default: uz)' })
+  async findOne(@Param('id') id: string, @Query('lang') lang?: string) {
+    return this.categoryService.findOne(id, lang);
   }
 }

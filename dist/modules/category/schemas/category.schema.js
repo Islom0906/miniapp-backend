@@ -20,9 +20,25 @@ __decorate([
     __metadata("design:type", String)
 ], CategoryFilter.prototype, "key", void 0);
 __decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], CategoryFilter.prototype, "key_ru", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], CategoryFilter.prototype, "key_en", void 0);
+__decorate([
     (0, mongoose_1.Prop)({ type: [String], default: [] }),
     __metadata("design:type", Array)
 ], CategoryFilter.prototype, "values", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: [String], default: [], required: false }),
+    __metadata("design:type", Array)
+], CategoryFilter.prototype, "values_ru", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: [String], default: [], required: false }),
+    __metadata("design:type", Array)
+], CategoryFilter.prototype, "values_en", void 0);
 exports.CategoryFilter = CategoryFilter = __decorate([
     (0, mongoose_1.Schema)({ _id: false })
 ], CategoryFilter);
@@ -37,6 +53,14 @@ __decorate([
     (0, mongoose_1.Prop)({ required: true }),
     __metadata("design:type", String)
 ], Category.prototype, "name", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], Category.prototype, "name_ru", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], Category.prototype, "name_en", void 0);
 __decorate([
     (0, mongoose_1.Prop)({ type: [CategoryFilter], default: [] }),
     __metadata("design:type", Array)

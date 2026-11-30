@@ -53,6 +53,24 @@ export class CreateBannerDto {
   title?: string;
 
   @ApiProperty({
+    description: 'Banner title in Russian (optional)',
+    required: false,
+    example: 'Летняя распродажа',
+  })
+  @IsOptional()
+  @IsString()
+  title_ru?: string;
+
+  @ApiProperty({
+    description: 'Banner title in English (optional)',
+    required: false,
+    example: 'Summer Sale',
+  })
+  @IsOptional()
+  @IsString()
+  title_en?: string;
+
+  @ApiProperty({
     description: 'Banner description (optional)',
     required: false,
     example: 'Get 50% off on selected items',
@@ -60,6 +78,24 @@ export class CreateBannerDto {
   @IsOptional()
   @IsString()
   description?: string;
+
+  @ApiProperty({
+    description: 'Banner description in Russian (optional)',
+    required: false,
+    example: 'Скидки до 50% на избранные товары',
+  })
+  @IsOptional()
+  @IsString()
+  description_ru?: string;
+
+  @ApiProperty({
+    description: 'Banner description in English (optional)',
+    required: false,
+    example: 'Get 50% off on selected items',
+  })
+  @IsOptional()
+  @IsString()
+  description_en?: string;
 
   @ApiProperty({
     description: 'Whether the banner is active',

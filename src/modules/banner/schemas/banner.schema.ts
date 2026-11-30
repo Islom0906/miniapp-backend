@@ -58,11 +58,39 @@ export class Banner {
   title?: string;
 
   @ApiProperty({
+    description: 'Banner title in Russian (optional)',
+    required: false,
+  })
+  @Prop({ type: String, required: false, default: null })
+  title_ru?: string;
+
+  @ApiProperty({
+    description: 'Banner title in English (optional)',
+    required: false,
+  })
+  @Prop({ type: String, required: false, default: null })
+  title_en?: string;
+
+  @ApiProperty({
     description: 'Banner description (optional)',
     required: false,
   })
   @Prop({ type: String })
   description?: string;
+
+  @ApiProperty({
+    description: 'Banner description in Russian (optional)',
+    required: false,
+  })
+  @Prop({ type: String, required: false, default: null })
+  description_ru?: string;
+
+  @ApiProperty({
+    description: 'Banner description in English (optional)',
+    required: false,
+  })
+  @Prop({ type: String, required: false, default: null })
+  description_en?: string;
 
   @ApiProperty({
     description: 'Whether the banner is active',

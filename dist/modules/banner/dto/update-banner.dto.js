@@ -17,6 +17,15 @@ class UpdateBannerDto {
 exports.UpdateBannerDto = UpdateBannerDto;
 __decorate([
     (0, swagger_1.ApiProperty)({
+        description: 'ID of the tenant (automatically scoped)',
+        required: false,
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsMongoId)(),
+    __metadata("design:type", String)
+], UpdateBannerDto.prototype, "tenantId", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
         description: 'ID of the uploaded banner image',
         required: false,
         example: '507f1f77bcf86cd799439011',
@@ -58,6 +67,26 @@ __decorate([
 ], UpdateBannerDto.prototype, "title", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
+        description: 'Banner title in Russian (optional)',
+        required: false,
+        example: 'Зимняя коллекция',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], UpdateBannerDto.prototype, "title_ru", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Banner title in English (optional)',
+        required: false,
+        example: 'Winter Collection',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], UpdateBannerDto.prototype, "title_en", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
         description: 'Banner description (optional)',
         required: false,
         example: 'Check out our new winter collection',
@@ -66,6 +95,26 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], UpdateBannerDto.prototype, "description", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Banner description in Russian (optional)',
+        required: false,
+        example: 'Познакомьтесь с нашей новой зимней коллекцией',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], UpdateBannerDto.prototype, "description_ru", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Banner description in English (optional)',
+        required: false,
+        example: 'Check out our new winter collection',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], UpdateBannerDto.prototype, "description_en", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
         description: 'Whether the banner is active',

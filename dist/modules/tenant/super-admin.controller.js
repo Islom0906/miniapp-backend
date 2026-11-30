@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
 const tenant_service_1 = require("./tenant.service");
 const create_tenant_dto_1 = require("./dto/create-tenant.dto");
+const update_sales_channel_dto_1 = require("./dto/update-sales-channel.dto");
 const roles_decorator_1 = require("../../auth/decorators/roles.decorator");
 const roles_guard_1 = require("../../auth/guards/roles.guard");
 const jwt_guard_1 = require("../../auth/guards/jwt.guard");
@@ -41,6 +42,9 @@ let SuperAdminController = class SuperAdminController {
     }
     async updateTenant(id, dto) {
         return this.tenantService.updateWithAdmin(id, dto);
+    }
+    async updateSalesChannel(id, dto) {
+        return this.tenantService.updateSalesChannel(id, dto.salesChannelMode);
     }
     async deleteTenant(id) {
         return this.tenantService.remove(id);
@@ -97,6 +101,15 @@ __decorate([
     __metadata("design:paramtypes", [String, create_tenant_dto_1.UpdateTenantWithAdminDto]),
     __metadata("design:returntype", Promise)
 ], SuperAdminController.prototype, "updateTenant", null);
+__decorate([
+    (0, common_1.Put)('tenants/:id/sales-channel'),
+    (0, swagger_1.ApiOperation)({ summary: 'Update tenant sales channel mode (pos_only, online_only, hybrid)' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, update_sales_channel_dto_1.UpdateSalesChannelDto]),
+    __metadata("design:returntype", Promise)
+], SuperAdminController.prototype, "updateSalesChannel", null);
 __decorate([
     (0, common_1.Delete)('tenants/:id'),
     (0, swagger_1.ApiOperation)({ summary: 'Delete a tenant' }),

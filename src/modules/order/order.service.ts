@@ -60,6 +60,7 @@ export class OrderService {
     let totalPrice = 0;
     const orderItemsToSave = [];
     const itemsDetailsForNotification = [];
+    const deductedItems: Array<{ productId: Types.ObjectId; variantId?: Types.ObjectId; quantity: number }> = [];
 
     for (const item of items) {
       const product = await this.productModel.findById(item.productId).exec();
@@ -108,6 +109,49 @@ export class OrderService {
         if (product.inStock === false) {
           throw new BadRequestException(`"${product.title}" mahsuloti omborda qolmagan`);
         }
+      }
+
+      // Concurrency-safe atomic stock reduction (US3)
+      if (item.variantId) {
+        const updateRes = await this.productModel.updateOne(
+          {
+            _id: product._id,
+            tenantId: new Types.ObjectId(tenantId),
+            'variants._id': new Types.ObjectId(item.variantId),
+            'variants.stockCount': { $gte: item.quantity },
+          },
+          { $inc: { 'variants.$.stockCount': -item.quantity } },
+        );
+        if (updateRes.matchedCount === 0 || updateRes.modifiedCount === 0) {
+          await this.rollbackStock(tenantId, deductedItems);
+          throw new BadRequestException(
+            `"${product.title}" mahsulot varianti omborda yetarli emas yoki tugagan`,
+          );
+        }
+        deductedItems.push({
+          productId: product._id,
+          variantId: new Types.ObjectId(item.variantId),
+          quantity: item.quantity,
+        });
+      } else {
+        const updateRes = await this.productModel.updateOne(
+          {
+            _id: product._id,
+            tenantId: new Types.ObjectId(tenantId),
+            stockCount: { $gte: item.quantity },
+          },
+          { $inc: { stockCount: -item.quantity } },
+        );
+        if (updateRes.matchedCount === 0 || updateRes.modifiedCount === 0) {
+          await this.rollbackStock(tenantId, deductedItems);
+          throw new BadRequestException(
+            `"${product.title}" mahsuloti omborda yetarli emas yoki tugagan`,
+          );
+        }
+        deductedItems.push({
+          productId: product._id,
+          quantity: item.quantity,
+        });
       }
 
       const activeProductPrice = (discountPrice && discountPrice > 0 ? discountPrice : basePrice);
@@ -214,6 +258,29 @@ export class OrderService {
     }
 
     return savedOrder;
+  }
+
+  private async rollbackStock(
+    tenantId: string,
+    items: Array<{ productId: Types.ObjectId; variantId?: Types.ObjectId; quantity: number }>,
+  ) {
+    for (const it of items) {
+      if (it.variantId) {
+        await this.productModel.updateOne(
+          {
+            _id: it.productId,
+            tenantId: new Types.ObjectId(tenantId),
+            'variants._id': it.variantId,
+          },
+          { $inc: { 'variants.$.stockCount': it.quantity } },
+        );
+      } else {
+        await this.productModel.updateOne(
+          { _id: it.productId, tenantId: new Types.ObjectId(tenantId) },
+          { $inc: { stockCount: it.quantity } },
+        );
+      }
+    }
   }
 
   async updateStatus(id: string, updateOrderStatusDto: UpdateOrderStatusDto): Promise<OrderDocument> {

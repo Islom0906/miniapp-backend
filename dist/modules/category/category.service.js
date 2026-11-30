@@ -19,6 +19,7 @@ const mongoose_2 = require("mongoose");
 const category_schema_1 = require("./schemas/category.schema");
 const product_service_1 = require("../product/product.service");
 const tenant_schema_1 = require("../tenant/schemas/tenant.schema");
+const multilingual_projection_util_1 = require("../../common/utils/multilingual-projection.util");
 const ExcelJS = require("exceljs");
 let CategoryService = class CategoryService {
     constructor(categoryModel, tenantModel, productService) {
@@ -36,12 +37,12 @@ let CategoryService = class CategoryService {
         const saved = await category.save();
         return saved.populate('image');
     }
-    async findAllByTenant(tenantId, includeProductCount = false) {
+    async findAllByTenant(tenantId, includeProductCount = false, lang) {
         if (!mongoose_2.Types.ObjectId.isValid(tenantId)) {
             throw new common_1.BadRequestException('Invalid tenant ID');
         }
         const tId = new mongoose_2.Types.ObjectId(tenantId);
-        const categories = await this.categoryModel.aggregate([
+        const pipeline = [
             {
                 $match: {
                     tenantId: tId,
@@ -65,7 +66,21 @@ let CategoryService = class CategoryService {
                     id: { $toString: '$_id' },
                 },
             },
-        ]).exec();
+        ];
+        if (lang) {
+            pipeline.push({
+                $addFields: {
+                    name: (0, multilingual_projection_util_1.getLocalizedFieldExpr)('name', lang),
+                    filters: (0, multilingual_projection_util_1.getLocalizedCategoryFiltersExpr)(lang),
+                },
+            }, {
+                $project: {
+                    name_ru: 0,
+                    name_en: 0,
+                },
+            });
+        }
+        const categories = await this.categoryModel.aggregate(pipeline).exec();
         if (!includeProductCount) {
             return categories;
         }
@@ -75,11 +90,11 @@ let CategoryService = class CategoryService {
             return cat;
         });
     }
-    async findOne(id) {
+    async findOne(id, lang) {
         if (!mongoose_2.Types.ObjectId.isValid(id)) {
             throw new common_1.NotFoundException(`Category with ID "${id}" not found`);
         }
-        const results = await this.categoryModel.aggregate([
+        const pipeline = [
             {
                 $match: {
                     _id: new mongoose_2.Types.ObjectId(id),
@@ -102,7 +117,21 @@ let CategoryService = class CategoryService {
                     id: { $toString: '$_id' },
                 },
             },
-        ]).exec();
+        ];
+        if (lang) {
+            pipeline.push({
+                $addFields: {
+                    name: (0, multilingual_projection_util_1.getLocalizedFieldExpr)('name', lang),
+                    filters: (0, multilingual_projection_util_1.getLocalizedCategoryFiltersExpr)(lang),
+                },
+            }, {
+                $project: {
+                    name_ru: 0,
+                    name_en: 0,
+                },
+            });
+        }
+        const results = await this.categoryModel.aggregate(pipeline).exec();
         if (!results || results.length === 0) {
             throw new common_1.NotFoundException(`Category with ID "${id}" not found`);
         }

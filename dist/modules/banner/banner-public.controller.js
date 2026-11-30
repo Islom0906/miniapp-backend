@@ -21,11 +21,11 @@ let BannerPublicController = class BannerPublicController {
     constructor(bannerService) {
         this.bannerService = bannerService;
     }
-    async getActiveBanners(tenantId) {
+    async getActiveBanners(tenantId, lang) {
         if (!tenantId || !mongoose_1.Types.ObjectId.isValid(tenantId)) {
             throw new common_1.BadRequestException('Valid tenantId is required');
         }
-        return this.bannerService.findActive(tenantId);
+        return this.bannerService.findActive(tenantId, lang);
     }
 };
 exports.BannerPublicController = BannerPublicController;
@@ -47,9 +47,16 @@ __decorate([
         required: true,
         description: 'Store/Tenant ID',
     }),
+    (0, swagger_1.ApiQuery)({
+        name: 'lang',
+        required: false,
+        enum: ['uz', 'ru', 'en'],
+        description: 'Optional language code (default: uz)',
+    }),
     __param(0, (0, common_1.Query)('tenantId')),
+    __param(1, (0, common_1.Query)('lang')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", Promise)
 ], BannerPublicController.prototype, "getActiveBanners", null);
 exports.BannerPublicController = BannerPublicController = __decorate([

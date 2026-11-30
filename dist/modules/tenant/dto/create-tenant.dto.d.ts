@@ -15,6 +15,7 @@ export declare class CreateTenantDto {
     lat?: number;
     lng?: number;
     currency?: 'USD' | 'UZS';
+    salesChannelMode?: 'pos_only' | 'online_only' | 'hybrid';
     modes?: string;
     lightHex?: string;
     darkHex?: string;
@@ -28,7 +29,8 @@ export declare class CreateTenantWithAdminDto {
     email: string;
     username?: string;
     password?: string;
-    botToken: string;
+    salesChannelMode?: 'pos_only' | 'online_only' | 'hybrid';
+    botToken?: string;
     botUsername?: string;
     ownerChatId?: number;
     phone?: string;
@@ -53,6 +55,7 @@ export declare class UpdateTenantDto {
     telegramGroupId?: number;
     telegramGroupTitle?: string;
     subscriptionStatus?: 'ACTIVE' | 'PAUSED' | 'EXPIRED';
+    salesChannelMode?: 'pos_only' | 'online_only' | 'hybrid';
     about?: string;
     advantages?: AdvantageDto[];
     phone?: string;
@@ -78,6 +81,7 @@ export declare class UpdateTenantWithAdminDto {
     email?: string;
     username?: string;
     password?: string;
+    salesChannelMode?: 'pos_only' | 'online_only' | 'hybrid';
     botToken?: string;
     botUsername?: string;
     ownerChatId?: number;

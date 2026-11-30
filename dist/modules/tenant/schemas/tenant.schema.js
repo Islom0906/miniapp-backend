@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.TenantSchema = exports.Tenant = exports.AdvantageSchema = exports.Advantage = void 0;
+exports.TenantSchema = exports.Tenant = exports.PosSettingsSchema = exports.PosSettings = exports.AdvantageSchema = exports.Advantage = void 0;
 const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
 let Advantage = class Advantage {
@@ -31,6 +31,41 @@ exports.Advantage = Advantage = __decorate([
     (0, mongoose_1.Schema)({ _id: false })
 ], Advantage);
 exports.AdvantageSchema = mongoose_1.SchemaFactory.createForClass(Advantage);
+let PosSettings = class PosSettings {
+};
+exports.PosSettings = PosSettings;
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, default: "Do'konimizga xush kelibsiz!" }),
+    __metadata("design:type", String)
+], PosSettings.prototype, "receiptHeader", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, default: "Xaridingiz uchun rahmat! Qaytarish 14 kun ichida." }),
+    __metadata("design:type", String)
+], PosSettings.prototype, "receiptFooter", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Number, enum: [58, 80], default: 58 }),
+    __metadata("design:type", Number)
+], PosSettings.prototype, "receiptPaperWidth", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({
+        type: [String],
+        enum: ['CASH', 'CARD', 'QR', 'SPLIT'],
+        default: ['CASH', 'CARD', 'QR', 'SPLIT'],
+    }),
+    __metadata("design:type", Array)
+], PosSettings.prototype, "allowedPaymentMethods", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Boolean, default: true }),
+    __metadata("design:type", Boolean)
+], PosSettings.prototype, "enableBarcodeScanner", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Boolean, default: true }),
+    __metadata("design:type", Boolean)
+], PosSettings.prototype, "enableAutoPrintReceipt", void 0);
+exports.PosSettings = PosSettings = __decorate([
+    (0, mongoose_1.Schema)({ _id: false })
+], PosSettings);
+exports.PosSettingsSchema = mongoose_1.SchemaFactory.createForClass(PosSettings);
 let Tenant = class Tenant {
 };
 exports.Tenant = Tenant;
@@ -38,6 +73,14 @@ __decorate([
     (0, mongoose_1.Prop)({ required: true }),
     __metadata("design:type", String)
 ], Tenant.prototype, "name", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, enum: ['pos_only', 'online_only', 'hybrid'], default: 'hybrid', index: true }),
+    __metadata("design:type", String)
+], Tenant.prototype, "salesChannelMode", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: exports.PosSettingsSchema, default: () => ({}) }),
+    __metadata("design:type", PosSettings)
+], Tenant.prototype, "posSettings", void 0);
 __decorate([
     (0, mongoose_1.Prop)({ type: String, enum: ['USD', 'UZS'], default: 'UZS' }),
     __metadata("design:type", String)
@@ -51,7 +94,7 @@ __decorate([
     __metadata("design:type", mongoose_2.Types.ObjectId)
 ], Tenant.prototype, "ownerId", void 0);
 __decorate([
-    (0, mongoose_1.Prop)({ required: true }),
+    (0, mongoose_1.Prop)({ required: false, default: null }),
     __metadata("design:type", String)
 ], Tenant.prototype, "botToken", void 0);
 __decorate([

@@ -1,5 +1,6 @@
 import { TenantService } from './tenant.service';
 import { CreateTenantWithAdminDto, UpdateTenantWithAdminDto } from './dto/create-tenant.dto';
+import { UpdateSalesChannelDto } from './dto/update-sales-channel.dto';
 export declare class SuperAdminController {
     private readonly tenantService;
     constructor(tenantService: TenantService);
@@ -33,6 +34,7 @@ export declare class SuperAdminController {
             ownerName: string;
             botUsername: string;
             subscriptionStatus: "ACTIVE" | "PAUSED" | "EXPIRED";
+            salesChannelMode: "pos_only" | "online_only" | "hybrid";
             createdAt: Date;
             stats: {
                 totalRevenue: number;
@@ -49,6 +51,7 @@ export declare class SuperAdminController {
             ownerName: string;
             botUsername: string;
             subscriptionStatus: "ACTIVE" | "PAUSED" | "EXPIRED";
+            salesChannelMode: "pos_only" | "online_only" | "hybrid";
             createdAt: Date;
         };
         dashboard: {
@@ -96,6 +99,13 @@ export declare class SuperAdminController {
         id: string;
     }>;
     updateTenant(id: string, dto: UpdateTenantWithAdminDto): Promise<import("mongoose").Document<unknown, {}, import("./schemas/tenant.schema").Tenant, {}, import("mongoose").DefaultSchemaOptions> & import("./schemas/tenant.schema").Tenant & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    } & {
+        id: string;
+    }>;
+    updateSalesChannel(id: string, dto: UpdateSalesChannelDto): Promise<import("mongoose").Document<unknown, {}, import("./schemas/tenant.schema").Tenant, {}, import("mongoose").DefaultSchemaOptions> & import("./schemas/tenant.schema").Tenant & {
         _id: import("mongoose").Types.ObjectId;
     } & {
         __v: number;

@@ -9,8 +9,8 @@ export declare class CategoryService {
     private readonly productService;
     constructor(categoryModel: Model<CategoryDocument>, tenantModel: Model<TenantDocument>, productService: ProductService);
     create(createCategoryDto: CreateCategoryDto): Promise<CategoryDocument>;
-    findAllByTenant(tenantId: string, includeProductCount?: boolean): Promise<any[]>;
-    findOne(id: string): Promise<any>;
+    findAllByTenant(tenantId: string, includeProductCount?: boolean, lang?: string): Promise<any[]>;
+    findOne(id: string, lang?: string): Promise<any>;
     update(id: string, updateCategoryDto: UpdateCategoryDto): Promise<CategoryDocument>;
     remove(id: string): Promise<void>;
     generateExcelTemplate(tenantId?: string): Promise<Buffer>;

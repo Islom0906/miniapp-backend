@@ -23,15 +23,19 @@ const tenant_schema_1 = require("../tenant/schemas/tenant.schema");
 const client_schema_1 = require("../client/schemas/client.schema");
 const category_schema_1 = require("../category/schemas/category.schema");
 const client_subscription_service_1 = require("../client/client-subscription.service");
+const file_service_1 = require("../../file/file.service");
+const multilingual_projection_util_1 = require("../../common/utils/multilingual-projection.util");
+const excel_image_util_1 = require("./utils/excel-image.util");
 const ExcelJS = require("exceljs");
 let ProductService = ProductService_1 = class ProductService {
-    constructor(productModel, searchStatisticModel, tenantModel, clientModel, categoryModel, clientSubscriptionService) {
+    constructor(productModel, searchStatisticModel, tenantModel, clientModel, categoryModel, clientSubscriptionService, fileService) {
         this.productModel = productModel;
         this.searchStatisticModel = searchStatisticModel;
         this.tenantModel = tenantModel;
         this.clientModel = clientModel;
         this.categoryModel = categoryModel;
         this.clientSubscriptionService = clientSubscriptionService;
+        this.fileService = fileService;
         this.logger = new common_1.Logger(ProductService_1.name);
     }
     async notifySubscribers(tenantId, product, type, oldPrice) {
@@ -158,7 +162,7 @@ let ProductService = ProductService_1 = class ProductService {
         }
         return product;
     }
-    async findOne(id) {
+    async findOne(id, lang) {
         if (!mongoose_2.Types.ObjectId.isValid(id)) {
             throw new common_1.NotFoundException(`Product with ID "${id}" not found`);
         }
@@ -184,7 +188,7 @@ let ProductService = ProductService_1 = class ProductService {
                     localField: 'categoryId',
                     foreignField: '_id',
                     as: 'categoryId',
-                    pipeline: [{ $project: { name: 1, _id: 1 } }],
+                    pipeline: [{ $project: { name: 1, name_ru: 1, name_en: 1, _id: 1 } }],
                 },
             },
             {
@@ -199,6 +203,17 @@ let ProductService = ProductService_1 = class ProductService {
             .catch(err => this.logger.error(`Failed to increment viewsCount for product ${id}`, err));
         product.viewsCount = (product.viewsCount || 0) + 1;
         product.id = product._id ? product._id.toString() : '';
+        if (lang) {
+            if (product.categoryId) {
+                product.categoryId = (0, multilingual_projection_util_1.localizeObject)(product.categoryId, lang, [{ field: 'name' }]);
+            }
+            return (0, multilingual_projection_util_1.localizeObject)(product, lang, [
+                { field: 'title' },
+                { field: 'text' },
+                { field: 'options', isNestedOptions: true },
+                { field: 'characteristics', isNestedCharacteristics: true },
+            ]);
+        }
         return product;
     }
     async remove(id) {
@@ -207,7 +222,7 @@ let ProductService = ProductService_1 = class ProductService {
             throw new common_1.NotFoundException(`Product with ID "${id}" not found`);
         }
     }
-    async search(tenantId, categoryId, filters, minPrice, maxPrice, search, page, limit, onlyInStock = false) {
+    async search(tenantId, categoryId, filters, minPrice, maxPrice, search, page, limit, onlyInStock = false, lang) {
         const pageNum = page ? Number(page) : 1;
         const limitNum = limit ? Number(limit) : 10;
         const skip = (pageNum - 1) * limitNum;
@@ -219,7 +234,15 @@ let ProductService = ProductService_1 = class ProductService {
             matchQuery.inStock = { $ne: false };
         }
         if (search) {
-            matchQuery.title = { $regex: search, $options: 'i' };
+            const searchRegex = { $regex: search, $options: 'i' };
+            matchQuery.$or = [
+                { title: searchRegex },
+                { title_ru: searchRegex },
+                { title_en: searchRegex },
+                { text: searchRegex },
+                { text_ru: searchRegex },
+                { text_en: searchRegex },
+            ];
             const trimmedSearch = search.trim();
             if (trimmedSearch.length >= 2) {
                 const normalized = trimmedSearch.toLowerCase();
@@ -278,7 +301,17 @@ let ProductService = ProductService_1 = class ProductService {
                             },
                         },
                         {
+                            $addFields: {
+                                title: (0, multilingual_projection_util_1.getLocalizedFieldExpr)('title', lang),
+                                text: (0, multilingual_projection_util_1.getLocalizedFieldExpr)('text', lang),
+                            },
+                        },
+                        {
                             $project: {
+                                title_ru: 0,
+                                title_en: 0,
+                                text_ru: 0,
+                                text_en: 0,
                                 variants: 0,
                                 options: 0,
                                 characteristics: 0,
@@ -612,6 +645,7 @@ let ProductService = ProductService_1 = class ProductService {
             { key: 'categoryFilters', width: 50 },
             { key: 'characteristics', width: 50 },
             { key: 'variants', width: 65 },
+            { key: 'images', width: 28 },
         ];
         const headerRow = worksheet.addRow([
             'Mahsulot Nomi *',
@@ -624,6 +658,7 @@ let ProductService = ProductService_1 = class ProductService {
             'Kategoriya Filtrlari (Brend: Apple | RAM: 8GB)',
             'Mahsulot Xususiyatlari (Vazni: 220g | Kafolat: 1 yil)',
             'Variantlar / Kombinatsiyalar ( [Rangi: Qora, Xotira: 128GB, Narxi: 1200000] | [Rangi: Oq, Xotira: 256GB, Narxi: 1400000] )',
+            'Rasmlar (Rasm faylini shu qatorga joylang)',
         ]);
         headerRow.height = 32;
         headerRow.eachCell((cell) => {
@@ -657,6 +692,7 @@ let ProductService = ProductService_1 = class ProductService {
                 'Brend: Apple | Model: iPhone 15 Pro Max',
                 'Kafolat: 1 yil | Ogirligi: 221g | Material: Titan | Ekran: 6.7 OLED 120Hz',
                 '[Rangi: Qora, Xotira: 256GB, Narxi: 14200000, Chegirma: 13500000] | [Rangi: Natural Titan, Xotira: 512GB, Narxi: 16500000, Chegirma: 15800000]',
+                '',
             ],
             [
                 'Samsung Galaxy S24 Ultra',
@@ -669,6 +705,7 @@ let ProductService = ProductService_1 = class ProductService {
                 'Brend: Samsung | Model: Galaxy S24 Ultra',
                 'Kafolat: 1 yil | Ogirligi: 232g | Korpus: Titan | Kamera: 200MP',
                 '[Rangi: Qora, Xotira: 256GB, Narxi: 13800000] | [Rangi: Kulrang, Xotira: 512GB, Narxi: 15500000]',
+                '',
             ],
             [
                 'MacBook Pro 14" M3',
@@ -681,6 +718,7 @@ let ProductService = ProductService_1 = class ProductService {
                 'Brend: Apple | Protsessor: Apple M3 | Xotira: 512GB',
                 'Kafolat: 1 yil | Ekran: 14.2 Liquid Retina XDR | Ogirligi: 1.55kg | Akkumulyator: 70Wh',
                 '[Rangi: Space Gray, RAM: 8GB, Narxi: 22000000] | [Rangi: Silver, RAM: 16GB, Narxi: 25000000]',
+                '',
             ],
             [
                 'AirPods Pro 2 (Type-C)',
@@ -692,6 +730,7 @@ let ProductService = ProductService_1 = class ProductService {
                 'Faol shovqin bekor qilish (ANC), MagSafe zaryadlash qutisi',
                 'Brend: Apple | Turi: Quloqchin',
                 'Kafolat: 1 yil | Ulanish: Bluetooth 5.3, Type-C | Avtonomiya: 30 soat',
+                '',
                 '',
             ],
             [
@@ -705,11 +744,12 @@ let ProductService = ProductService_1 = class ProductService {
                 'Brend: Local | Jinsi: Erkaklar | Mavsum: Kuz-Qish',
                 'Material: 100% Paxta | Ishlab chiqarilgan: Uzbekiston | Qalinligi: 3 ipli futer',
                 "[Rangi: Qora, O'lcham: L, Narxi: 290000] | [Rangi: Qora, O'lcham: XL, Narxi: 290000] | [Rangi: Moviy, O'lcham: M, Narxi: 290000]",
+                '',
             ],
         ];
         sampleRows.forEach((rowValues) => {
             const row = worksheet.addRow(rowValues);
-            row.height = 26;
+            row.height = 36;
             row.eachCell((cell, colNumber) => {
                 cell.alignment = { vertical: 'middle', wrapText: true };
                 cell.font = { size: 10, color: { argb: 'FF1E293B' } };
@@ -743,6 +783,7 @@ let ProductService = ProductService_1 = class ProductService {
             ["8. Kategoriya Filtrlari", "Kategoriyaning qidiruv va filtrlash mezonlari (Format: Brend: Apple | RAM: 8GB | Xotira: 256GB). Kategoriyaga ham, mahsulot attributlariga ham birikadi."],
             ["9. Mahsulot Xususiyatlari", "Характеристики - mahsulotning texnik pasport ma'lumotlari (Format: Kafolat: 1 yil | Ogirligi: 220g | Ekran: 6.7 OLED). Faqat mahsulotning 'characteristics' ro'yxatiga yoziladi."],
             ["10. Variantlar / Kombinatsiyalar", "Варианты товара (Опции и комбинации). Format: [Rangi: Qora, Xotira: 128GB, Narxi: 1200000] | [Rangi: Oq, Xotira: 256GB, Narxi: 1400000, Chegirma: 1350000]. Har bir qavs ichida parametrlar va alohida narxi ko'rsatiladi. Tizim avtomatik options va variants generatsiya qiladi."],
+            ["11. Rasmlar", "Ixtiyoriy. Mahsulotga tegishli qatorga (11-ustunga) 1 ta yoki bir nechta rasm (PNG, JPG, WEBP, GIF) joylashingiz mumkin. 'Place over cells' (katak ustiga) va 'Place in cell' (katak ichiga) usullari qo'llab-quvvatlanadi. Mavjud mahsulot yangilanganda rasm bo'sh qoldirilsa, eski rasmlar saqlanib qoladi."],
         ];
         instructions.forEach(([step, desc]) => {
             const r = guideSheet.addRow([step, desc]);
@@ -786,6 +827,10 @@ let ProductService = ProductService_1 = class ProductService {
         }
         const tenantObjectId = new mongoose_2.Types.ObjectId(detectedTenantId);
         const errors = [];
+        const { imagesByRow, warnings: imageWarnings } = (0, excel_image_util_1.extractImagesByRowFromExcel)(fileBuffer, workbook, worksheet);
+        if (imageWarnings.length > 0) {
+            errors.push(...imageWarnings);
+        }
         const categoryCache = new Map();
         const existingCategories = await this.categoryModel
             .find({ tenantId: tenantObjectId, isDeleted: { $ne: true } })
@@ -807,6 +852,7 @@ let ProductService = ProductService_1 = class ProductService {
         const bulkOperations = [];
         let createdCount = 0;
         let updatedCount = 0;
+        let uploadedImagesCount = 0;
         for (let rowNumber = 1; rowNumber <= worksheet.rowCount; rowNumber++) {
             const row = worksheet.getRow(rowNumber);
             if (!row || !row.hasValues)
@@ -1009,27 +1055,41 @@ let ProductService = ProductService_1 = class ProductService {
                         price = Math.min(...variantPrices);
                     }
                 }
+                const rowImages = imagesByRow.get(rowNumber) || [];
+                let savedImageIds = [];
+                if (rowImages.length > 0) {
+                    const savedFiles = await this.fileService.uploadBuffers(rowImages.map((img) => ({
+                        buffer: img.buffer,
+                        originalName: img.originalName,
+                    })));
+                    savedImageIds = savedFiles.map((file) => file._id);
+                    uploadedImagesCount += savedImageIds.length;
+                }
                 const titleKey = title.toLowerCase().trim();
                 const existingProductId = productTitleToIdMap.get(titleKey);
                 if (existingProductId) {
+                    const updateFields = {
+                        categoryId: category._id,
+                        title,
+                        price,
+                        discount_price: discount_price > 0 ? discount_price : 0,
+                        cost_price: cost_price > 0 ? cost_price : 0,
+                        inStock,
+                        text: text || '',
+                        attributes: attributesRecord,
+                        characteristics: characteristicsList,
+                        options: parsedOptions,
+                        variants: parsedVariants,
+                        hasVariantPricing,
+                    };
+                    if (savedImageIds.length > 0) {
+                        updateFields.imageIds = savedImageIds;
+                    }
                     bulkOperations.push({
                         updateOne: {
                             filter: { _id: existingProductId },
                             update: {
-                                $set: {
-                                    categoryId: category._id,
-                                    title,
-                                    price,
-                                    discount_price: discount_price > 0 ? discount_price : 0,
-                                    cost_price: cost_price > 0 ? cost_price : 0,
-                                    inStock,
-                                    text: text || '',
-                                    attributes: attributesRecord,
-                                    characteristics: characteristicsList,
-                                    options: parsedOptions,
-                                    variants: parsedVariants,
-                                    hasVariantPricing,
-                                },
+                                $set: updateFields,
                             },
                         },
                     });
@@ -1054,6 +1114,7 @@ let ProductService = ProductService_1 = class ProductService {
                                 options: parsedOptions,
                                 variants: parsedVariants,
                                 hasVariantPricing,
+                                imageIds: savedImageIds,
                                 viewsCount: 0,
                                 rating: 0,
                                 reviewsCount: 0,
@@ -1087,14 +1148,182 @@ let ProductService = ProductService_1 = class ProductService {
                 errors,
             });
         }
+        const imagesSummary = uploadedImagesCount > 0 ? `, ${uploadedImagesCount} ta rasm saqlandi` : '';
         return {
             success: true,
-            message: `Mahsulotlar muvaffaqiyatli import qilindi: ${createdCount} ta yangi qo'shildi, ${updatedCount} ta yangilandi.`,
+            message: `Mahsulotlar muvaffaqiyatli import qilindi: ${createdCount} ta yangi qo'shildi, ${updatedCount} ta yangilandi${imagesSummary}.`,
             totalProcessed,
             createdCount,
             updatedCount,
+            uploadedImagesCount,
             errors,
         };
+    }
+    async scanPosBarcode(tenantId, barcode) {
+        if (!barcode || !barcode.trim()) {
+            throw new common_1.BadRequestException('Shtrix-kod kiritilmadi');
+        }
+        const cleanBarcode = barcode.trim();
+        const tenantObjectId = new mongoose_2.Types.ObjectId(tenantId);
+        const product = await this.productModel
+            .findOne({
+            tenantId: tenantObjectId,
+            isDeleted: { $ne: true },
+            $or: [
+                { barcode: cleanBarcode },
+                { 'variants.barcode': cleanBarcode },
+                { sku: cleanBarcode },
+                { 'variants.sku': cleanBarcode },
+            ],
+        })
+            .populate('imageIds')
+            .exec();
+        if (!product) {
+            throw new common_1.NotFoundException(`Shtrix-kod "${cleanBarcode}" bo'yicha mahsulot topilmadi`);
+        }
+        let matchedVariant = null;
+        if (product.variants && product.variants.length > 0) {
+            matchedVariant = product.variants.find((v) => v.barcode === cleanBarcode || v.sku === cleanBarcode);
+        }
+        const firstImage = product.imageIds?.[0]?.url || null;
+        if (matchedVariant) {
+            const variantPrice = matchedVariant.price ?? product.price;
+            const variantStock = matchedVariant.stockCount ?? 0;
+            const attrObj = {};
+            if (matchedVariant.attributes) {
+                if (matchedVariant.attributes instanceof Map) {
+                    matchedVariant.attributes.forEach((val, key) => {
+                        attrObj[key] = val;
+                    });
+                }
+                else if (typeof matchedVariant.attributes === 'object') {
+                    Object.assign(attrObj, matchedVariant.attributes);
+                }
+            }
+            return {
+                id: product._id.toString(),
+                name: product.title,
+                barcode: matchedVariant.barcode || product.barcode,
+                sku: matchedVariant.sku || product.sku,
+                price: variantPrice,
+                stockCount: variantStock,
+                variantId: matchedVariant._id ? matchedVariant._id.toString() : undefined,
+                variantAttributes: attrObj,
+                image: firstImage,
+            };
+        }
+        return {
+            id: product._id.toString(),
+            name: product.title,
+            barcode: product.barcode,
+            sku: product.sku,
+            price: product.price,
+            stockCount: product.stockCount ?? 0,
+            image: firstImage,
+        };
+    }
+    async searchPosProducts(tenantId, query, limit = 20) {
+        if (!query || !query.trim()) {
+            return [];
+        }
+        const regex = new RegExp(query.trim(), 'i');
+        const tenantObjectId = new mongoose_2.Types.ObjectId(tenantId);
+        const products = await this.productModel
+            .find({
+            tenantId: tenantObjectId,
+            isDeleted: { $ne: true },
+            $or: [
+                { title: regex },
+                { barcode: regex },
+                { sku: regex },
+                { 'variants.barcode': regex },
+                { 'variants.sku': regex },
+            ],
+        })
+            .limit(limit)
+            .populate('imageIds')
+            .exec();
+        const results = [];
+        for (const p of products) {
+            const firstImage = p.imageIds?.[0]?.url || null;
+            if (p.variants && p.variants.length > 0) {
+                for (const v of p.variants) {
+                    const attrObj = {};
+                    if (v.attributes) {
+                        if (v.attributes instanceof Map) {
+                            v.attributes.forEach((val, key) => {
+                                attrObj[key] = val;
+                            });
+                        }
+                        else if (typeof v.attributes === 'object') {
+                            Object.assign(attrObj, v.attributes);
+                        }
+                    }
+                    const variantName = Object.values(attrObj).length > 0
+                        ? `${p.title} (${Object.values(attrObj).join(' / ')})`
+                        : p.title;
+                    results.push({
+                        id: p._id.toString(),
+                        name: variantName,
+                        barcode: v.barcode || p.barcode,
+                        sku: v.sku || p.sku,
+                        price: v.price ?? p.price,
+                        stockCount: v.stockCount ?? 0,
+                        variantId: v._id ? v._id.toString() : undefined,
+                        variantAttributes: attrObj,
+                        image: firstImage,
+                    });
+                }
+            }
+            else {
+                results.push({
+                    id: p._id.toString(),
+                    name: p.title,
+                    barcode: p.barcode,
+                    sku: p.sku,
+                    price: p.price,
+                    stockCount: p.stockCount ?? 0,
+                    image: firstImage,
+                });
+            }
+        }
+        return results;
+    }
+    async reduceStockAtomic(tenantId, productId, quantity, variantId) {
+        if (variantId) {
+            const res = await this.productModel.updateOne({
+                _id: new mongoose_2.Types.ObjectId(productId),
+                tenantId: new mongoose_2.Types.ObjectId(tenantId),
+                'variants._id': new mongoose_2.Types.ObjectId(variantId),
+                'variants.stockCount': { $gte: quantity },
+            }, { $inc: { 'variants.$.stockCount': -quantity } });
+            return res.modifiedCount > 0;
+        }
+        else {
+            const res = await this.productModel.updateOne({
+                _id: new mongoose_2.Types.ObjectId(productId),
+                tenantId: new mongoose_2.Types.ObjectId(tenantId),
+                stockCount: { $gte: quantity },
+            }, { $inc: { stockCount: -quantity } });
+            return res.modifiedCount > 0;
+        }
+    }
+    async increaseStockAtomic(tenantId, productId, quantity, variantId) {
+        if (variantId) {
+            const res = await this.productModel.updateOne({
+                _id: new mongoose_2.Types.ObjectId(productId),
+                tenantId: new mongoose_2.Types.ObjectId(tenantId),
+                'variants._id': new mongoose_2.Types.ObjectId(variantId),
+            }, { $inc: { 'variants.$.stockCount': quantity } });
+            return res.modifiedCount > 0;
+        }
+        else {
+            const res = await this.productModel.updateOne({
+                _id: new mongoose_2.Types.ObjectId(productId),
+                tenantId: new mongoose_2.Types.ObjectId(tenantId),
+            }, { $inc: { stockCount: quantity } });
+            return res.modifiedCount > 0;
+        }
     }
 };
 exports.ProductService = ProductService;
@@ -1110,6 +1339,7 @@ exports.ProductService = ProductService = ProductService_1 = __decorate([
         mongoose_2.Model,
         mongoose_2.Model,
         mongoose_2.Model,
-        client_subscription_service_1.ClientSubscriptionService])
+        client_subscription_service_1.ClientSubscriptionService,
+        file_service_1.FileService])
 ], ProductService);
 //# sourceMappingURL=product.service.js.map

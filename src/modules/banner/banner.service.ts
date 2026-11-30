@@ -9,6 +9,7 @@ import { Banner, BannerDocument } from './schemas/banner.schema';
 import { CreateBannerDto, UpdateBannerDto } from './dto';
 import { Product } from '../product/schemas/product.schema';
 import { Category } from '../category/schemas/category.schema';
+import { localizeObject } from '../../common/utils/multilingual-projection.util';
 
 @Injectable()
 export class BannerService {
@@ -84,7 +85,7 @@ export class BannerService {
     return this.enrichBanners(banners);
   }
 
-  async findActive(tenantId: string): Promise<any[]> {
+  async findActive(tenantId: string, lang?: string): Promise<any[]> {
     if (!Types.ObjectId.isValid(tenantId)) {
       throw new BadRequestException('Invalid tenant ID');
     }
@@ -95,7 +96,10 @@ export class BannerService {
       .lean()
       .exec();
 
-    return this.enrichBanners(banners);
+    const enriched = await this.enrichBanners(banners);
+    return enriched.map((b) =>
+      localizeObject(b, lang, [{ field: 'title' }, { field: 'description' }]),
+    );
   }
 
 
@@ -104,9 +108,9 @@ export class BannerService {
       throw new BadRequestException('Invalid banner ID');
     }
 
-    const query: any = { _id: id, isDeleted: { $ne: true } };
-    if (tenantId) {
-      query.tenantId = new Types.ObjectId(tenantId);
+    const query: any = { _id: new Types.ObjectId(id), isDeleted: { $ne: true } };
+    if (tenantId && Types.ObjectId.isValid(tenantId)) {
+      query.tenantId = { $in: [new Types.ObjectId(tenantId), tenantId] };
     }
 
     const banner = await this.bannerModel
@@ -130,13 +134,19 @@ export class BannerService {
       throw new BadRequestException('Invalid banner ID');
     }
 
-    const query: any = { _id: id, isDeleted: { $ne: true } };
-    if (tenantId) {
-      query.tenantId = new Types.ObjectId(tenantId);
+    const query: any = { _id: new Types.ObjectId(id), isDeleted: { $ne: true } };
+    if (tenantId && Types.ObjectId.isValid(tenantId)) {
+      query.tenantId = { $in: [new Types.ObjectId(tenantId), tenantId] };
+    }
+
+    const { tenantId: _, imageId, ...rest } = updateBannerDto;
+    const updateData: any = { ...rest };
+    if (imageId) {
+      updateData.imageId = new Types.ObjectId(imageId);
     }
 
     const banner = await this.bannerModel
-      .findOneAndUpdate(query, updateBannerDto, { new: true })
+      .findOneAndUpdate(query, { $set: updateData }, { new: true })
       .populate('imageId', 'url name storedName')
       .exec();
 

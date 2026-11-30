@@ -28,25 +28,47 @@ export class FileService {
             throw new BadRequestException('File yuborilmadi');
         }
 
+        return this.uploadBuffers(
+            media.map((file) => ({
+                buffer: file.buffer,
+                originalName: file.originalname,
+            })),
+        );
+    }
+
+    /**
+     * Persists raw in-memory file buffers to disk and registers File documents in batches.
+     */
+    async uploadBuffers(
+        items: Array<{ buffer: Buffer; originalName: string }>,
+    ): Promise<FileDocument[]> {
+        if (!items || items.length === 0) {
+            return [];
+        }
+
         await ensureDir(`${appRootPath}/medias`);
 
-        const saveFiles = await Promise.all(
-            media.map(async (file) => {
-                const storedName = this.getUniqueFileName(file.originalname);
+        const savedFiles: FileDocument[] = [];
+        const CHUNK_SIZE = 20;
 
-                await writeFile(`${appRootPath}/medias/${storedName}`, file.buffer)
+        for (let i = 0; i < items.length; i += CHUNK_SIZE) {
+            const chunk = items.slice(i, i + CHUNK_SIZE);
+            const chunkResults = await Promise.all(
+                chunk.map(async (item) => {
+                    const storedName = this.getUniqueFileName(item.originalName);
+                    await writeFile(`${appRootPath}/medias/${storedName}`, item.buffer);
 
-                const saveFileDb = await this.fileModel.create({
-                    url: `/medias/${storedName}`,
-                    name: file.originalname,
-                    storedName: storedName
-                })
+                    return this.fileModel.create({
+                        url: `/medias/${storedName}`,
+                        name: item.originalName,
+                        storedName,
+                    });
+                }),
+            );
+            savedFiles.push(...chunkResults);
+        }
 
-                return saveFileDb
-            })
-        )
-
-        return saveFiles
+        return savedFiles;
     }
 
     private getUniqueFileName(originalName: string): string {

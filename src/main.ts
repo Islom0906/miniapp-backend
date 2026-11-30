@@ -3,6 +3,10 @@ import { AppModule } from './app.module';
 import {DocumentBuilder, SwaggerModule} from "@nestjs/swagger";
 import {ValidationPipe} from "@nestjs/common";
 import { MongooseCastErrorFilter } from './common/filters/mongoose-cast-error.filter';
+import * as dns from 'dns';
+
+// Ensure IPv4 is prioritized to avoid Telegram API IPv6 unreachable/timeout issues
+dns.setDefaultResultOrder('ipv4first');
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);

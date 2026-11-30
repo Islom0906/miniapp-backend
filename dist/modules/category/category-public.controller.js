@@ -20,15 +20,15 @@ let CategoryPublicController = class CategoryPublicController {
     constructor(categoryService) {
         this.categoryService = categoryService;
     }
-    async findAll(tenantId, includeProductCount) {
+    async findAll(tenantId, includeProductCount, lang) {
         if (!tenantId) {
             throw new common_1.BadRequestException('tenantId query parameter is required');
         }
         const withCount = includeProductCount === 'true';
-        return this.categoryService.findAllByTenant(tenantId, withCount);
+        return this.categoryService.findAllByTenant(tenantId, withCount, lang);
     }
-    async findOne(id) {
-        return this.categoryService.findOne(id);
+    async findOne(id, lang) {
+        return this.categoryService.findOne(id, lang);
     }
 };
 exports.CategoryPublicController = CategoryPublicController;
@@ -37,18 +37,22 @@ __decorate([
     (0, swagger_1.ApiOperation)({ summary: 'Retrieve all categories by Tenant ID (Storefront)' }),
     (0, swagger_1.ApiQuery)({ name: 'tenantId', required: true, description: 'Tenant ID' }),
     (0, swagger_1.ApiQuery)({ name: 'includeProductCount', required: false, type: Boolean, description: 'Include product count in each category' }),
+    (0, swagger_1.ApiQuery)({ name: 'lang', required: false, enum: ['uz', 'ru', 'en'], description: 'Optional language code (default: uz)' }),
     __param(0, (0, common_1.Query)('tenantId')),
     __param(1, (0, common_1.Query)('includeProductCount')),
+    __param(2, (0, common_1.Query)('lang')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:paramtypes", [String, String, String]),
     __metadata("design:returntype", Promise)
 ], CategoryPublicController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Get)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Retrieve a category by ID (including its filters) (Storefront)' }),
+    (0, swagger_1.ApiQuery)({ name: 'lang', required: false, enum: ['uz', 'ru', 'en'], description: 'Optional language code (default: uz)' }),
     __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Query)('lang')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", Promise)
 ], CategoryPublicController.prototype, "findOne", null);
 exports.CategoryPublicController = CategoryPublicController = __decorate([

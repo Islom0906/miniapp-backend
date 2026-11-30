@@ -8,10 +8,35 @@ export class CharacteristicDto {
   @IsNotEmpty()
   key: string;
 
+  @ApiProperty({ description: 'Characteristic key in Russian', example: 'Цвет', required: false })
+  @IsString()
+  @IsOptional()
+  key_ru?: string;
+
+  @ApiProperty({ description: 'Characteristic key in English', example: 'Color', required: false })
+  @IsString()
+  @IsOptional()
+  key_en?: string;
+
   @ApiProperty({ description: 'Characteristic value', example: 'Gold' })
   @IsString()
   @IsNotEmpty()
   value: string;
+
+  @ApiProperty({ description: 'Characteristic value in Russian', example: 'Золотой', required: false })
+  @IsString()
+  @IsOptional()
+  value_ru?: string;
+
+  @ApiProperty({ description: 'Characteristic value in English', example: 'Gold', required: false })
+  @IsString()
+  @IsOptional()
+  value_en?: string;
+
+  @ApiProperty({ description: 'Characteristic ID', required: false })
+  @IsString()
+  @IsOptional()
+  _id?: string;
 }
 
 export class ProductOptionDto {
@@ -20,11 +45,43 @@ export class ProductOptionDto {
   @IsNotEmpty()
   name: string;
 
+  @ApiProperty({ description: 'Option name in Russian', example: 'Цвет', required: false })
+  @IsString()
+  @IsOptional()
+  name_ru?: string;
+
+  @ApiProperty({ description: 'Option name in English', example: 'Color', required: false })
+  @IsString()
+  @IsOptional()
+  name_en?: string;
+
   @ApiProperty({ description: 'Option values', example: ['Gold', 'Silver'] })
   @IsArray()
   @IsString({ each: true })
   @IsNotEmpty({ each: true })
   values: string[];
+
+  @ApiProperty({ description: 'Option values in Russian', example: ['Золотой', 'Серебряный'], required: false })
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  values_ru?: string[];
+
+  @ApiProperty({ description: 'Option values in English', example: ['Gold', 'Silver'], required: false })
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  values_en?: string[];
+
+  @ApiProperty({ description: 'Option ID', required: false })
+  @IsString()
+  @IsOptional()
+  _id?: string;
+
+  @ApiProperty({ description: 'Option ID string', required: false })
+  @IsString()
+  @IsOptional()
+  id?: string;
 }
 
 export class ProductVariantDto {
@@ -51,6 +108,26 @@ export class ProductVariantDto {
   @IsObject()
   @IsNotEmpty()
   attributes: Record<string, string>;
+
+  @ApiProperty({ description: 'Barcode of variant', required: false })
+  @IsString()
+  @IsOptional()
+  barcode?: string;
+
+  @ApiProperty({ description: 'SKU of variant', required: false })
+  @IsString()
+  @IsOptional()
+  sku?: string;
+
+  @ApiProperty({ description: 'Stock count of variant', required: false })
+  @IsNumber()
+  @IsOptional()
+  stockCount?: number;
+
+  @ApiProperty({ description: 'Variant ID', required: false })
+  @IsString()
+  @IsOptional()
+  _id?: string;
 }
 
 export class CreateProductDto {
@@ -68,6 +145,16 @@ export class CreateProductDto {
   @IsString()
   @IsNotEmpty()
   title: string;
+
+  @ApiProperty({ description: 'Product title in Russian', example: 'iPhone 15 Pro Max', required: false })
+  @IsString()
+  @IsOptional()
+  title_ru?: string;
+
+  @ApiProperty({ description: 'Product title in English', example: 'iPhone 15 Pro Max', required: false })
+  @IsString()
+  @IsOptional()
+  title_en?: string;
 
   @ApiProperty({ description: 'Price of the product', example: 1200 })
   @IsNumber()
@@ -94,6 +181,16 @@ export class CreateProductDto {
   @IsOptional()
   text?: string;
 
+  @ApiProperty({ description: 'Product text in Russian', example: 'Описание на русском', required: false })
+  @IsString()
+  @IsOptional()
+  text_ru?: string;
+
+  @ApiProperty({ description: 'Product text in English', example: 'Description in English', required: false })
+  @IsString()
+  @IsOptional()
+  text_en?: string;
+
   @ApiProperty({
     description: 'Product characteristics as key-value array',
     type: [CharacteristicDto],
@@ -147,9 +244,29 @@ export class CreateProductDto {
   @IsNumber()
   @IsOptional()
   cost_price?: number;
+
+  @ApiProperty({ description: 'Barcode of the product', required: false })
+  @IsString()
+  @IsOptional()
+  barcode?: string;
+
+  @ApiProperty({ description: 'SKU of the product', required: false })
+  @IsString()
+  @IsOptional()
+  sku?: string;
+
+  @ApiProperty({ description: 'Stock count of the product', required: false })
+  @IsNumber()
+  @IsOptional()
+  stockCount?: number;
 }
 
 export class UpdateProductDto {
+  @ApiProperty({ description: 'Tenant ID', example: '60d0fe4f5311236168a109ca', required: false })
+  @IsString()
+  @IsOptional()
+  tenantId?: string;
+
   @ApiProperty({ description: 'Category ID', example: '60d0fe4f5311236168a109cb', required: false })
   @IsString()
   @IsOptional()
@@ -159,6 +276,16 @@ export class UpdateProductDto {
   @IsString()
   @IsOptional()
   title?: string;
+
+  @ApiProperty({ description: 'Product title in Russian', example: 'iPhone 15 Pro Max', required: false })
+  @IsString()
+  @IsOptional()
+  title_ru?: string;
+
+  @ApiProperty({ description: 'Product title in English', example: 'iPhone 15 Pro Max', required: false })
+  @IsString()
+  @IsOptional()
+  title_en?: string;
 
   @ApiProperty({ description: 'Price of the product', example: 1200, required: false })
   @IsNumber()
@@ -185,6 +312,16 @@ export class UpdateProductDto {
   @IsOptional()
   text?: string;
 
+  @ApiProperty({ description: 'Product text in Russian', example: 'Описание на русском', required: false })
+  @IsString()
+  @IsOptional()
+  text_ru?: string;
+
+  @ApiProperty({ description: 'Product text in English', example: 'Description in English', required: false })
+  @IsString()
+  @IsOptional()
+  text_en?: string;
+
   @ApiProperty({
     description: 'Product characteristics as key-value array',
     type: [CharacteristicDto],
@@ -238,6 +375,21 @@ export class UpdateProductDto {
   @IsNumber()
   @IsOptional()
   cost_price?: number;
+
+  @ApiProperty({ description: 'Barcode of the product', required: false })
+  @IsString()
+  @IsOptional()
+  barcode?: string;
+
+  @ApiProperty({ description: 'SKU of the product', required: false })
+  @IsString()
+  @IsOptional()
+  sku?: string;
+
+  @ApiProperty({ description: 'Stock count of the product', required: false })
+  @IsNumber()
+  @IsOptional()
+  stockCount?: number;
 }
 
 export class BulkDiscountDto {

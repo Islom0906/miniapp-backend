@@ -62,6 +62,7 @@ let OrderService = OrderService_1 = class OrderService {
         let totalPrice = 0;
         const orderItemsToSave = [];
         const itemsDetailsForNotification = [];
+        const deductedItems = [];
         for (const item of items) {
             const product = await this.productModel.findById(item.productId).exec();
             if (!product) {
@@ -103,6 +104,38 @@ let OrderService = OrderService_1 = class OrderService {
                 if (product.inStock === false) {
                     throw new common_1.BadRequestException(`"${product.title}" mahsuloti omborda qolmagan`);
                 }
+            }
+            if (item.variantId) {
+                const updateRes = await this.productModel.updateOne({
+                    _id: product._id,
+                    tenantId: new mongoose_2.Types.ObjectId(tenantId),
+                    'variants._id': new mongoose_2.Types.ObjectId(item.variantId),
+                    'variants.stockCount': { $gte: item.quantity },
+                }, { $inc: { 'variants.$.stockCount': -item.quantity } });
+                if (updateRes.matchedCount === 0 || updateRes.modifiedCount === 0) {
+                    await this.rollbackStock(tenantId, deductedItems);
+                    throw new common_1.BadRequestException(`"${product.title}" mahsulot varianti omborda yetarli emas yoki tugagan`);
+                }
+                deductedItems.push({
+                    productId: product._id,
+                    variantId: new mongoose_2.Types.ObjectId(item.variantId),
+                    quantity: item.quantity,
+                });
+            }
+            else {
+                const updateRes = await this.productModel.updateOne({
+                    _id: product._id,
+                    tenantId: new mongoose_2.Types.ObjectId(tenantId),
+                    stockCount: { $gte: item.quantity },
+                }, { $inc: { stockCount: -item.quantity } });
+                if (updateRes.matchedCount === 0 || updateRes.modifiedCount === 0) {
+                    await this.rollbackStock(tenantId, deductedItems);
+                    throw new common_1.BadRequestException(`"${product.title}" mahsuloti omborda yetarli emas yoki tugagan`);
+                }
+                deductedItems.push({
+                    productId: product._id,
+                    quantity: item.quantity,
+                });
             }
             const activeProductPrice = (discountPrice && discountPrice > 0 ? discountPrice : basePrice);
             const productPrice = activeProductPrice * rate;
@@ -189,6 +222,20 @@ let OrderService = OrderService_1 = class OrderService {
             }
         }
         return savedOrder;
+    }
+    async rollbackStock(tenantId, items) {
+        for (const it of items) {
+            if (it.variantId) {
+                await this.productModel.updateOne({
+                    _id: it.productId,
+                    tenantId: new mongoose_2.Types.ObjectId(tenantId),
+                    'variants._id': it.variantId,
+                }, { $inc: { 'variants.$.stockCount': it.quantity } });
+            }
+            else {
+                await this.productModel.updateOne({ _id: it.productId, tenantId: new mongoose_2.Types.ObjectId(tenantId) }, { $inc: { stockCount: it.quantity } });
+            }
+        }
     }
     async updateStatus(id, updateOrderStatusDto) {
         const updateData = { status: updateOrderStatusDto.status };

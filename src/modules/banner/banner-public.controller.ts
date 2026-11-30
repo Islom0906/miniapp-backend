@@ -25,11 +25,20 @@ export class BannerPublicController {
     required: true,
     description: 'Store/Tenant ID',
   })
-  async getActiveBanners(@Query('tenantId') tenantId: string) {
+  @ApiQuery({
+    name: 'lang',
+    required: false,
+    enum: ['uz', 'ru', 'en'],
+    description: 'Optional language code (default: uz)',
+  })
+  async getActiveBanners(
+    @Query('tenantId') tenantId: string,
+    @Query('lang') lang?: string,
+  ) {
     if (!tenantId || !Types.ObjectId.isValid(tenantId)) {
       throw new BadRequestException('Valid tenantId is required');
     }
 
-    return this.bannerService.findActive(tenantId);
+    return this.bannerService.findActive(tenantId, lang);
   }
 }

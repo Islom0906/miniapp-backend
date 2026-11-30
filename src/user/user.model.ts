@@ -2,6 +2,19 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import mongoose, { HydratedDocument, Types } from 'mongoose';
 import { RoleUser } from './user.interface';
 
+@Schema({ _id: false })
+export class CashierPermissions {
+  @Prop({ type: Boolean, default: true })
+  canDiscount: boolean;
+
+  @Prop({ type: Boolean, default: false })
+  canRefund: boolean;
+
+  @Prop({ type: Boolean, default: true })
+  canCloseShift: boolean;
+}
+export const CashierPermissionsSchema = SchemaFactory.createForClass(CashierPermissions);
+
 export type UserDocument = HydratedDocument<User>;
 
 @Schema({
@@ -33,8 +46,11 @@ export class User {
   @Prop({ default: null })
   fullName: string;
 
-  @Prop({ type: String, enum: ['SUPER_ADMIN', 'TENANT_ADMIN'], default: 'TENANT_ADMIN' })
+  @Prop({ type: String, enum: ['SUPER_ADMIN', 'TENANT_ADMIN', 'CASHIER'], default: 'TENANT_ADMIN' })
   role: RoleUser;
+
+  @Prop({ type: CashierPermissionsSchema, default: null })
+  cashierPermissions?: CashierPermissions;
 
   @Prop({ default: true })
   isActive: boolean;

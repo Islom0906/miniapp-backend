@@ -18,7 +18,7 @@ let TenantScopeGuard = class TenantScopeGuard {
         if (user.role === 'SUPER_ADMIN') {
             return true;
         }
-        if (user.role === 'TENANT_ADMIN') {
+        if (user.role === 'TENANT_ADMIN' || user.role === 'CASHIER') {
             if (!user.tenantId) {
                 throw new common_1.ForbiddenException('Tenant ID is missing in user profile');
             }

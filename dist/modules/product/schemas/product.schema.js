@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ProductSchema = exports.Product = exports.ProductOptionSchema = exports.ProductOption = exports.ProductVariantSchema = exports.ProductVariant = void 0;
+exports.ProductSchema = exports.Product = exports.CharacteristicSchema = exports.Characteristic = exports.ProductOptionSchema = exports.ProductOption = exports.ProductVariantSchema = exports.ProductVariant = void 0;
 const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
 let ProductVariant = class ProductVariant {
@@ -31,6 +31,18 @@ __decorate([
     (0, mongoose_1.Prop)({ type: Boolean, default: true }),
     __metadata("design:type", Boolean)
 ], ProductVariant.prototype, "inStock", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null, trim: true }),
+    __metadata("design:type", String)
+], ProductVariant.prototype, "barcode", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null, trim: true }),
+    __metadata("design:type", String)
+], ProductVariant.prototype, "sku", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Number, default: 0 }),
+    __metadata("design:type", Number)
+], ProductVariant.prototype, "stockCount", void 0);
 __decorate([
     (0, mongoose_1.Prop)({ type: Map, of: String, default: {} }),
     __metadata("design:type", Map)
@@ -56,9 +68,25 @@ __decorate([
     __metadata("design:type", String)
 ], ProductOption.prototype, "name", void 0);
 __decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], ProductOption.prototype, "name_ru", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], ProductOption.prototype, "name_en", void 0);
+__decorate([
     (0, mongoose_1.Prop)({ type: [String], default: [] }),
     __metadata("design:type", Array)
 ], ProductOption.prototype, "values", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: [String], default: [], required: false }),
+    __metadata("design:type", Array)
+], ProductOption.prototype, "values_ru", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: [String], default: [], required: false }),
+    __metadata("design:type", Array)
+], ProductOption.prototype, "values_en", void 0);
 exports.ProductOption = ProductOption = __decorate([
     (0, mongoose_1.Schema)({
         toJSON: {
@@ -72,6 +100,37 @@ exports.ProductOption = ProductOption = __decorate([
     })
 ], ProductOption);
 exports.ProductOptionSchema = mongoose_1.SchemaFactory.createForClass(ProductOption);
+let Characteristic = class Characteristic {
+};
+exports.Characteristic = Characteristic;
+__decorate([
+    (0, mongoose_1.Prop)({ required: true }),
+    __metadata("design:type", String)
+], Characteristic.prototype, "key", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], Characteristic.prototype, "key_ru", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], Characteristic.prototype, "key_en", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ required: true }),
+    __metadata("design:type", String)
+], Characteristic.prototype, "value", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], Characteristic.prototype, "value_ru", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], Characteristic.prototype, "value_en", void 0);
+exports.Characteristic = Characteristic = __decorate([
+    (0, mongoose_1.Schema)({ _id: false })
+], Characteristic);
+exports.CharacteristicSchema = mongoose_1.SchemaFactory.createForClass(Characteristic);
 let Product = class Product {
 };
 exports.Product = Product;
@@ -92,6 +151,14 @@ __decorate([
     __metadata("design:type", String)
 ], Product.prototype, "title", void 0);
 __decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], Product.prototype, "title_ru", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], Product.prototype, "title_en", void 0);
+__decorate([
     (0, mongoose_1.Prop)({ required: true }),
     __metadata("design:type", Number)
 ], Product.prototype, "price", void 0);
@@ -104,15 +171,15 @@ __decorate([
     __metadata("design:type", String)
 ], Product.prototype, "text", void 0);
 __decorate([
-    (0, mongoose_1.Prop)({
-        type: [
-            {
-                key: { type: String, required: true },
-                value: { type: String, required: true },
-            },
-        ],
-        default: [],
-    }),
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], Product.prototype, "text_ru", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], Product.prototype, "text_en", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: [exports.CharacteristicSchema], default: [] }),
     __metadata("design:type", Array)
 ], Product.prototype, "characteristics", void 0);
 __decorate([
@@ -155,6 +222,18 @@ __decorate([
     (0, mongoose_1.Prop)({ default: 0 }),
     __metadata("design:type", Number)
 ], Product.prototype, "cost_price", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null, trim: true }),
+    __metadata("design:type", String)
+], Product.prototype, "barcode", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null, trim: true }),
+    __metadata("design:type", String)
+], Product.prototype, "sku", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Number, default: 0 }),
+    __metadata("design:type", Number)
+], Product.prototype, "stockCount", void 0);
 exports.Product = Product = __decorate([
     (0, mongoose_1.Schema)({
         timestamps: true,
@@ -187,7 +266,13 @@ exports.ProductSchema = mongoose_1.SchemaFactory.createForClass(Product);
 exports.ProductSchema.index({ tenantId: 1, isDeleted: 1, createdAt: -1 });
 exports.ProductSchema.index({ tenantId: 1, isDeleted: 1, categoryId: 1, inStock: 1, price: 1 });
 exports.ProductSchema.index({ tenantId: 1, isDeleted: 1, title: 1 });
+exports.ProductSchema.index({ tenantId: 1, isDeleted: 1, title_ru: 1 });
+exports.ProductSchema.index({ tenantId: 1, isDeleted: 1, title_en: 1 });
 exports.ProductSchema.index({ tenantId: 1, categoryId: 1 });
 exports.ProductSchema.index({ imageIds: 1 });
+exports.ProductSchema.index({ tenantId: 1, barcode: 1 });
+exports.ProductSchema.index({ tenantId: 1, 'variants.barcode': 1 });
+exports.ProductSchema.index({ tenantId: 1, sku: 1 });
+exports.ProductSchema.index({ tenantId: 1, 'variants.sku': 1 });
 exports.ProductSchema.index({ 'attributes.$**': 1 });
 //# sourceMappingURL=product.schema.js.map

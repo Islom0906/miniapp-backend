@@ -82,6 +82,13 @@ export class TenantAdminController {
     return this.categoryService.importFromExcel(file.buffer, effectiveTenantId);
   }
 
+  @Get('categories/:id')
+  @ApiTags('Tenant Admin - Categories')
+  @ApiOperation({ summary: 'Get category by ID' })
+  async getCategory(@Param('id') id: string) {
+    return this.categoryService.findOne(id);
+  }
+
   @Post('categories')
   @ApiTags('Tenant Admin - Categories')
   @ApiOperation({ summary: 'Create a category' })
@@ -128,8 +135,12 @@ export class TenantAdminController {
 
   @Post('products/import-excel')
   @ApiTags('Tenant Admin - Products')
-  @ApiOperation({ summary: 'Bulk import products from Excel file' })
-  @UseInterceptors(FileInterceptor('file'))
+  @ApiOperation({ summary: 'Bulk import products (with optional embedded images) from Excel file' })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 100 * 1024 * 1024 }, // 100MB for Excel files with embedded product images
+    }),
+  )
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
@@ -239,8 +250,18 @@ export class TenantAdminController {
     return this.orderService.updateOrderItemStatus(id, productId, status);
   }
 
-  // 4. Settings
+  // 4. Settings & Profile
+  @Get('tenant/profile')
+  @Roles('TENANT_ADMIN', 'CASHIER')
+  @ApiTags('Tenant Admin - Settings')
+  @ApiOperation({ summary: 'Get current tenant profile including sales channel and POS settings' })
+  async getTenantProfile(@Req() req: any) {
+    const tenantId = req.user.tenantId;
+    return this.tenantService.findOne(tenantId.toString());
+  }
+
   @Get('settings')
+  @Roles('TENANT_ADMIN', 'CASHIER')
   @ApiTags('Tenant Admin - Settings')
   @ApiOperation({ summary: 'Get current tenant settings including Telegram group status' })
   async getSettings(@Req() req: any) {

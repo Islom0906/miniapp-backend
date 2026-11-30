@@ -15,7 +15,7 @@ export class TenantScopeGuard implements CanActivate {
       return true;
     }
 
-    if (user.role === 'TENANT_ADMIN') {
+    if (user.role === 'TENANT_ADMIN' || user.role === 'CASHIER') {
       if (!user.tenantId) {
         throw new ForbiddenException('Tenant ID is missing in user profile');
       }

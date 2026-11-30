@@ -6,7 +6,11 @@ export declare class Banner {
     linkType: 'product' | 'category';
     linkId: Types.ObjectId;
     title?: string;
+    title_ru?: string;
+    title_en?: string;
     description?: string;
+    description_ru?: string;
+    description_en?: string;
     isActive: boolean;
     displayOrder: number;
     isDeleted?: boolean;
@@ -67,7 +71,43 @@ export declare const BannerSchema: import("mongoose").Schema<Banner, import("mon
     }, "id"> & import("mongoose").HydratedDocumentOverrides<{
         id: string;
     }>>;
+    title_ru?: import("mongoose").SchemaDefinitionProperty<string, Banner, import("mongoose").Document<unknown, {}, Banner, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Banner & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    title_en?: import("mongoose").SchemaDefinitionProperty<string, Banner, import("mongoose").Document<unknown, {}, Banner, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Banner & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>>;
     description?: import("mongoose").SchemaDefinitionProperty<string, Banner, import("mongoose").Document<unknown, {}, Banner, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Banner & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    description_ru?: import("mongoose").SchemaDefinitionProperty<string, Banner, import("mongoose").Document<unknown, {}, Banner, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Banner & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    description_en?: import("mongoose").SchemaDefinitionProperty<string, Banner, import("mongoose").Document<unknown, {}, Banner, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Banner & {
         _id: Types.ObjectId;

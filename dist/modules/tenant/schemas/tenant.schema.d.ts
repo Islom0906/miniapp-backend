@@ -41,13 +41,87 @@ export declare const AdvantageSchema: mongoose.Schema<Advantage, mongoose.Model<
         id: string;
     }>>;
 }, Advantage>;
+export declare class PosSettings {
+    receiptHeader: string;
+    receiptFooter: string;
+    receiptPaperWidth: 58 | 80;
+    allowedPaymentMethods: string[];
+    enableBarcodeScanner: boolean;
+    enableAutoPrintReceipt: boolean;
+}
+export declare const PosSettingsSchema: mongoose.Schema<PosSettings, mongoose.Model<PosSettings, any, any, any, any, any, PosSettings>, {}, {}, {}, {}, mongoose.DefaultSchemaOptions, PosSettings, mongoose.Document<unknown, {}, PosSettings, {
+    id: string;
+}, mongoose.DefaultSchemaOptions> & Omit<PosSettings & {
+    _id: Types.ObjectId;
+} & {
+    __v: number;
+}, "id"> & mongoose.HydratedDocumentOverrides<{
+    id: string;
+}>, {
+    receiptHeader?: mongoose.SchemaDefinitionProperty<string, PosSettings, mongoose.Document<unknown, {}, PosSettings, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<PosSettings & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    receiptFooter?: mongoose.SchemaDefinitionProperty<string, PosSettings, mongoose.Document<unknown, {}, PosSettings, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<PosSettings & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    receiptPaperWidth?: mongoose.SchemaDefinitionProperty<58 | 80, PosSettings, mongoose.Document<unknown, {}, PosSettings, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<PosSettings & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    allowedPaymentMethods?: mongoose.SchemaDefinitionProperty<string[], PosSettings, mongoose.Document<unknown, {}, PosSettings, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<PosSettings & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    enableBarcodeScanner?: mongoose.SchemaDefinitionProperty<boolean, PosSettings, mongoose.Document<unknown, {}, PosSettings, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<PosSettings & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    enableAutoPrintReceipt?: mongoose.SchemaDefinitionProperty<boolean, PosSettings, mongoose.Document<unknown, {}, PosSettings, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<PosSettings & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+}, PosSettings>;
 export type TenantDocument = HydratedDocument<Tenant>;
 export declare class Tenant {
     name: string;
+    salesChannelMode: 'pos_only' | 'online_only' | 'hybrid';
+    posSettings?: PosSettings;
     currency: 'USD' | 'UZS';
     logo?: Types.ObjectId;
     ownerId: Types.ObjectId;
-    botToken: string;
+    botToken?: string;
     botUsername: string;
     subscriptionStatus: 'ACTIVE' | 'PAUSED' | 'EXPIRED';
     ownerName: string;
@@ -85,6 +159,24 @@ export declare const TenantSchema: mongoose.Schema<Tenant, mongoose.Model<Tenant
     id: string;
 }>, {
     name?: mongoose.SchemaDefinitionProperty<string, Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    salesChannelMode?: mongoose.SchemaDefinitionProperty<"pos_only" | "online_only" | "hybrid", Tenant, mongoose.Document<unknown, {}, Tenant, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    posSettings?: mongoose.SchemaDefinitionProperty<PosSettings, Tenant, mongoose.Document<unknown, {}, Tenant, {
         id: string;
     }, mongoose.DefaultSchemaOptions> & Omit<Tenant & {
         _id: Types.ObjectId;

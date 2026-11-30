@@ -23,11 +23,41 @@ __decorate([
     __metadata("design:type", String)
 ], CharacteristicDto.prototype, "key", void 0);
 __decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Characteristic key in Russian', example: 'Цвет', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CharacteristicDto.prototype, "key_ru", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Characteristic key in English', example: 'Color', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CharacteristicDto.prototype, "key_en", void 0);
+__decorate([
     (0, swagger_1.ApiProperty)({ description: 'Characteristic value', example: 'Gold' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CharacteristicDto.prototype, "value", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Characteristic value in Russian', example: 'Золотой', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CharacteristicDto.prototype, "value_ru", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Characteristic value in English', example: 'Gold', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CharacteristicDto.prototype, "value_en", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Characteristic ID', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CharacteristicDto.prototype, "_id", void 0);
 class ProductOptionDto {
 }
 exports.ProductOptionDto = ProductOptionDto;
@@ -38,12 +68,50 @@ __decorate([
     __metadata("design:type", String)
 ], ProductOptionDto.prototype, "name", void 0);
 __decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Option name in Russian', example: 'Цвет', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], ProductOptionDto.prototype, "name_ru", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Option name in English', example: 'Color', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], ProductOptionDto.prototype, "name_en", void 0);
+__decorate([
     (0, swagger_1.ApiProperty)({ description: 'Option values', example: ['Gold', 'Silver'] }),
     (0, class_validator_1.IsArray)(),
     (0, class_validator_1.IsString)({ each: true }),
     (0, class_validator_1.IsNotEmpty)({ each: true }),
     __metadata("design:type", Array)
 ], ProductOptionDto.prototype, "values", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Option values in Russian', example: ['Золотой', 'Серебряный'], required: false }),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsString)({ each: true }),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Array)
+], ProductOptionDto.prototype, "values_ru", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Option values in English', example: ['Gold', 'Silver'], required: false }),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsString)({ each: true }),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Array)
+], ProductOptionDto.prototype, "values_en", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Option ID', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], ProductOptionDto.prototype, "_id", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Option ID string', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], ProductOptionDto.prototype, "id", void 0);
 class ProductVariantDto {
 }
 exports.ProductVariantDto = ProductVariantDto;
@@ -76,6 +144,30 @@ __decorate([
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", Object)
 ], ProductVariantDto.prototype, "attributes", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Barcode of variant', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], ProductVariantDto.prototype, "barcode", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'SKU of variant', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], ProductVariantDto.prototype, "sku", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Stock count of variant', required: false }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], ProductVariantDto.prototype, "stockCount", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Variant ID', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], ProductVariantDto.prototype, "_id", void 0);
 class CreateProductDto {
 }
 exports.CreateProductDto = CreateProductDto;
@@ -97,6 +189,18 @@ __decorate([
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateProductDto.prototype, "title", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Product title in Russian', example: 'iPhone 15 Pro Max', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "title_ru", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Product title in English', example: 'iPhone 15 Pro Max', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "title_en", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ description: 'Price of the product', example: 1200 }),
     (0, class_validator_1.IsNumber)(),
@@ -126,6 +230,18 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], CreateProductDto.prototype, "text", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Product text in Russian', example: 'Описание на русском', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "text_ru", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Product text in English', example: 'Description in English', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "text_en", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
         description: 'Product characteristics as key-value array',
@@ -187,9 +303,33 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Number)
 ], CreateProductDto.prototype, "cost_price", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Barcode of the product', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "barcode", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'SKU of the product', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateProductDto.prototype, "sku", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Stock count of the product', required: false }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], CreateProductDto.prototype, "stockCount", void 0);
 class UpdateProductDto {
 }
 exports.UpdateProductDto = UpdateProductDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Tenant ID', example: '60d0fe4f5311236168a109ca', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateProductDto.prototype, "tenantId", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ description: 'Category ID', example: '60d0fe4f5311236168a109cb', required: false }),
     (0, class_validator_1.IsString)(),
@@ -202,6 +342,18 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], UpdateProductDto.prototype, "title", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Product title in Russian', example: 'iPhone 15 Pro Max', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateProductDto.prototype, "title_ru", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Product title in English', example: 'iPhone 15 Pro Max', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateProductDto.prototype, "title_en", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ description: 'Price of the product', example: 1200, required: false }),
     (0, class_validator_1.IsNumber)(),
@@ -231,6 +383,18 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], UpdateProductDto.prototype, "text", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Product text in Russian', example: 'Описание на русском', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateProductDto.prototype, "text_ru", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Product text in English', example: 'Description in English', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateProductDto.prototype, "text_en", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
         description: 'Product characteristics as key-value array',
@@ -292,6 +456,24 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Number)
 ], UpdateProductDto.prototype, "cost_price", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Barcode of the product', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateProductDto.prototype, "barcode", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'SKU of the product', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateProductDto.prototype, "sku", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Stock count of the product', required: false }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], UpdateProductDto.prototype, "stockCount", void 0);
 class BulkDiscountDto {
 }
 exports.BulkDiscountDto = BulkDiscountDto;

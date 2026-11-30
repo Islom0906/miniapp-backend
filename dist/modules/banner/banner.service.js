@@ -19,6 +19,7 @@ const mongoose_2 = require("mongoose");
 const banner_schema_1 = require("./schemas/banner.schema");
 const product_schema_1 = require("../product/schemas/product.schema");
 const category_schema_1 = require("../category/schemas/category.schema");
+const multilingual_projection_util_1 = require("../../common/utils/multilingual-projection.util");
 let BannerService = class BannerService {
     constructor(bannerModel, productModel, categoryModel) {
         this.bannerModel = bannerModel;
@@ -80,7 +81,7 @@ let BannerService = class BannerService {
             .exec();
         return this.enrichBanners(banners);
     }
-    async findActive(tenantId) {
+    async findActive(tenantId, lang) {
         if (!mongoose_2.Types.ObjectId.isValid(tenantId)) {
             throw new common_1.BadRequestException('Invalid tenant ID');
         }
@@ -90,15 +91,16 @@ let BannerService = class BannerService {
             .sort({ displayOrder: 1, createdAt: -1 })
             .lean()
             .exec();
-        return this.enrichBanners(banners);
+        const enriched = await this.enrichBanners(banners);
+        return enriched.map((b) => (0, multilingual_projection_util_1.localizeObject)(b, lang, [{ field: 'title' }, { field: 'description' }]));
     }
     async findOne(id, tenantId) {
         if (!mongoose_2.Types.ObjectId.isValid(id)) {
             throw new common_1.BadRequestException('Invalid banner ID');
         }
-        const query = { _id: id, isDeleted: { $ne: true } };
-        if (tenantId) {
-            query.tenantId = new mongoose_2.Types.ObjectId(tenantId);
+        const query = { _id: new mongoose_2.Types.ObjectId(id), isDeleted: { $ne: true } };
+        if (tenantId && mongoose_2.Types.ObjectId.isValid(tenantId)) {
+            query.tenantId = { $in: [new mongoose_2.Types.ObjectId(tenantId), tenantId] };
         }
         const banner = await this.bannerModel
             .findOne(query)
@@ -113,12 +115,17 @@ let BannerService = class BannerService {
         if (!mongoose_2.Types.ObjectId.isValid(id)) {
             throw new common_1.BadRequestException('Invalid banner ID');
         }
-        const query = { _id: id, isDeleted: { $ne: true } };
-        if (tenantId) {
-            query.tenantId = new mongoose_2.Types.ObjectId(tenantId);
+        const query = { _id: new mongoose_2.Types.ObjectId(id), isDeleted: { $ne: true } };
+        if (tenantId && mongoose_2.Types.ObjectId.isValid(tenantId)) {
+            query.tenantId = { $in: [new mongoose_2.Types.ObjectId(tenantId), tenantId] };
+        }
+        const { tenantId: _, imageId, ...rest } = updateBannerDto;
+        const updateData = { ...rest };
+        if (imageId) {
+            updateData.imageId = new mongoose_2.Types.ObjectId(imageId);
         }
         const banner = await this.bannerModel
-            .findOneAndUpdate(query, updateBannerDto, { new: true })
+            .findOneAndUpdate(query, { $set: updateData }, { new: true })
             .populate('imageId', 'url name storedName')
             .exec();
         if (!banner) {

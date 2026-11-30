@@ -21,6 +21,8 @@ import {DashboardModule} from './modules/dashboard/dashboard.module';
 import {PartnerModule} from './modules/partner/partner.module';
 import {CommentModule} from './modules/comment/comment.module';
 import {BasketModule} from './modules/basket/basket.module';
+import {PosModule} from './modules/pos/pos.module';
+import {TranslateModule} from './modules/translate/translate.module';
 
 
 @Module({
@@ -57,6 +59,8 @@ import {BasketModule} from './modules/basket/basket.module';
         PartnerModule,
         CommentModule,
         BasketModule,
+        PosModule,
+        TranslateModule,
     ],
     providers: [
         {

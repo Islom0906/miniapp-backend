@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Put, Patch, Delete, Body, Param, Query, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { TenantService } from './tenant.service';
 import { CreateTenantWithAdminDto, UpdateTenantWithAdminDto } from './dto/create-tenant.dto';
+import { UpdateSalesChannelDto } from './dto/update-sales-channel.dto';
 import { Roles } from '../../auth/decorators/roles.decorator';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { JwtAuthGuard } from '../../auth/guards/jwt.guard';
@@ -57,6 +58,15 @@ export class SuperAdminController {
     @Body() dto: UpdateTenantWithAdminDto,
   ) {
     return this.tenantService.updateWithAdmin(id, dto);
+  }
+
+  @Put('tenants/:id/sales-channel')
+  @ApiOperation({ summary: 'Update tenant sales channel mode (pos_only, online_only, hybrid)' })
+  async updateSalesChannel(
+    @Param('id') id: string,
+    @Body() dto: UpdateSalesChannelDto,
+  ) {
+    return this.tenantService.updateSalesChannel(id, dto.salesChannelMode);
   }
 
   @Delete('tenants/:id')

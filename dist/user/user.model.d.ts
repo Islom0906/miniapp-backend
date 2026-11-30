@@ -1,5 +1,47 @@
 import mongoose, { HydratedDocument, Types } from 'mongoose';
 import { RoleUser } from './user.interface';
+export declare class CashierPermissions {
+    canDiscount: boolean;
+    canRefund: boolean;
+    canCloseShift: boolean;
+}
+export declare const CashierPermissionsSchema: mongoose.Schema<CashierPermissions, mongoose.Model<CashierPermissions, any, any, any, any, any, CashierPermissions>, {}, {}, {}, {}, mongoose.DefaultSchemaOptions, CashierPermissions, mongoose.Document<unknown, {}, CashierPermissions, {
+    id: string;
+}, mongoose.DefaultSchemaOptions> & Omit<CashierPermissions & {
+    _id: Types.ObjectId;
+} & {
+    __v: number;
+}, "id"> & mongoose.HydratedDocumentOverrides<{
+    id: string;
+}>, {
+    canDiscount?: mongoose.SchemaDefinitionProperty<boolean, CashierPermissions, mongoose.Document<unknown, {}, CashierPermissions, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<CashierPermissions & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    canRefund?: mongoose.SchemaDefinitionProperty<boolean, CashierPermissions, mongoose.Document<unknown, {}, CashierPermissions, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<CashierPermissions & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    canCloseShift?: mongoose.SchemaDefinitionProperty<boolean, CashierPermissions, mongoose.Document<unknown, {}, CashierPermissions, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<CashierPermissions & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+}, CashierPermissions>;
 export type UserDocument = HydratedDocument<User>;
 export declare class User {
     tenantId: Types.ObjectId;
@@ -8,6 +50,7 @@ export declare class User {
     password: string;
     fullName: string;
     role: RoleUser;
+    cashierPermissions?: CashierPermissions;
     isActive: boolean;
     phone: string;
     address: string;
@@ -68,6 +111,15 @@ export declare const UserSchema: mongoose.Schema<User, mongoose.Model<User, any,
         id: string;
     }>>;
     role?: mongoose.SchemaDefinitionProperty<RoleUser, User, mongoose.Document<unknown, {}, User, {
+        id: string;
+    }, mongoose.DefaultSchemaOptions> & Omit<User & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & mongoose.HydratedDocumentOverrides<{
+        id: string;
+    }>>;
+    cashierPermissions?: mongoose.SchemaDefinitionProperty<CashierPermissions, User, mongoose.Document<unknown, {}, User, {
         id: string;
     }, mongoose.DefaultSchemaOptions> & Omit<User & {
         _id: Types.ObjectId;

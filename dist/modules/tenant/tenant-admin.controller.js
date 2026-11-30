@@ -53,6 +53,9 @@ let TenantAdminController = class TenantAdminController {
         const effectiveTenantId = queryTenantId || bodyTenantId || req.user?.tenantId?.toString();
         return this.categoryService.importFromExcel(file.buffer, effectiveTenantId);
     }
+    async getCategory(id) {
+        return this.categoryService.findOne(id);
+    }
     async createCategory(dto) {
         return this.categoryService.create(dto);
     }
@@ -108,6 +111,10 @@ let TenantAdminController = class TenantAdminController {
     }
     async updateOrderItemStatus(id, productId, status) {
         return this.orderService.updateOrderItemStatus(id, productId, status);
+    }
+    async getTenantProfile(req) {
+        const tenantId = req.user.tenantId;
+        return this.tenantService.findOne(tenantId.toString());
     }
     async getSettings(req) {
         const tenantId = req.user.tenantId;
@@ -188,6 +195,15 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], TenantAdminController.prototype, "importCategoriesExcel", null);
 __decorate([
+    (0, common_1.Get)('categories/:id'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Categories'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get category by ID' }),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], TenantAdminController.prototype, "getCategory", null);
+__decorate([
     (0, common_1.Post)('categories'),
     (0, swagger_1.ApiTags)('Tenant Admin - Categories'),
     (0, swagger_1.ApiOperation)({ summary: 'Create a category' }),
@@ -238,8 +254,10 @@ __decorate([
 __decorate([
     (0, common_1.Post)('products/import-excel'),
     (0, swagger_1.ApiTags)('Tenant Admin - Products'),
-    (0, swagger_1.ApiOperation)({ summary: 'Bulk import products from Excel file' }),
-    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
+    (0, swagger_1.ApiOperation)({ summary: 'Bulk import products (with optional embedded images) from Excel file' }),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file', {
+        limits: { fileSize: 100 * 1024 * 1024 },
+    })),
     (0, swagger_1.ApiConsumes)('multipart/form-data'),
     (0, swagger_1.ApiBody)({
         schema: {
@@ -359,7 +377,18 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], TenantAdminController.prototype, "updateOrderItemStatus", null);
 __decorate([
+    (0, common_1.Get)('tenant/profile'),
+    (0, roles_decorator_1.Roles)('TENANT_ADMIN', 'CASHIER'),
+    (0, swagger_1.ApiTags)('Tenant Admin - Settings'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get current tenant profile including sales channel and POS settings' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], TenantAdminController.prototype, "getTenantProfile", null);
+__decorate([
     (0, common_1.Get)('settings'),
+    (0, roles_decorator_1.Roles)('TENANT_ADMIN', 'CASHIER'),
     (0, swagger_1.ApiTags)('Tenant Admin - Settings'),
     (0, swagger_1.ApiOperation)({ summary: 'Get current tenant settings including Telegram group status' }),
     __param(0, (0, common_1.Req)()),

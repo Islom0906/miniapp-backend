@@ -33,18 +33,32 @@ let FileService = class FileService {
         if (!media || media.length === 0) {
             throw new common_1.BadRequestException('File yuborilmadi');
         }
+        return this.uploadBuffers(media.map((file) => ({
+            buffer: file.buffer,
+            originalName: file.originalname,
+        })));
+    }
+    async uploadBuffers(items) {
+        if (!items || items.length === 0) {
+            return [];
+        }
         await (0, fs_extra_1.ensureDir)(`${app_root_path_1.path}/medias`);
-        const saveFiles = await Promise.all(media.map(async (file) => {
-            const storedName = this.getUniqueFileName(file.originalname);
-            await (0, fs_extra_1.writeFile)(`${app_root_path_1.path}/medias/${storedName}`, file.buffer);
-            const saveFileDb = await this.fileModel.create({
-                url: `/medias/${storedName}`,
-                name: file.originalname,
-                storedName: storedName
-            });
-            return saveFileDb;
-        }));
-        return saveFiles;
+        const savedFiles = [];
+        const CHUNK_SIZE = 20;
+        for (let i = 0; i < items.length; i += CHUNK_SIZE) {
+            const chunk = items.slice(i, i + CHUNK_SIZE);
+            const chunkResults = await Promise.all(chunk.map(async (item) => {
+                const storedName = this.getUniqueFileName(item.originalName);
+                await (0, fs_extra_1.writeFile)(`${app_root_path_1.path}/medias/${storedName}`, item.buffer);
+                return this.fileModel.create({
+                    url: `/medias/${storedName}`,
+                    name: item.originalName,
+                    storedName,
+                });
+            }));
+            savedFiles.push(...chunkResults);
+        }
+        return savedFiles;
     }
     getUniqueFileName(originalName) {
         const ext = path.extname(originalName);

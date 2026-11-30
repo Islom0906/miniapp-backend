@@ -15,6 +15,33 @@ export class Advantage {
 
 export const AdvantageSchema = SchemaFactory.createForClass(Advantage);
 
+@Schema({ _id: false })
+export class PosSettings {
+  @Prop({ type: String, default: "Do'konimizga xush kelibsiz!" })
+  receiptHeader: string;
+
+  @Prop({ type: String, default: "Xaridingiz uchun rahmat! Qaytarish 14 kun ichida." })
+  receiptFooter: string;
+
+  @Prop({ type: Number, enum: [58, 80], default: 58 })
+  receiptPaperWidth: 58 | 80;
+
+  @Prop({
+    type: [String],
+    enum: ['CASH', 'CARD', 'QR', 'SPLIT'],
+    default: ['CASH', 'CARD', 'QR', 'SPLIT'],
+  })
+  allowedPaymentMethods: string[];
+
+  @Prop({ type: Boolean, default: true })
+  enableBarcodeScanner: boolean;
+
+  @Prop({ type: Boolean, default: true })
+  enableAutoPrintReceipt: boolean;
+}
+
+export const PosSettingsSchema = SchemaFactory.createForClass(PosSettings);
+
 export type TenantDocument = HydratedDocument<Tenant>;
 
 @Schema({
@@ -34,6 +61,12 @@ export class Tenant {
   @Prop({ required: true })
   name: string;
 
+  @Prop({ type: String, enum: ['pos_only', 'online_only', 'hybrid'], default: 'hybrid', index: true })
+  salesChannelMode: 'pos_only' | 'online_only' | 'hybrid';
+
+  @Prop({ type: PosSettingsSchema, default: () => ({}) })
+  posSettings?: PosSettings;
+
   @Prop({ type: String, enum: ['USD', 'UZS'], default: 'UZS' })
   currency: 'USD' | 'UZS';
 
@@ -43,8 +76,8 @@ export class Tenant {
   @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true })
   ownerId: Types.ObjectId;
 
-  @Prop({ required: true })
-  botToken: string;
+  @Prop({ required: false, default: null })
+  botToken?: string;
 
   @Prop({ required: false, default: null })
   botUsername: string;

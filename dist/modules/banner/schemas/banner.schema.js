@@ -62,12 +62,44 @@ __decorate([
 ], Banner.prototype, "title", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
+        description: 'Banner title in Russian (optional)',
+        required: false,
+    }),
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], Banner.prototype, "title_ru", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Banner title in English (optional)',
+        required: false,
+    }),
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], Banner.prototype, "title_en", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
         description: 'Banner description (optional)',
         required: false,
     }),
     (0, mongoose_1.Prop)({ type: String }),
     __metadata("design:type", String)
 ], Banner.prototype, "description", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Banner description in Russian (optional)',
+        required: false,
+    }),
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], Banner.prototype, "description_ru", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Banner description in English (optional)',
+        required: false,
+    }),
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null }),
+    __metadata("design:type", String)
+], Banner.prototype, "description_en", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
         description: 'Whether the banner is active',

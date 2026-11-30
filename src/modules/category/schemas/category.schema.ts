@@ -8,8 +8,20 @@ export class CategoryFilter {
   @Prop({ required: true })
   key: string;
 
+  @Prop({ type: String, required: false, default: null })
+  key_ru?: string;
+
+  @Prop({ type: String, required: false, default: null })
+  key_en?: string;
+
   @Prop({ type: [String], default: [] })
   values: string[];
+
+  @Prop({ type: [String], default: [], required: false })
+  values_ru?: string[];
+
+  @Prop({ type: [String], default: [], required: false })
+  values_en?: string[];
 }
 
 @Schema({
@@ -31,6 +43,12 @@ export class Category {
 
   @Prop({ required: true })
   name: string;
+
+  @Prop({ type: String, required: false, default: null })
+  name_ru?: string;
+
+  @Prop({ type: String, required: false, default: null })
+  name_en?: string;
 
   @Prop({ type: [CategoryFilter], default: [] })
   filters: CategoryFilter[];

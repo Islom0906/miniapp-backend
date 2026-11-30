@@ -103,6 +103,13 @@ __decorate([
     __metadata("design:type", String)
 ], CreateTenantDto.prototype, "currency", void 0);
 __decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Sales channel mode', example: 'hybrid', required: false, enum: ['pos_only', 'online_only', 'hybrid'] }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)(['pos_only', 'online_only', 'hybrid']),
+    __metadata("design:type", String)
+], CreateTenantDto.prototype, "salesChannelMode", void 0);
+__decorate([
     (0, swagger_1.ApiProperty)({ description: 'Theme modes', example: 'light', required: false }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsOptional)(),
@@ -168,7 +175,12 @@ __decorate([
 ], CreateTenantWithAdminDto.prototype, "password", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsNotEmpty)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateTenantWithAdminDto.prototype, "salesChannelMode", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], CreateTenantWithAdminDto.prototype, "botToken", void 0);
 __decorate([
@@ -292,6 +304,13 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], UpdateTenantDto.prototype, "subscriptionStatus", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Sales channel mode', example: 'hybrid', required: false, enum: ['pos_only', 'online_only', 'hybrid'] }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)(['pos_only', 'online_only', 'hybrid']),
+    __metadata("design:type", String)
+], UpdateTenantDto.prototype, "salesChannelMode", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ description: 'About the store', example: 'We sell the best flowers in Tashkent', required: false }),
     (0, class_validator_1.IsString)(),
@@ -430,6 +449,13 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], UpdateTenantWithAdminDto.prototype, "password", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Sales channel mode', example: 'hybrid', required: false, enum: ['pos_only', 'online_only', 'hybrid'] }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)(['pos_only', 'online_only', 'hybrid']),
+    __metadata("design:type", String)
+], UpdateTenantWithAdminDto.prototype, "salesChannelMode", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsOptional)(),

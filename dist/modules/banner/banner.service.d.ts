@@ -11,7 +11,7 @@ export declare class BannerService {
     create(createBannerDto: CreateBannerDto): Promise<Banner>;
     private enrichBanners;
     findAll(tenantId: string): Promise<any[]>;
-    findActive(tenantId: string): Promise<any[]>;
+    findActive(tenantId: string, lang?: string): Promise<any[]>;
     findOne(id: string, tenantId?: string): Promise<Banner>;
     update(id: string, updateBannerDto: UpdateBannerDto, tenantId?: string): Promise<Banner>;
     remove(id: string, tenantId?: string): Promise<Banner>;

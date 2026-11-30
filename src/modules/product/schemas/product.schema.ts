@@ -26,6 +26,15 @@ export class ProductVariant {
   @Prop({ type: Boolean, default: true })
   inStock?: boolean;
 
+  @Prop({ type: String, required: false, default: null, trim: true })
+  barcode?: string;
+
+  @Prop({ type: String, required: false, default: null, trim: true })
+  sku?: string;
+
+  @Prop({ type: Number, default: 0 })
+  stockCount: number;
+
   @Prop({ type: Map, of: String, default: {} })
   attributes: Map<string, string>;
 }
@@ -45,10 +54,44 @@ export class ProductOption {
   @Prop({ required: true })
   name: string;
 
+  @Prop({ type: String, required: false, default: null })
+  name_ru?: string;
+
+  @Prop({ type: String, required: false, default: null })
+  name_en?: string;
+
   @Prop({ type: [String], default: [] })
   values: string[];
+
+  @Prop({ type: [String], default: [], required: false })
+  values_ru?: string[];
+
+  @Prop({ type: [String], default: [], required: false })
+  values_en?: string[];
 }
 export const ProductOptionSchema = SchemaFactory.createForClass(ProductOption);
+
+@Schema({ _id: false })
+export class Characteristic {
+  @Prop({ required: true })
+  key: string;
+
+  @Prop({ type: String, required: false, default: null })
+  key_ru?: string;
+
+  @Prop({ type: String, required: false, default: null })
+  key_en?: string;
+
+  @Prop({ required: true })
+  value: string;
+
+  @Prop({ type: String, required: false, default: null })
+  value_ru?: string;
+
+  @Prop({ type: String, required: false, default: null })
+  value_en?: string;
+}
+export const CharacteristicSchema = SchemaFactory.createForClass(Characteristic);
 
 @Schema({
   timestamps: true,
@@ -88,6 +131,12 @@ export class Product {
   @Prop({ required: true })
   title: string;
 
+  @Prop({ type: String, required: false, default: null })
+  title_ru?: string;
+
+  @Prop({ type: String, required: false, default: null })
+  title_en?: string;
+
   @Prop({ required: true })
   price: number;
 
@@ -97,16 +146,14 @@ export class Product {
   @Prop({ required: false })
   text?: string;
 
-  @Prop({
-    type: [
-      {
-        key: { type: String, required: true },
-        value: { type: String, required: true },
-      },
-    ],
-    default: [],
-  })
-  characteristics?: { key: string; value: string }[];
+  @Prop({ type: String, required: false, default: null })
+  text_ru?: string;
+
+  @Prop({ type: String, required: false, default: null })
+  text_en?: string;
+
+  @Prop({ type: [CharacteristicSchema], default: [] })
+  characteristics?: Characteristic[];
 
   @Prop({ type: [ProductOptionSchema], default: [] })
   options?: ProductOption[];
@@ -137,6 +184,15 @@ export class Product {
 
   @Prop({ default: 0 })
   cost_price?: number;
+
+  @Prop({ type: String, required: false, default: null, trim: true })
+  barcode?: string;
+
+  @Prop({ type: String, required: false, default: null, trim: true })
+  sku?: string;
+
+  @Prop({ type: Number, default: 0 })
+  stockCount: number;
 }
 
 export const ProductSchema = SchemaFactory.createForClass(Product);
@@ -145,8 +201,16 @@ export const ProductSchema = SchemaFactory.createForClass(Product);
 ProductSchema.index({ tenantId: 1, isDeleted: 1, createdAt: -1 });
 ProductSchema.index({ tenantId: 1, isDeleted: 1, categoryId: 1, inStock: 1, price: 1 });
 ProductSchema.index({ tenantId: 1, isDeleted: 1, title: 1 });
+ProductSchema.index({ tenantId: 1, isDeleted: 1, title_ru: 1 });
+ProductSchema.index({ tenantId: 1, isDeleted: 1, title_en: 1 });
 ProductSchema.index({ tenantId: 1, categoryId: 1 });
 ProductSchema.index({ imageIds: 1 });
+
+// POS Barcode and SKU indexes
+ProductSchema.index({ tenantId: 1, barcode: 1 });
+ProductSchema.index({ tenantId: 1, 'variants.barcode': 1 });
+ProductSchema.index({ tenantId: 1, sku: 1 });
+ProductSchema.index({ tenantId: 1, 'variants.sku': 1 });
 
 // Ensure wildcard index on dynamic attributes for high-performance key-value matching
 ProductSchema.index({ 'attributes.$**': 1 });

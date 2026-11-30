@@ -8,6 +8,7 @@ import { Tenant, TenantSchema } from '../tenant/schemas/tenant.schema';
 import { Client, ClientSchema } from '../client/schemas/client.schema';
 import { ClientModule } from '../client/client.module';
 import { TelegramModule } from '../telegram/telegram.module';
+import { FileModule } from '../../file/file.module';
 
 import { Category, CategorySchema } from '../category/schemas/category.schema';
 
@@ -22,6 +23,7 @@ import { Category, CategorySchema } from '../category/schemas/category.schema';
     ]),
     ClientModule,
     TelegramModule,
+    FileModule,
   ],
   controllers: [ProductPublicController],
   providers: [ProductService],

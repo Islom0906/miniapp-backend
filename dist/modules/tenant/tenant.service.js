@@ -37,6 +37,9 @@ let TenantService = TenantService_1 = class TenantService {
         this.logger = new common_1.Logger(TenantService_1.name);
     }
     async onApplicationBootstrap() {
+        void this.syncWebhooksInBackground();
+    }
+    async syncWebhooksInBackground() {
         try {
             const tenants = await this.tenantModel.find({
                 botToken: { $exists: true, $ne: null },
@@ -95,6 +98,7 @@ let TenantService = TenantService_1 = class TenantService {
             name: dto.storeName,
             ownerId: newUser._id,
             ownerName: dto.ownerName,
+            salesChannelMode: dto.salesChannelMode || 'hybrid',
             botToken: dto.botToken,
             botUsername: dto.botUsername || null,
             ownerChatId: dto.ownerChatId || null,
@@ -171,6 +175,9 @@ let TenantService = TenantService_1 = class TenantService {
         const originalToken = tenant.botToken;
         if (dto.storeName !== undefined) {
             tenant.name = dto.storeName;
+        }
+        if (dto.salesChannelMode !== undefined) {
+            tenant.salesChannelMode = dto.salesChannelMode;
         }
         if (dto.ownerName !== undefined) {
             tenant.ownerName = dto.ownerName;
@@ -384,6 +391,7 @@ let TenantService = TenantService_1 = class TenantService {
                 ownerName: tenant.ownerName,
                 botUsername: tenant.botUsername,
                 subscriptionStatus: tenant.subscriptionStatus,
+                salesChannelMode: tenant.salesChannelMode || 'hybrid',
                 createdAt: tenant.createdAt,
                 stats: {
                     totalRevenue: oStats.totalRevenue,
@@ -418,6 +426,7 @@ let TenantService = TenantService_1 = class TenantService {
                 ownerName: tenant.ownerName,
                 botUsername: tenant.botUsername,
                 subscriptionStatus: tenant.subscriptionStatus,
+                salesChannelMode: tenant.salesChannelMode || 'hybrid',
                 createdAt: tenant.createdAt,
             },
             dashboard: dashboardStats,
@@ -571,6 +580,16 @@ let TenantService = TenantService_1 = class TenantService {
             results,
             message: 'Test bildirishnomasi yuborildi',
         };
+    }
+    async updateSalesChannel(id, salesChannelMode) {
+        if (!mongoose_2.Types.ObjectId.isValid(id)) {
+            throw new common_1.BadRequestException('Invalid Tenant ID format');
+        }
+        const tenant = await this.tenantModel.findOneAndUpdate({ _id: id, isDeleted: { $ne: true } }, { $set: { salesChannelMode } }, { new: true });
+        if (!tenant) {
+            throw new common_1.NotFoundException(`Tenant with ID "${id}" not found`);
+        }
+        return tenant;
     }
 };
 exports.TenantService = TenantService;

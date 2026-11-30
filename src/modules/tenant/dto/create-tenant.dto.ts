@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, IsNumber, IsEmail, IsMongoId, IsArray, ValidateNested } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsNumber, IsEmail, IsMongoId, IsArray, ValidateNested, IsIn } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -74,6 +74,12 @@ export class CreateTenantDto {
   @IsOptional()
   currency?: 'USD' | 'UZS';
 
+  @ApiProperty({ description: 'Sales channel mode', example: 'hybrid', required: false, enum: ['pos_only', 'online_only', 'hybrid'] })
+  @IsString()
+  @IsOptional()
+  @IsIn(['pos_only', 'online_only', 'hybrid'])
+  salesChannelMode?: 'pos_only' | 'online_only' | 'hybrid';
+
   @ApiProperty({ description: 'Theme modes', example: 'light', required: false })
   @IsString()
   @IsOptional()
@@ -127,8 +133,12 @@ export class CreateTenantWithAdminDto {
   password?: string;
 
   @IsString()
-  @IsNotEmpty()
-  botToken: string;
+  @IsOptional()
+  salesChannelMode?: 'pos_only' | 'online_only' | 'hybrid';
+
+  @IsString()
+  @IsOptional()
+  botToken?: string;
 
   @IsString()
   @IsOptional()
@@ -227,6 +237,12 @@ export class UpdateTenantDto {
   @IsString()
   @IsOptional()
   subscriptionStatus?: 'ACTIVE' | 'PAUSED' | 'EXPIRED';
+
+  @ApiProperty({ description: 'Sales channel mode', example: 'hybrid', required: false, enum: ['pos_only', 'online_only', 'hybrid'] })
+  @IsString()
+  @IsOptional()
+  @IsIn(['pos_only', 'online_only', 'hybrid'])
+  salesChannelMode?: 'pos_only' | 'online_only' | 'hybrid';
 
   @ApiProperty({ description: 'About the store', example: 'We sell the best flowers in Tashkent', required: false })
   @IsString()
@@ -341,6 +357,12 @@ export class UpdateTenantWithAdminDto {
   @IsString()
   @IsOptional()
   password?: string;
+
+  @ApiProperty({ description: 'Sales channel mode', example: 'hybrid', required: false, enum: ['pos_only', 'online_only', 'hybrid'] })
+  @IsString()
+  @IsOptional()
+  @IsIn(['pos_only', 'online_only', 'hybrid'])
+  salesChannelMode?: 'pos_only' | 'online_only' | 'hybrid';
 
   @IsString()
   @IsOptional()

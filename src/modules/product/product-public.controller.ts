@@ -16,6 +16,7 @@ export class ProductPublicController {
   @ApiQuery({ name: 'search', required: false, description: 'Optional search text to filter by product title' })
   @ApiQuery({ name: 'page', required: false, description: 'Optional page number (default: 1)' })
   @ApiQuery({ name: 'limit', required: false, description: 'Optional limit of results per page (default: 10)' })
+  @ApiQuery({ name: 'lang', required: false, enum: ['uz', 'ru', 'en'], description: 'Optional language code (default: uz)' })
   async findAll(
     @Query('tenantId') tenantId: string,
     @Query('categoryId') categoryId?: string,
@@ -24,6 +25,7 @@ export class ProductPublicController {
     @Query('search') search?: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
+    @Query('lang') lang?: string,
     @Query() allQueries?: Record<string, string>,
   ) {
     if (!tenantId) {
@@ -38,7 +40,8 @@ export class ProductPublicController {
       maxPrice: ____, 
       search: _____, 
       page: ______, 
-      limit: _______, 
+      limit: _______,
+      lang: ________,
       ...filters 
     } = allQueries || {};
 
@@ -52,6 +55,7 @@ export class ProductPublicController {
       page ? Number(page) : undefined,
       limit ? Number(limit) : undefined,
       true, // only return in-stock products
+      lang,
     );
   }
 
@@ -86,7 +90,8 @@ export class ProductPublicController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Retrieve a single product by ID (Storefront)' })
-  findOne(@Param('id') id: string) {
-    return this.productService.findOne(id);
+  @ApiQuery({ name: 'lang', required: false, enum: ['uz', 'ru', 'en'], description: 'Optional language code (default: uz)' })
+  findOne(@Param('id') id: string, @Query('lang') lang?: string) {
+    return this.productService.findOne(id, lang);
   }
 }

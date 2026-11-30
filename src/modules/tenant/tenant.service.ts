@@ -26,6 +26,11 @@ export class TenantService implements OnApplicationBootstrap {
   ) {}
 
   async onApplicationBootstrap() {
+    // Non-blocking background sync so server startup is instantaneous and not stalled by Telegram API latency
+    void this.syncWebhooksInBackground();
+  }
+
+  private async syncWebhooksInBackground() {
     try {
       const tenants = await this.tenantModel.find({
         botToken: { $exists: true, $ne: null },
@@ -99,6 +104,7 @@ export class TenantService implements OnApplicationBootstrap {
       name: dto.storeName,
       ownerId: newUser._id,
       ownerName: dto.ownerName,
+      salesChannelMode: dto.salesChannelMode || 'hybrid',
       botToken: dto.botToken,
       botUsername: dto.botUsername || null,
       ownerChatId: dto.ownerChatId || null,
@@ -194,6 +200,9 @@ export class TenantService implements OnApplicationBootstrap {
     
     if (dto.storeName !== undefined) {
       tenant.name = dto.storeName;
+    }
+    if (dto.salesChannelMode !== undefined) {
+      tenant.salesChannelMode = dto.salesChannelMode;
     }
     if (dto.ownerName !== undefined) {
       tenant.ownerName = dto.ownerName;
@@ -443,6 +452,7 @@ export class TenantService implements OnApplicationBootstrap {
         ownerName: tenant.ownerName,
         botUsername: tenant.botUsername,
         subscriptionStatus: tenant.subscriptionStatus,
+        salesChannelMode: tenant.salesChannelMode || 'hybrid',
         createdAt: tenant.createdAt,
         stats: {
           totalRevenue: oStats.totalRevenue,
@@ -491,6 +501,7 @@ export class TenantService implements OnApplicationBootstrap {
         ownerName: tenant.ownerName,
         botUsername: tenant.botUsername,
         subscriptionStatus: tenant.subscriptionStatus,
+        salesChannelMode: tenant.salesChannelMode || 'hybrid',
         createdAt: tenant.createdAt,
       },
       dashboard: dashboardStats,
@@ -680,5 +691,20 @@ export class TenantService implements OnApplicationBootstrap {
       results,
       message: 'Test bildirishnomasi yuborildi',
     };
+  }
+
+  async updateSalesChannel(id: string, salesChannelMode: 'pos_only' | 'online_only' | 'hybrid'): Promise<TenantDocument> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid Tenant ID format');
+    }
+    const tenant = await this.tenantModel.findOneAndUpdate(
+      { _id: id, isDeleted: { $ne: true } },
+      { $set: { salesChannelMode } },
+      { new: true },
+    );
+    if (!tenant) {
+      throw new NotFoundException(`Tenant with ID "${id}" not found`);
+    }
+    return tenant;
   }
 }

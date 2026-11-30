@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.OrderSchema = exports.Order = exports.OrderItem = exports.DeliveryType = exports.OrderItemStatus = exports.OrderStatus = void 0;
+exports.OrderSchema = exports.Order = exports.OrderItem = exports.PaymentBreakdownSchema = exports.PaymentBreakdown = exports.DeliveryType = exports.OrderItemStatus = exports.OrderStatus = void 0;
 const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
 var OrderStatus;
@@ -32,6 +32,29 @@ var DeliveryType;
     DeliveryType["DELIVERY"] = "DELIVERY";
     DeliveryType["PICKUP"] = "PICKUP";
 })(DeliveryType || (exports.DeliveryType = DeliveryType = {}));
+let PaymentBreakdown = class PaymentBreakdown {
+};
+exports.PaymentBreakdown = PaymentBreakdown;
+__decorate([
+    (0, mongoose_1.Prop)({ default: 0 }),
+    __metadata("design:type", Number)
+], PaymentBreakdown.prototype, "cash", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ default: 0 }),
+    __metadata("design:type", Number)
+], PaymentBreakdown.prototype, "card", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ default: 0 }),
+    __metadata("design:type", Number)
+], PaymentBreakdown.prototype, "qr", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ default: 0 }),
+    __metadata("design:type", Number)
+], PaymentBreakdown.prototype, "change", void 0);
+exports.PaymentBreakdown = PaymentBreakdown = __decorate([
+    (0, mongoose_1.Schema)({ _id: false })
+], PaymentBreakdown);
+exports.PaymentBreakdownSchema = mongoose_1.SchemaFactory.createForClass(PaymentBreakdown);
 let OrderItem = class OrderItem {
 };
 exports.OrderItem = OrderItem;
@@ -60,6 +83,18 @@ __decorate([
     __metadata("design:type", Number)
 ], OrderItem.prototype, "cost_price", void 0);
 __decorate([
+    (0, mongoose_1.Prop)({ type: String, enum: ['percentage', 'amount'], required: false }),
+    __metadata("design:type", String)
+], OrderItem.prototype, "discountType", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Number, required: false, default: 0 }),
+    __metadata("design:type", Number)
+], OrderItem.prototype, "discountValue", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Number, required: false, default: 0 }),
+    __metadata("design:type", Number)
+], OrderItem.prototype, "discountAmount", void 0);
+__decorate([
     (0, mongoose_1.Prop)({ type: String, enum: OrderItemStatus, default: OrderItemStatus.PENDING }),
     __metadata("design:type", String)
 ], OrderItem.prototype, "status", void 0);
@@ -74,9 +109,53 @@ __decorate([
     __metadata("design:type", mongoose_2.Types.ObjectId)
 ], Order.prototype, "tenantId", void 0);
 __decorate([
-    (0, mongoose_1.Prop)({ type: mongoose_2.Types.ObjectId, ref: 'Client', required: true, index: true }),
+    (0, mongoose_1.Prop)({ type: mongoose_2.Types.ObjectId, ref: 'Client', required: false, default: null, index: true }),
     __metadata("design:type", mongoose_2.Types.ObjectId)
 ], Order.prototype, "clientId", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, enum: ['online', 'pos'], default: 'online', index: true }),
+    __metadata("design:type", String)
+], Order.prototype, "channel", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: mongoose_2.Types.ObjectId, ref: 'PosRegister', required: false, default: null }),
+    __metadata("design:type", mongoose_2.Types.ObjectId)
+], Order.prototype, "registerId", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: mongoose_2.Types.ObjectId, ref: 'PosShift', required: false, default: null, index: true }),
+    __metadata("design:type", mongoose_2.Types.ObjectId)
+], Order.prototype, "posShiftId", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: mongoose_2.Types.ObjectId, ref: 'User', required: false, default: null, index: true }),
+    __metadata("design:type", mongoose_2.Types.ObjectId)
+], Order.prototype, "cashierId", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, required: false, default: null, index: true }),
+    __metadata("design:type", String)
+], Order.prototype, "receiptNumber", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, enum: ['CASH', 'CARD', 'QR', 'SPLIT'], default: 'CASH' }),
+    __metadata("design:type", String)
+], Order.prototype, "paymentMethod", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: exports.PaymentBreakdownSchema, default: () => ({}) }),
+    __metadata("design:type", PaymentBreakdown)
+], Order.prototype, "paymentBreakdown", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: String, enum: ['percentage', 'amount'], required: false }),
+    __metadata("design:type", String)
+], Order.prototype, "cartDiscountType", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Number, default: 0 }),
+    __metadata("design:type", Number)
+], Order.prototype, "cartDiscountValue", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Number, default: 0 }),
+    __metadata("design:type", Number)
+], Order.prototype, "cartDiscountAmount", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Number, default: 0 }),
+    __metadata("design:type", Number)
+], Order.prototype, "totalDiscount", void 0);
 __decorate([
     (0, mongoose_1.Prop)({ type: [OrderItem], required: true }),
     __metadata("design:type", Array)
@@ -140,6 +219,9 @@ exports.OrderSchema = mongoose_1.SchemaFactory.createForClass(Order);
 exports.OrderSchema.index({ tenantId: 1, orderId: 1 }, { unique: true });
 exports.OrderSchema.index({ tenantId: 1, isDeleted: 1, createdAt: -1 });
 exports.OrderSchema.index({ tenantId: 1, isDeleted: 1, status: 1, createdAt: -1 });
+exports.OrderSchema.index({ tenantId: 1, channel: 1, createdAt: -1 });
+exports.OrderSchema.index({ tenantId: 1, posShiftId: 1 });
+exports.OrderSchema.index({ tenantId: 1, receiptNumber: 1 });
 exports.OrderSchema.index({ clientId: 1, isDeleted: 1, createdAt: -1 });
 exports.OrderSchema.index({ 'items.productId': 1 });
 //# sourceMappingURL=order.schema.js.map

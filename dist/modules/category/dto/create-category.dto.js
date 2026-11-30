@@ -23,11 +23,43 @@ __decorate([
     __metadata("design:type", String)
 ], CategoryFilterDto.prototype, "key", void 0);
 __decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Filter key name in Russian', example: 'ОЗУ', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CategoryFilterDto.prototype, "key_ru", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Filter key name in English', example: 'RAM', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CategoryFilterDto.prototype, "key_en", void 0);
+__decorate([
     (0, swagger_1.ApiProperty)({ description: 'List of allowed values for the filter', example: ['8GB', '16GB'] }),
     (0, class_validator_1.IsArray)(),
     (0, class_validator_1.IsString)({ each: true }),
     __metadata("design:type", Array)
 ], CategoryFilterDto.prototype, "values", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'List of allowed values in Russian', example: ['8ГБ', '16ГБ'], required: false }),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsString)({ each: true }),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Array)
+], CategoryFilterDto.prototype, "values_ru", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'List of allowed values in English', example: ['8GB', '16GB'], required: false }),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsString)({ each: true }),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Array)
+], CategoryFilterDto.prototype, "values_en", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Filter ID', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CategoryFilterDto.prototype, "_id", void 0);
 class CreateCategoryDto {
 }
 exports.CreateCategoryDto = CreateCategoryDto;
@@ -43,6 +75,18 @@ __decorate([
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateCategoryDto.prototype, "name", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Category name in Russian', example: 'Ноутбуки', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateCategoryDto.prototype, "name_ru", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Category name in English', example: 'Laptops', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateCategoryDto.prototype, "name_en", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ description: 'List of dynamic filters', type: [CategoryFilterDto], required: false }),
     (0, class_validator_1.IsArray)(),
@@ -61,11 +105,29 @@ class UpdateCategoryDto {
 }
 exports.UpdateCategoryDto = UpdateCategoryDto;
 __decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Associated Tenant ID', example: '60d0fe4f5311236168a109ca', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateCategoryDto.prototype, "tenantId", void 0);
+__decorate([
     (0, swagger_1.ApiProperty)({ description: 'Category name', example: 'Noutbuklar', required: false }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], UpdateCategoryDto.prototype, "name", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Category name in Russian', example: 'Ноутбуки', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateCategoryDto.prototype, "name_ru", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Category name in English', example: 'Laptops', required: false }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateCategoryDto.prototype, "name_en", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ description: 'List of dynamic filters', type: [CategoryFilterDto], required: false }),
     (0, class_validator_1.IsArray)(),

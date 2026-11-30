@@ -2,7 +2,7 @@ import { ProductService } from './product.service';
 export declare class ProductPublicController {
     private readonly productService;
     constructor(productService: ProductService);
-    findAll(tenantId: string, categoryId?: string, minPrice?: string, maxPrice?: string, search?: string, page?: string, limit?: string, allQueries?: Record<string, string>): Promise<{
+    findAll(tenantId: string, categoryId?: string, minPrice?: string, maxPrice?: string, search?: string, page?: string, limit?: string, lang?: string, allQueries?: Record<string, string>): Promise<{
         data: any[];
         pagination: {
             total: number;
@@ -19,5 +19,5 @@ export declare class ProductPublicController {
         value: string;
         count: number;
     }[]>>;
-    findOne(id: string): Promise<any>;
+    findOne(id: string, lang?: string): Promise<any>;
 }

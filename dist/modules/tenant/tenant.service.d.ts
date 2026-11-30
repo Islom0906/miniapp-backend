@@ -19,6 +19,7 @@ export declare class TenantService implements OnApplicationBootstrap {
     private readonly logger;
     constructor(tenantModel: Model<TenantDocument>, userModel: Model<UserDocument>, orderModel: Model<OrderDocument>, clientModel: Model<ClientDocument>, currencyRateModel: Model<CurrencyRateDocument>, telegramService: TelegramService, dashboardService: DashboardService);
     onApplicationBootstrap(): Promise<void>;
+    private syncWebhooksInBackground;
     create(createTenantDto: CreateTenantDto): Promise<TenantDocument>;
     createWithAdmin(dto: CreateTenantWithAdminDto): Promise<TenantDocument>;
     updateWithAdmin(id: string, dto: UpdateTenantWithAdminDto): Promise<TenantDocument>;
@@ -43,6 +44,7 @@ export declare class TenantService implements OnApplicationBootstrap {
             ownerName: string;
             botUsername: string;
             subscriptionStatus: "ACTIVE" | "PAUSED" | "EXPIRED";
+            salesChannelMode: "pos_only" | "online_only" | "hybrid";
             createdAt: Date;
             stats: {
                 totalRevenue: number;
@@ -59,6 +61,7 @@ export declare class TenantService implements OnApplicationBootstrap {
             ownerName: string;
             botUsername: string;
             subscriptionStatus: "ACTIVE" | "PAUSED" | "EXPIRED";
+            salesChannelMode: "pos_only" | "online_only" | "hybrid";
             createdAt: Date;
         };
         dashboard: {
@@ -118,4 +121,5 @@ export declare class TenantService implements OnApplicationBootstrap {
         results: any;
         message: string;
     }>;
+    updateSalesChannel(id: string, salesChannelMode: 'pos_only' | 'online_only' | 'hybrid'): Promise<TenantDocument>;
 }

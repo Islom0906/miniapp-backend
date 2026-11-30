@@ -17,6 +17,7 @@ const tenant_schema_1 = require("../tenant/schemas/tenant.schema");
 const client_schema_1 = require("../client/schemas/client.schema");
 const client_module_1 = require("../client/client.module");
 const telegram_module_1 = require("../telegram/telegram.module");
+const file_module_1 = require("../../file/file.module");
 const category_schema_1 = require("../category/schemas/category.schema");
 let ProductModule = class ProductModule {
 };
@@ -33,6 +34,7 @@ exports.ProductModule = ProductModule = __decorate([
             ]),
             client_module_1.ClientModule,
             telegram_module_1.TelegramModule,
+            file_module_1.FileModule,
         ],
         controllers: [product_public_controller_1.ProductPublicController],
         providers: [product_service_1.ProductService],

@@ -38,6 +38,7 @@ let TelegramService = TelegramService_1 = class TelegramService {
                         },
                     },
                 }),
+                signal: AbortSignal.timeout(10000),
             });
             const data = (await response.json());
             if (!data.ok) {
@@ -48,7 +49,8 @@ let TelegramService = TelegramService_1 = class TelegramService {
             return true;
         }
         catch (error) {
-            this.logger.error(`Error configuring Telegram menu button for tenant ${tenantId}:`, error);
+            const errMsg = error.cause?.message || error.message || error;
+            this.logger.warn(`Could not configure Telegram menu button for tenant ${tenantId}: ${errMsg}`);
             return false;
         }
     }
@@ -66,6 +68,7 @@ let TelegramService = TelegramService_1 = class TelegramService {
                     url: webhookUrl,
                     allowed_updates: ['message', 'my_chat_member', 'chat_member'],
                 }),
+                signal: AbortSignal.timeout(10000),
             });
             const data = (await response.json());
             if (!data.ok) {
@@ -76,7 +79,8 @@ let TelegramService = TelegramService_1 = class TelegramService {
             return true;
         }
         catch (error) {
-            this.logger.error(`Error configuring Telegram webhook for tenant ${tenantId}:`, error);
+            const errMsg = error.cause?.message || error.message || error;
+            this.logger.warn(`Could not configure Telegram webhook for tenant ${tenantId}: ${errMsg}`);
             return false;
         }
     }

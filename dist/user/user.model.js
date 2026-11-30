@@ -9,9 +9,28 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UserSchema = exports.User = void 0;
+exports.UserSchema = exports.User = exports.CashierPermissionsSchema = exports.CashierPermissions = void 0;
 const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
+let CashierPermissions = class CashierPermissions {
+};
+exports.CashierPermissions = CashierPermissions;
+__decorate([
+    (0, mongoose_1.Prop)({ type: Boolean, default: true }),
+    __metadata("design:type", Boolean)
+], CashierPermissions.prototype, "canDiscount", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Boolean, default: false }),
+    __metadata("design:type", Boolean)
+], CashierPermissions.prototype, "canRefund", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: Boolean, default: true }),
+    __metadata("design:type", Boolean)
+], CashierPermissions.prototype, "canCloseShift", void 0);
+exports.CashierPermissions = CashierPermissions = __decorate([
+    (0, mongoose_1.Schema)({ _id: false })
+], CashierPermissions);
+exports.CashierPermissionsSchema = mongoose_1.SchemaFactory.createForClass(CashierPermissions);
 let User = class User {
 };
 exports.User = User;
@@ -36,9 +55,13 @@ __decorate([
     __metadata("design:type", String)
 ], User.prototype, "fullName", void 0);
 __decorate([
-    (0, mongoose_1.Prop)({ type: String, enum: ['SUPER_ADMIN', 'TENANT_ADMIN'], default: 'TENANT_ADMIN' }),
+    (0, mongoose_1.Prop)({ type: String, enum: ['SUPER_ADMIN', 'TENANT_ADMIN', 'CASHIER'], default: 'TENANT_ADMIN' }),
     __metadata("design:type", String)
 ], User.prototype, "role", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: exports.CashierPermissionsSchema, default: null }),
+    __metadata("design:type", CashierPermissions)
+], User.prototype, "cashierPermissions", void 0);
 __decorate([
     (0, mongoose_1.Prop)({ default: true }),
     __metadata("design:type", Boolean)

@@ -5,6 +5,8 @@ const app_module_1 = require("./app.module");
 const swagger_1 = require("@nestjs/swagger");
 const common_1 = require("@nestjs/common");
 const mongoose_cast_error_filter_1 = require("./common/filters/mongoose-cast-error.filter");
+const dns = require("dns");
+dns.setDefaultResultOrder('ipv4first');
 async function bootstrap() {
     const app = await core_1.NestFactory.create(app_module_1.AppModule);
     app.setGlobalPrefix('api');

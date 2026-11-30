@@ -5,6 +5,7 @@ import { Category, CategoryDocument } from './schemas/category.schema';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/create-category.dto';
 import { ProductService } from '../product/product.service';
 import { Tenant, TenantDocument } from '../tenant/schemas/tenant.schema';
+import { getLocalizedFieldExpr, getLocalizedCategoryFiltersExpr } from '../../common/utils/multilingual-projection.util';
 import * as ExcelJS from 'exceljs';
 
 @Injectable()
@@ -26,13 +27,13 @@ export class CategoryService {
     return saved.populate('image');
   }
 
-  async findAllByTenant(tenantId: string, includeProductCount = false): Promise<any[]> {
+  async findAllByTenant(tenantId: string, includeProductCount = false, lang?: string): Promise<any[]> {
     if (!Types.ObjectId.isValid(tenantId)) {
       throw new BadRequestException('Invalid tenant ID');
     }
 
     const tId = new Types.ObjectId(tenantId);
-    const categories = await this.categoryModel.aggregate([
+    const pipeline: any[] = [
       {
         $match: {
           tenantId: tId,
@@ -56,7 +57,26 @@ export class CategoryService {
           id: { $toString: '$_id' },
         },
       },
-    ]).exec();
+    ];
+
+    if (lang) {
+      pipeline.push(
+        {
+          $addFields: {
+            name: getLocalizedFieldExpr('name', lang),
+            filters: getLocalizedCategoryFiltersExpr(lang),
+          },
+        },
+        {
+          $project: {
+            name_ru: 0,
+            name_en: 0,
+          },
+        },
+      );
+    }
+
+    const categories = await this.categoryModel.aggregate(pipeline).exec();
 
     if (!includeProductCount) {
       return categories;
@@ -69,12 +89,12 @@ export class CategoryService {
     });
   }
 
-  async findOne(id: string): Promise<any> {
+  async findOne(id: string, lang?: string): Promise<any> {
     if (!Types.ObjectId.isValid(id)) {
       throw new NotFoundException(`Category with ID "${id}" not found`);
     }
 
-    const results = await this.categoryModel.aggregate([
+    const pipeline: any[] = [
       {
         $match: {
           _id: new Types.ObjectId(id),
@@ -97,7 +117,26 @@ export class CategoryService {
           id: { $toString: '$_id' },
         },
       },
-    ]).exec();
+    ];
+
+    if (lang) {
+      pipeline.push(
+        {
+          $addFields: {
+            name: getLocalizedFieldExpr('name', lang),
+            filters: getLocalizedCategoryFiltersExpr(lang),
+          },
+        },
+        {
+          $project: {
+            name_ru: 0,
+            name_en: 0,
+          },
+        },
+      );
+    }
+
+    const results = await this.categoryModel.aggregate(pipeline).exec();
 
     if (!results || results.length === 0) {
       throw new NotFoundException(`Category with ID "${id}" not found`);

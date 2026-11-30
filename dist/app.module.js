@@ -30,6 +30,8 @@ const dashboard_module_1 = require("./modules/dashboard/dashboard.module");
 const partner_module_1 = require("./modules/partner/partner.module");
 const comment_module_1 = require("./modules/comment/comment.module");
 const basket_module_1 = require("./modules/basket/basket.module");
+const pos_module_1 = require("./modules/pos/pos.module");
+const translate_module_1 = require("./modules/translate/translate.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -64,6 +66,8 @@ exports.AppModule = AppModule = __decorate([
             partner_module_1.PartnerModule,
             comment_module_1.CommentModule,
             basket_module_1.BasketModule,
+            pos_module_1.PosModule,
+            translate_module_1.TranslateModule,
         ],
         providers: [
             {

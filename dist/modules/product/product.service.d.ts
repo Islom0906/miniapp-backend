@@ -6,6 +6,7 @@ import { TenantDocument } from '../tenant/schemas/tenant.schema';
 import { ClientDocument } from '../client/schemas/client.schema';
 import { CategoryDocument } from '../category/schemas/category.schema';
 import { ClientSubscriptionService } from '../client/client-subscription.service';
+import { FileService } from '../../file/file.service';
 export declare class ProductService {
     private readonly productModel;
     private readonly searchStatisticModel;
@@ -13,14 +14,15 @@ export declare class ProductService {
     private readonly clientModel;
     private readonly categoryModel;
     private readonly clientSubscriptionService;
+    private readonly fileService;
     private readonly logger;
-    constructor(productModel: Model<ProductDocument>, searchStatisticModel: Model<SearchStatisticDocument>, tenantModel: Model<TenantDocument>, clientModel: Model<ClientDocument>, categoryModel: Model<CategoryDocument>, clientSubscriptionService: ClientSubscriptionService);
+    constructor(productModel: Model<ProductDocument>, searchStatisticModel: Model<SearchStatisticDocument>, tenantModel: Model<TenantDocument>, clientModel: Model<ClientDocument>, categoryModel: Model<CategoryDocument>, clientSubscriptionService: ClientSubscriptionService, fileService: FileService);
     private notifySubscribers;
     create(createProductDto: CreateProductDto): Promise<ProductDocument>;
     update(id: string, updateProductDto: UpdateProductDto): Promise<ProductDocument>;
-    findOne(id: string): Promise<any>;
+    findOne(id: string, lang?: string): Promise<any>;
     remove(id: string): Promise<void>;
-    search(tenantId: string, categoryId?: string, filters?: Record<string, string>, minPrice?: number, maxPrice?: number, search?: string, page?: number, limit?: number, onlyInStock?: boolean): Promise<{
+    search(tenantId: string, categoryId?: string, filters?: Record<string, string>, minPrice?: number, maxPrice?: number, search?: string, page?: number, limit?: number, onlyInStock?: boolean, lang?: string): Promise<{
         data: any[];
         pagination: {
             total: number;
@@ -58,6 +60,31 @@ export declare class ProductService {
         totalProcessed: number;
         createdCount: number;
         updatedCount: number;
+        uploadedImagesCount: number;
         errors: string[];
     }>;
+    scanPosBarcode(tenantId: string, barcode: string): Promise<{
+        id: string;
+        name: string;
+        barcode: any;
+        sku: any;
+        price: any;
+        stockCount: any;
+        variantId: any;
+        variantAttributes: Record<string, string>;
+        image: any;
+    } | {
+        id: string;
+        name: string;
+        barcode: string;
+        sku: string;
+        price: number;
+        stockCount: number;
+        image: any;
+        variantId?: undefined;
+        variantAttributes?: undefined;
+    }>;
+    searchPosProducts(tenantId: string, query: string, limit?: number): Promise<any[]>;
+    reduceStockAtomic(tenantId: string, productId: string, quantity: number, variantId?: string): Promise<boolean>;
+    increaseStockAtomic(tenantId: string, productId: string, quantity: number, variantId?: string): Promise<boolean>;
 }

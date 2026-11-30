@@ -19,21 +19,17 @@ export declare class FileService {
     } & Required<{
         _id: import("mongoose").Types.ObjectId;
     }>)[]>;
-    uploadFile(media: Array<Express.Multer.File>): Promise<(import("mongoose").Document<unknown, {}, import("mongoose").Document<unknown, {}, File, {}, import("mongoose").DefaultSchemaOptions> & File & {
+    uploadFile(media: Array<Express.Multer.File>): Promise<(import("mongoose").Document<unknown, {}, File, {}, import("mongoose").DefaultSchemaOptions> & File & {
         _id: import("mongoose").Types.ObjectId;
     } & {
         __v: number;
     } & {
         id: string;
-    }, {}, import("mongoose").DefaultSchemaOptions> & import("mongoose").Document<unknown, {}, File, {}, import("mongoose").DefaultSchemaOptions> & File & {
-        _id: import("mongoose").Types.ObjectId;
-    } & {
-        __v: number;
-    } & {
-        id: string;
-    } & Required<{
-        _id: import("mongoose").Types.ObjectId;
-    }>)[]>;
+    })[]>;
+    uploadBuffers(items: Array<{
+        buffer: Buffer;
+        originalName: string;
+    }>): Promise<FileDocument[]>;
     private getUniqueFileName;
     getFileById(id: string): Promise<import("mongoose").Document<unknown, {}, import("mongoose").Document<unknown, {}, File, {}, import("mongoose").DefaultSchemaOptions> & File & {
         _id: import("mongoose").Types.ObjectId;

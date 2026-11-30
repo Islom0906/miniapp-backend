@@ -64,6 +64,26 @@ __decorate([
 ], CreateBannerDto.prototype, "title", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
+        description: 'Banner title in Russian (optional)',
+        required: false,
+        example: 'Летняя распродажа',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], CreateBannerDto.prototype, "title_ru", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Banner title in English (optional)',
+        required: false,
+        example: 'Summer Sale',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], CreateBannerDto.prototype, "title_en", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
         description: 'Banner description (optional)',
         required: false,
         example: 'Get 50% off on selected items',
@@ -72,6 +92,26 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateBannerDto.prototype, "description", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Banner description in Russian (optional)',
+        required: false,
+        example: 'Скидки до 50% на избранные товары',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], CreateBannerDto.prototype, "description_ru", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Banner description in English (optional)',
+        required: false,
+        example: 'Get 50% off on selected items',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], CreateBannerDto.prototype, "description_en", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
         description: 'Whether the banner is active',
